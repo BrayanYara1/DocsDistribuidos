@@ -12,6 +12,7 @@ import javax.inject.Singleton
 class MedicamentoRepository @Inject constructor(
     private val apiService: ApiService,
     private val offlineCacheManager: OfflineCacheManager,
+    private val medicationLogDao: com.example.gestionturnosapp.data.local.MedicationLogDao,
     private val networkUtils: NetworkUtils
 ) {
 
@@ -89,4 +90,9 @@ class MedicamentoRepository @Inject constructor(
 
     fun getPendingMeds() = offlineCacheManager.getPendingMeds()
     fun removePendingMeds(synced: List<Medicamento>) = offlineCacheManager.removePendingMeds(synced)
+
+    suspend fun addMedicationLog(log: com.example.gestionturnosapp.data.model.MedicationLog) = 
+        medicationLogDao.insertLog(log)
+
+    fun getAllMedicationLogs() = medicationLogDao.getAllLogs()
 }

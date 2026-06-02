@@ -65,6 +65,14 @@ class PreferenceManager @Inject constructor(
         prefs.edit { putString(KEY_TRUSTED_CONTACT, phone) }
     }
 
+    fun isPrivacyModeEnabled(): Boolean {
+        return prefs.getBoolean(KEY_PRIVACY_MODE, false)
+    }
+
+    fun setPrivacyMode(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_PRIVACY_MODE, enabled) }
+    }
+
     companion object {
         private const val PREF_NAME = "app_settings_prefs"
         private const val KEY_DARK_MODE = "dark_mode"
@@ -72,5 +80,6 @@ class PreferenceManager @Inject constructor(
         private const val KEY_LOCALE = "app_locale"
         private const val KEY_BIOMETRIC = "biometric_enabled"
         private const val KEY_TRUSTED_CONTACT = "trusted_contact"
+        private const val KEY_PRIVACY_MODE = "privacy_mode"
     }
 }

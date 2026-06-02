@@ -371,4 +371,7 @@
     <string name="msg_restore_confirm">Esta acción sobrescribirá todos los datos actuales. La aplicación se cerrará para completar el proceso. ¿Continuar?</string>
     <string name="btn_export">EXPORTAR</string>
     <string name="btn_import">IMPORTAR</string>
+    <string name="label_privacy_mode">Modo Privacidad (Bloquear Capturas)</string>
+    <string name="msg_privacy_restart">Los cambios se aplicarán al reiniciar la aplicación.</string>
+    <string name="label_medication_adherence">Adherencia a Medicamentos (%)</string>
 </resources>

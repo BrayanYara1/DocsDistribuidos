@@ -193,6 +193,15 @@ class HomeViewModel @Inject constructor(
                 // Actualizar en el servidor
                 medRepository.updateMedicamento(med.id, medActualizado)
                 
+                // Guardar log
+                medRepository.addMedicationLog(
+                    MedicationLog(
+                        medId = med.id,
+                        medName = med.nombre,
+                        dose = med.dosis
+                    )
+                )
+
                 // Registrar para logros
                 achievementManager.onMedicationTaken()
                 

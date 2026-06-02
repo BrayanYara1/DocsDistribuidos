@@ -155,6 +155,15 @@ class ReminderReceiver : BroadcastReceiver() {
                 val updatedMed = med.copy(proximaToma = nuevaProximaToma, stockActual = nuevoStock)
                 medRepository.updateMedicamento(medId, updatedMed)
                 
+                // Guardar log de toma
+                medRepository.addMedicationLog(
+                    com.example.gestionturnosapp.data.model.MedicationLog(
+                        medId = med.id,
+                        medName = med.nombre,
+                        dose = med.dosis
+                    )
+                )
+
                 // Notificar si el stock es bajo
                 if (nuevoStock <= med.stockMinimo && nuevoStock > 0) {
                     NotificationHelper.showNotification(

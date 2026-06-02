@@ -30,6 +30,7 @@ class HealthStatsViewModel @Inject constructor(
     val glucoseRecords = repository.getRecordsByType("GLUCOSE").asLiveData()
     val bloodPressureRecords = repository.getRecordsByType("BLOOD_PRESSURE").asLiveData()
     val waterRecords = repository.getRecordsByType("WATER").asLiveData()
+    val medicationLogs = medRepository.getAllMedicationLogs().asLiveData()
 
     private val _pdfFile = MutableLiveData<File?>()
     val pdfFile: LiveData<File?> = _pdfFile

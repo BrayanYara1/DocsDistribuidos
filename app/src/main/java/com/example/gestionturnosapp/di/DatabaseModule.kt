@@ -56,4 +56,7 @@ object DatabaseModule {
 
     @Provides
     fun provideAchievementDao(database: AppDatabase): com.example.gestionturnosapp.data.local.AchievementDao = database.achievementDao()
+
+    @Provides
+    fun provideMedicationLogDao(database: AppDatabase): com.example.gestionturnosapp.data.local.MedicationLogDao = database.medicationLogDao()
 }

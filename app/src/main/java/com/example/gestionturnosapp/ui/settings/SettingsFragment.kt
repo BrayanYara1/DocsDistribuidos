@@ -159,6 +159,21 @@ class SettingsFragment : Fragment() {
             // El cambio de tema recreará la actividad automáticamente
         }
 
+        // PRIVACIDAD
+        binding.switchPrivacy.setOnCheckedChangeListener(null)
+        binding.switchPrivacy.isChecked = preferenceManager.isPrivacyModeEnabled()
+        binding.switchPrivacy.setOnCheckedChangeListener { _, isChecked ->
+            preferenceManager.setPrivacyMode(isChecked)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Cambio de Privacidad")
+                .setMessage("Los cambios se aplicarán al reiniciar la aplicación.")
+                .setPositiveButton("CERRAR AHORA") { _, _ ->
+                    android.os.Process.killProcess(android.os.Process.myPid())
+                }
+                .setNegativeButton("DESPUÉS", null)
+                .show()
+        }
+
         // IDIOMA
         val currentLang = preferenceManager.getLocale()
         binding.btnChangeLanguage.text = if (currentLang == "es") "Idioma: Español (ES)" else "Language: English (EN)"

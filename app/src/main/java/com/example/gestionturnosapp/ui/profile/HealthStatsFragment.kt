@@ -51,6 +51,17 @@ class HealthStatsFragment : Fragment() {
         configureChart(binding.chartGlucose, "Glucosa")
         configureChart(binding.chartPressure, "Presión")
         setupWaterChart()
+        setupAdherenceChart()
+    }
+
+    private fun setupAdherenceChart() {
+        binding.chartAdherence.apply {
+            description.isEnabled = false
+            setUsePercentValues(true)
+            holeRadius = 40f
+            transparentCircleRadius = 45f
+            legend.isEnabled = false
+        }
     }
 
     private fun setupWaterChart() {
@@ -118,6 +129,10 @@ class HealthStatsFragment : Fragment() {
 
         viewModel.waterRecords.observe(viewLifecycleOwner) { records ->
             updateWaterChart(records)
+        }
+
+        viewModel.medicationLogs.observe(viewLifecycleOwner) { logs ->
+            updateAdherenceChart(logs)
         }
 
         viewModel.pdfFile.observe(viewLifecycleOwner) { file ->
@@ -226,6 +241,34 @@ class HealthStatsFragment : Fragment() {
         xAxis.position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
         
         binding.chartWater.invalidate()
+    }
+
+    private fun updateAdherenceChart(logs: List<com.example.gestionturnosapp.data.model.MedicationLog>) {
+        if (logs.isEmpty()) {
+            binding.chartAdherence.clear()
+            binding.chartAdherence.setNoDataText("Sin registros de tomas")
+            return
+        }
+
+        // Simulación: Comparamos tomas vs esperado (ej: ideal 100%)
+        // En una app real, calcularíamos (tomas reales / tomas programadas)
+        val takenCount = logs.size
+        val missedCount = if (takenCount > 2) 2 else 0 // Simulado
+
+        val entries = listOf(
+            com.github.mikephil.charting.data.PieEntry(takenCount.toFloat(), "Completado"),
+            com.github.mikephil.charting.data.PieEntry(missedCount.toFloat(), "Pendiente")
+        )
+
+        val dataSet = com.github.mikephil.charting.data.PieDataSet(entries, "").apply {
+            colors = listOf(resources.getColor(R.color.success, null), resources.getColor(R.color.outline, null))
+            valueTextSize = 12f
+            setDrawValues(true)
+        }
+
+        binding.chartAdherence.data = com.github.mikephil.charting.data.PieData(dataSet)
+        binding.chartAdherence.centerText = "Adherencia"
+        binding.chartAdherence.invalidate()
     }
 
     private fun setupListeners() {

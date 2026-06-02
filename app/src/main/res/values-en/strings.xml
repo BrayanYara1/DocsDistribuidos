@@ -359,4 +359,7 @@
     <string name="msg_restore_confirm">This action will overwrite all current data. The application will close to complete the process. Continue?</string>
     <string name="btn_export">EXPORT</string>
     <string name="btn_import">IMPORT</string>
+    <string name="label_privacy_mode">Privacy Mode (Block Screenshots)</string>
+    <string name="msg_privacy_restart">Changes will take effect after restarting the application.</string>
+    <string name="label_medication_adherence">Medication Adherence (%)</string>
 </resources>

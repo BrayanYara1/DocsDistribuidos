@@ -22,6 +22,7 @@ import javax.inject.Inject
 class TurnosListViewModel @Inject constructor(
     application: Application,
     private val repository: TurnoRepository,
+    private val achievementManager: com.example.gestionturnosapp.util.AchievementManager,
     private val offlineCacheManager: OfflineCacheManager
 ) : AndroidViewModel(application) {
 
@@ -176,6 +177,7 @@ class TurnosListViewModel @Inject constructor(
                     val pendingTurno = Turno("pending", nombre, fechaNormalizada, horaNormalizada, motivo, getApplication<Application>().getString(R.string.status_pending_offline), especialidad, doctor)
                     _createTurnoResource.value = Resource.Success(pendingTurno)
                 }
+                achievementManager.onAppointmentCreated()
                 fetchTurnos()
             } catch (e: Exception) {
                 _createTurnoResource.value = Resource.Error(e.localizedMessage ?: "Error")

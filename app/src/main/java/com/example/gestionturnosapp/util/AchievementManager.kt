@@ -22,7 +22,8 @@ class AchievementManager @Inject constructor(
                 Achievement("first_pill", "Primer Paso", "Toma tu primer medicamento registrado", android.R.drawable.ic_menu_agenda, target = 1),
                 Achievement("med_streak_3", "Constancia Inicial", "Toma 3 dosis de medicamentos", android.R.drawable.star_on, target = 3),
                 Achievement("med_streak_10", "Paciente Ejemplar", "Toma 10 dosis de medicamentos", android.R.drawable.btn_star_big_on, target = 10),
-                Achievement("record_health", "Auto-Control", "Registra tus signos vitales por primera vez", android.R.drawable.ic_menu_edit, target = 1)
+                Achievement("record_health", "Auto-Control", "Registra tus signos vitales por primera vez", android.R.drawable.ic_menu_edit, target = 1),
+                Achievement("first_appointment", "Responsable", "Agenda tu primera cita médica", android.R.drawable.ic_menu_today, target = 1)
             )
             defaults.forEach { achievementDao.insertAchievement(it) }
         }
@@ -41,10 +42,15 @@ class AchievementManager @Inject constructor(
         checkUnlocks()
     }
 
+    suspend fun onAppointmentCreated() {
+        achievementDao.incrementProgress("first_appointment")
+        checkUnlocks()
+    }
+
     private suspend fun checkUnlocks() {
         val date = System.currentTimeMillis()
         val allAchievements = achievementDao.getAllAchievements().first()
-        val toUnlock = listOf("first_pill", "med_streak_3", "med_streak_10", "record_health")
+        val toUnlock = listOf("first_pill", "med_streak_3", "med_streak_10", "record_health", "first_appointment")
         
         toUnlock.forEach { id ->
             val achievement = allAchievements.find { it.id == id }
