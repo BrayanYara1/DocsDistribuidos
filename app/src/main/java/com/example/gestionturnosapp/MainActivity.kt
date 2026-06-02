@@ -47,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var preferenceManager: PreferenceManager
 
+    private var isAppLocked = true
+
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
@@ -124,6 +126,58 @@ class MainActivity : AppCompatActivity() {
         pedirPermisoNotificaciones()
         observeNetworkStatus()
         handleIntent(intent)
+        setupWorkManagerSync()
+    }
+
+    private fun setupWorkManagerSync() {
+        val constraints = androidx.work.Constraints.Builder()
+            .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
+            .build()
+
+        val syncRequest = androidx.work.PeriodicWorkRequestBuilder<com.example.gestionturnosapp.util.SyncWorker>(
+            15, java.util.concurrent.TimeUnit.MINUTES
+        )
+        .setConstraints(constraints)
+        .build()
+
+        androidx.work.WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "PeriodicHealthSync",
+            androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+            syncRequest
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        checkBiometricLock()
+    }
+
+    private fun checkBiometricLock() {
+        val user = userManager.getUser()
+        if (user != null && preferenceManager.isBiometricEnabled() && isAppLocked) {
+            com.example.gestionturnosapp.util.BiometricHelper.showBiometricPrompt(
+                this,
+                getString(R.string.title_biometric_auth),
+                getString(R.string.subtitle_biometric_auth),
+                onSuccess = {
+                    isAppLocked = false
+                },
+                onError = { error ->
+                    Log.e("MainActivity", "Biometric error: $error")
+                }
+            )
+        } else if (user == null) {
+            isAppLocked = false
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Bloquear la app al salir para que pida biometría al volver
+        if (userManager.getUser() != null && preferenceManager.isBiometricEnabled()) {
+            isAppLocked = true
+        }
     }
 
     private fun observeNetworkStatus() {
@@ -150,6 +204,8 @@ class MainActivity : AppCompatActivity() {
         when (type) {
             "chat" -> navController?.navigate(R.id.chatFragment)
             "turno" -> navController?.navigate(R.id.turnosListFragment)
+            "new_appointment" -> navController?.navigate(R.id.solicitarTurnoFragment)
+            "emergency" -> navController?.navigate(R.id.homeFragment) // En el home verá el botón de pánico
         }
     }
 

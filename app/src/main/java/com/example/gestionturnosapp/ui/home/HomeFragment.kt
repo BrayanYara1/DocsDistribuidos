@@ -84,6 +84,17 @@ class HomeFragment : Fragment() {
         setupUI()
         setupObservers()
         applyEntranceAnimations()
+        startEmergencyPulse()
+    }
+
+    private fun startEmergencyPulse() {
+        val pulse = android.view.animation.AnimationUtils.loadAnimation(requireContext(), android.R.anim.fade_in).apply {
+            duration = 1000
+            repeatCount = android.view.animation.Animation.INFINITE
+            repeatMode = android.view.animation.Animation.REVERSE
+        }
+        // Micro-animación sutil para urgencias
+        binding.cardUrgencias.startAnimation(pulse)
     }
 
     private fun applyEntranceAnimations() {
@@ -487,6 +498,17 @@ class HomeFragment : Fragment() {
                                 btnTomar.setImageResource(android.R.drawable.checkbox_on_background)
                                 btnTomar.imageTintList = ColorStateList.valueOf(requireContext().getColor(R.color.success))
                             }.start()
+
+                            // Vibración Premium de éxito
+                            val vibrator = requireContext().getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                            if (vibrator.hasVibrator()) {
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                    vibrator.vibrate(android.os.VibrationEffect.createOneShot(50, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    vibrator.vibrate(50)
+                                }
+                            }
 
                             viewModel.marcarComoTomado(med)
                             val doseTakenMsg = getString(R.string.msg_medication_saved) // Reuse or add new

@@ -1,6 +1,7 @@
 package com.example.gestionturnosapp
 
 import android.app.Application
+import androidx.work.Configuration
 import com.example.gestionturnosapp.data.local.PreferenceManager
 import com.google.android.material.color.DynamicColors
 import dagger.hilt.EntryPoint
@@ -14,7 +15,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 @HiltAndroidApp
-class GestionTurnosApp : Application() {
+class GestionTurnosApp : Application(), Configuration.Provider {
+
+    @javax.inject.Inject
+    lateinit var workerFactory: androidx.hilt.work.HiltWorkerFactory
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

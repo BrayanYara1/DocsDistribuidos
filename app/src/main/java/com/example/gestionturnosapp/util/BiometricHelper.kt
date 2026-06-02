@@ -24,9 +24,19 @@ object BiometricHelper {
         onError: (String) -> Unit
     ) {
         val activity = fragment.requireActivity()
+        showBiometricPrompt(activity, title, subtitle, onSuccess, onError)
+    }
+
+    fun showBiometricPrompt(
+        activity: FragmentActivity,
+        title: String,
+        subtitle: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
         val executor = ContextCompat.getMainExecutor(activity)
         val biometricPrompt = BiometricPrompt(
-            fragment,
+            activity,
             executor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
@@ -36,7 +46,6 @@ object BiometricHelper {
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     super.onAuthenticationError(errorCode, errString)
-                    // No errorar si el usuario cancela (error code 10 o 13 generalmente)
                     if (errorCode != BiometricPrompt.ERROR_USER_CANCELED && 
                         errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON &&
                         errorCode != BiometricPrompt.ERROR_CANCELED) {
