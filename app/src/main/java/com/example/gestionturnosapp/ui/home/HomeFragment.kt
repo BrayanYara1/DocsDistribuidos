@@ -127,13 +127,13 @@ class HomeFragment : Fragment() {
         binding.cardChat.setOnClickListener { navigateTo(R.id.action_homeFragment_to_chatFragment) }
         binding.cardHealthStatsHome.setOnClickListener {
             view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment) // Por ahora al perfil
+            findNavController().navigate(R.id.action_homeFragment_to_healthStatsFragment)
         }
 
         binding.btnAddWater.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             viewModel.addWater(250) // Añadir 250ml por defecto
-            Snackbar.make(binding.root, "Añadidos 250ml de agua 💧", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(binding.root, getString(R.string.msg_water_added), Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnQuickSymptom.setOnClickListener {

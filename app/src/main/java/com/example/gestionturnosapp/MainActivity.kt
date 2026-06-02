@@ -95,15 +95,15 @@ class MainActivity : AppCompatActivity() {
                 
                 // Configuración de visibilidad centralizada
                 when (destination.id) {
-                    R.id.homeFragment -> {
+                    R.id.homeFragment, R.id.userProfileFragment -> {
+                        binding.bottomNavigation.visibility = View.VISIBLE
+                        binding.toolbar.visibility = View.GONE
+                    }
+                    R.id.turnosListFragment, R.id.especialidadesFragment -> {
                         binding.bottomNavigation.visibility = View.VISIBLE
                         binding.toolbar.visibility = View.VISIBLE
                     }
-                    R.id.turnosListFragment, R.id.userProfileFragment, R.id.especialidadesFragment -> {
-                        binding.bottomNavigation.visibility = View.VISIBLE
-                        binding.toolbar.visibility = View.VISIBLE
-                    }
-                    R.id.solicitarTurnoFragment, R.id.settingsFragment, R.id.turnoDetailFragment -> {
+                    R.id.solicitarTurnoFragment, R.id.settingsFragment, R.id.turnoDetailFragment, R.id.healthStatsFragment, R.id.achievementsFragment -> {
                         binding.bottomNavigation.visibility = View.GONE
                         binding.toolbar.visibility = View.VISIBLE
                     }

@@ -372,4 +372,21 @@
     <string name="label_hydration_reminders">Hydration Reminders</string>
     <string name="msg_hydration_on">Water reminders enabled</string>
     <string name="msg_hydration_off">Water reminders disabled</string>
+    <string name="label_hydration_tracker">Hydration</string>
+    <string name="msg_water_added">Added 250ml of water 💧</string>
+    <string name="label_calculating">Calculating...</string>
+    <string name="label_missing_data">Missing data</string>
+    <string name="label_bmi_normal">Normal</string>
+    <string name="label_bmi_under">Underweight</string>
+    <string name="label_bmi_over">Overweight</string>
+    <string name="label_bmi_obese">Obesity</string>
+    <string name="title_delete_record">Delete Record</string>
+    <string name="msg_delete_record_confirm">Do you want to delete this record from history?</string>
+    <string name="msg_record_deleted">Record deleted</string>
+    <string name="title_change_privacy">Privacy Change</string>
+    <string name="btn_close_now">CLOSE NOW</string>
+    <string name="btn_later">LATER</string>
+    <string name="hint_height_meters">Height in meters (e.g., 1.75)</string>
+    <string name="title_adjust_height">Adjust Height</string>
+    <string name="msg_invalid_height">Invalid height</string>
 </resources>

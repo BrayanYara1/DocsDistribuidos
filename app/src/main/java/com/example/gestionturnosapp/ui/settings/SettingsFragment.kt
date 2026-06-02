@@ -168,12 +168,12 @@ class SettingsFragment : Fragment() {
         binding.switchPrivacy.setOnCheckedChangeListener { _, isChecked ->
             preferenceManager.setPrivacyMode(isChecked)
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Cambio de Privacidad")
-                .setMessage("Los cambios se aplicarán al reiniciar la aplicación.")
-                .setPositiveButton("CERRAR AHORA") { _, _ ->
+                .setTitle(getString(R.string.title_change_privacy))
+                .setMessage(getString(R.string.msg_privacy_restart))
+                .setPositiveButton(getString(R.string.btn_close_now)) { _, _ ->
                     android.os.Process.killProcess(android.os.Process.myPid())
                 }
-                .setNegativeButton("DESPUÉS", null)
+                .setNegativeButton(getString(R.string.btn_later), null)
                 .show()
         }
 

@@ -101,7 +101,10 @@ class UserProfileFragment : Fragment() {
     }
 
     private fun setupToolbar() {
-        // Toolbar unificada en MainActivity
+        binding.profileToolbar.setNavigationOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigateUp()
+        }
     }
 
     private fun setupObservers() {

@@ -120,13 +120,13 @@ class HealthStatsFragment : Fragment() {
         val record = records[index]
 
         AlertDialog.Builder(requireContext())
-            .setTitle("Eliminar Registro")
-            .setMessage("¿Deseas eliminar este registro del historial?")
-            .setPositiveButton("Eliminar") { _, _ ->
+            .setTitle(getString(R.string.title_delete_record))
+            .setMessage(getString(R.string.msg_delete_record_confirm))
+            .setPositiveButton(getString(R.string.btn_delete_confirm)) { _, _ ->
                 viewModel.deleteRecord(record.id)
-                Toast.makeText(context, "Registro eliminado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(R.string.msg_record_deleted), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
             .show()
     }
 
@@ -312,15 +312,15 @@ class HealthStatsFragment : Fragment() {
         }
 
         AlertDialog.Builder(requireContext())
-            .setTitle("Ajustar Altura")
+            .setTitle(getString(R.string.title_adjust_height))
             .setView(input)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton(getString(R.string.btn_save)) { _, _ ->
                 val h = input.text.toString().toFloatOrNull()
                 if (h != null && h > 0.5 && h < 2.5) {
                     preferenceManager.setHeight(h)
                     calculateBmi()
                 } else {
-                    Toast.makeText(context, "Altura inválida", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.msg_invalid_height), Toast.LENGTH_SHORT).show()
                 }
             }
             .show()
@@ -335,16 +335,16 @@ class HealthStatsFragment : Fragment() {
             binding.tvBmiValue.text = String.format("%.1f", bmi)
             
             val (status, color) = when {
-                bmi < 18.5 -> "Bajo peso" to R.color.accent
-                bmi < 25 -> "Normal" to R.color.success
-                bmi < 30 -> "Sobrepeso" to R.color.warning
-                else -> "Obesidad" to R.color.error
+                bmi < 18.5 -> getString(R.string.label_bmi_under) to R.color.accent
+                bmi < 25 -> getString(R.string.label_bmi_normal) to R.color.success
+                bmi < 30 -> getString(R.string.label_bmi_over) to R.color.warning
+                else -> getString(R.string.label_bmi_obese) to R.color.error
             }
             binding.tvBmiStatus.text = status
             binding.tvBmiStatus.setTextColor(resources.getColor(color, null))
         } else {
             binding.tvBmiValue.text = "--"
-            binding.tvBmiStatus.text = "Faltan datos"
+            binding.tvBmiStatus.text = getString(R.string.label_missing_data)
         }
     }
 
