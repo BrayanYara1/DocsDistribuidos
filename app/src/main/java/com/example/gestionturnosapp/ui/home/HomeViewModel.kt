@@ -149,7 +149,7 @@ class HomeViewModel @Inject constructor(
                 val syncedMeds = mutableListOf<Medicamento>()
                 for (med in pendingMeds) {
                     try {
-                        val request = NuevoMedicamentoRequest(med.nombre, med.dosis, med.frecuencia, med.proximaToma, med.notas)
+                        val request = NuevoMedicamentoRequest(med.nombre, med.dosis, med.frecuencia, med.proximaToma, med.stockActual, med.stockMinimo, med.notas)
                         val res = medRepository.agregarMedicamento(request)
                         if (res != null) syncedMeds.add(med)
                     } catch (e: Exception) {

@@ -10,7 +10,6 @@ import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.data.model.Usuario
 import com.example.gestionturnosapp.data.remote.ApiService
-import com.example.gestionturnosapp.data.remote.RetrofitClient
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

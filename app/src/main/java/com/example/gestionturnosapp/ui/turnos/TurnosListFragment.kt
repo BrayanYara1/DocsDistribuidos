@@ -178,7 +178,7 @@ class TurnosListFragment : Fragment() {
             val isInitialListEmpty = turnosResource is Resource.Success && turnosResource.data.isEmpty()
             val noResultsFound = turnos.isEmpty() && !isInitialListEmpty && turnosResource is Resource.Success
             
-            binding.layoutEmpty.isVisible = (turnos.isEmpty() && isInitialListEmpty)
+            binding.layoutEmpty.root.isVisible = (turnos.isEmpty() && isInitialListEmpty)
             
             // Si no hay resultados de búsqueda pero sí hay turnos en total
             if (noResultsFound) {

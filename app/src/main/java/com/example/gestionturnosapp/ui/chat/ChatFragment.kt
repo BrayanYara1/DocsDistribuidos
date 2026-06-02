@@ -1,7 +1,6 @@
 package com.example.gestionturnosapp.ui.chat
 
 import android.os.Bundle
-import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.model.Mensaje
+import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.databinding.FragmentChatBinding
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
@@ -31,6 +31,9 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
     private lateinit var adapter: ChatAdapter
     private var tts: TextToSpeech? = null
     private var isTtsEnabled = false
+
+    @javax.inject.Inject
+    lateinit var userManager: UserManager
 
     private val speechLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK) {
@@ -155,7 +158,7 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
     }
 
     private fun handleSessionExpired() {
-        com.example.gestionturnosapp.data.UserManager.logout(requireContext())
+        userManager.logout()
         Toast.makeText(requireContext(), R.string.msg_session_expired, Toast.LENGTH_SHORT).show()
         findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
             .setPopUpTo(R.id.nav_graph, true)

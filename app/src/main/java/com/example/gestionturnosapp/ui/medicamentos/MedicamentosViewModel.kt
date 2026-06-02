@@ -89,7 +89,7 @@ class MedicamentosViewModel @Inject constructor(
             val synced = mutableListOf<Medicamento>()
             pending.forEach { med ->
                 try {
-                    val request = NuevoMedicamentoRequest(med.nombre, med.dosis, med.frecuencia, med.proximaToma, med.notas)
+                    val request = NuevoMedicamentoRequest(med.nombre, med.dosis, med.frecuencia, med.proximaToma, med.stockActual, med.stockMinimo, med.notas)
                     repository.agregarMedicamento(request)
                     synced.add(med)
                 } catch (_: Exception) {}

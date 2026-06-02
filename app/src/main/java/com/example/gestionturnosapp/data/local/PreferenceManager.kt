@@ -99,5 +99,20 @@ class PreferenceManager @Inject constructor(
         private const val KEY_PRIVACY_MODE = "privacy_mode"
         private const val KEY_HEIGHT = "user_height"
         private const val KEY_HYDRATION_REMINDERS = "hydration_reminders_enabled"
+
+        fun areNotificationsEnabled(context: Context): Boolean {
+            return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_NOTIFICATIONS, true)
+        }
+
+        fun isBiometricEnabled(context: Context): Boolean {
+            return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_BIOMETRIC, false)
+        }
+        
+        fun isPrivacyModeEnabled(context: Context): Boolean {
+            return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PRIVACY_MODE, false)
+        }
     }
 }

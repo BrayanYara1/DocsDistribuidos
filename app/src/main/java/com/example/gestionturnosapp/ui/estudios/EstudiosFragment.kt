@@ -37,6 +37,12 @@ class EstudiosFragment : Fragment() {
     private val viewModel: EstudiosViewModel by viewModels()
     private lateinit var adapter: EstudiosAdapter
 
+    @javax.inject.Inject
+    lateinit var userManager: com.example.gestionturnosapp.data.UserManager
+
+    @javax.inject.Inject
+    lateinit var imageStorageManager: com.example.gestionturnosapp.data.local.ImageStorageManager
+
     private var selectedImageUri: Uri? = null
     private var dialogImageView: ImageView? = null
 
@@ -221,9 +227,9 @@ class EstudiosFragment : Fragment() {
     }
 
     private fun handleSessionExpired() {
-        if (com.example.gestionturnosapp.data.UserManager.getToken(requireContext()) == null) return
+        if (userManager.token == null) return
 
-        com.example.gestionturnosapp.data.UserManager.logout(requireContext())
+        userManager.logout()
         Toast.makeText(requireContext(), getString(R.string.msg_session_expired), Toast.LENGTH_SHORT).show()
         findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
             .setPopUpTo(R.id.nav_graph, true)
@@ -291,7 +297,7 @@ class EstudiosFragment : Fragment() {
                 // PERSISTENCIA DE IMAGEN: Copiar a almacenamiento interno antes de guardar
                 var finalPhotoPath: String? = null
                 selectedImageUri?.let { uri ->
-                    finalPhotoPath = ImageStorageManager.saveStudyImage(requireContext(), uri)
+                    finalPhotoPath = imageStorageManager.saveStudyImage(uri)
                 }
                 
                 viewModel.agregarEstudio(titulo, fecha, tipo, resultado, finalPhotoPath)
