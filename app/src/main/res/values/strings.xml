@@ -374,4 +374,14 @@
     <string name="label_privacy_mode">Modo Privacidad (Bloquear Capturas)</string>
     <string name="msg_privacy_restart">Los cambios se aplicarán al reiniciar la aplicación.</string>
     <string name="label_medication_adherence">Adherencia a Medicamentos (%)</string>
+    <string name="label_bmi">Índice de Masa Corporal (IMC)</string>
+    <string name="label_symptoms_journal">Registro de Malestares</string>
+    <string name="btn_add_symptom">ANOTAR SÍNTOMA</string>
+    <string name="hint_symptom_desc">¿Qué sientes? (ej: Dolor de cabeza)</string>
+    <string name="label_intensity">Intensidad (1-10)</string>
+    <string name="label_height_adjustment">Ajustar altura</string>
+    <string name="btn_quick_symptom">¿Te sientes mal? Anótalo aquí</string>
+    <string name="label_hydration_reminders">Recordatorios de Hidratación</string>
+    <string name="msg_hydration_on">Recordatorios de agua activados</string>
+    <string name="msg_hydration_off">Recordatorios de agua desactivados</string>
 </resources>

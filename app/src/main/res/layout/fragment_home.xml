@@ -636,6 +636,17 @@
                                     android:textColor="@color/text_secondary"/>
                             </LinearLayout>
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnQuickSymptom"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/btn_quick_symptom"
+                            app:icon="@drawable/ic_edit"
+                            app:iconSize="16dp"
+                            android:textSize="12sp"/>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.example.gestionturnosapp.data.model.*
 
-@Database(entities = [Turno::class, Medicamento::class, EstudioMedico::class, Mensaje::class, HealthRecord::class, Achievement::class, MedicationLog::class], version = 6, exportSchema = false)
+@Database(entities = [Turno::class, Medicamento::class, EstudioMedico::class, Mensaje::class, HealthRecord::class, Achievement::class, MedicationLog::class, SymptomRecord::class], version = 7, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun turnoDao(): TurnoDao
@@ -15,6 +15,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun healthRecordDao(): HealthRecordDao
     abstract fun achievementDao(): AchievementDao
     abstract fun medicationLogDao(): MedicationLogDao
+    abstract fun symptomDao(): SymptomDao
 
     companion object {
         const val DB_NAME = "gestion_turnos_db_secure"

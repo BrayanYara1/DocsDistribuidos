@@ -136,6 +136,11 @@ class HomeFragment : Fragment() {
             Snackbar.make(binding.root, "Añadidos 250ml de agua 💧", Snackbar.LENGTH_SHORT).show()
         }
 
+        binding.btnQuickSymptom.setOnClickListener {
+            view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigate(R.id.action_homeFragment_to_healthStatsFragment)
+        }
+
         binding.cardUrgencias.setOnClickListener {
             val phone = getString(R.string.emergency_phone_number)
             MaterialAlertDialogBuilder(requireContext())

@@ -128,11 +128,12 @@ class ChatViewModel @Inject constructor(
             val weight = try { healthRepository.getRecordsByType("WEIGHT").first() } catch(_: Exception) { emptyList() }
             val glucose = try { healthRepository.getRecordsByType("GLUCOSE").first() } catch(_: Exception) { emptyList() }
             val pressure = try { healthRepository.getRecordsByType("BLOOD_PRESSURE").first() } catch(_: Exception) { emptyList() }
+            val symptoms = try { healthRepository.getAllSymptoms().first() } catch(_: Exception) { emptyList() }
             
             val combinedRecords = weight + glucose + pressure
             
             // 3. Generar respuesta "IA"
-            val response = smartAssistant.generateResponse(texto, turnos, meds, combinedRecords)
+            val response = smartAssistant.generateResponse(texto, turnos, meds, combinedRecords, symptoms)
             
             val aiMsg = Mensaje(id = "ai_${System.currentTimeMillis()}", texto = response, remitente = "DOCTOR", fecha = Date())
             currentList.add(aiMsg)

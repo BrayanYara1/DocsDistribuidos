@@ -31,6 +31,7 @@ class HealthStatsViewModel @Inject constructor(
     val bloodPressureRecords = repository.getRecordsByType("BLOOD_PRESSURE").asLiveData()
     val waterRecords = repository.getRecordsByType("WATER").asLiveData()
     val medicationLogs = medRepository.getAllMedicationLogs().asLiveData()
+    val symptomRecords = repository.getAllSymptoms().asLiveData()
 
     private val _pdfFile = MutableLiveData<File?>()
     val pdfFile: LiveData<File?> = _pdfFile
@@ -50,6 +51,16 @@ class HealthStatsViewModel @Inject constructor(
     fun deleteRecord(id: Long) {
         viewModelScope.launch {
             repository.deleteRecord(id)
+        }
+    }
+
+    fun addSymptom(description: String, intensity: Int) {
+        viewModelScope.launch {
+            val record = com.example.gestionturnosapp.data.model.SymptomRecord(
+                description = description,
+                intensity = intensity
+            )
+            repository.insertSymptom(record)
         }
     }
 

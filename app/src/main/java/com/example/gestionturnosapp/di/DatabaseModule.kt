@@ -59,4 +59,7 @@ object DatabaseModule {
 
     @Provides
     fun provideMedicationLogDao(database: AppDatabase): com.example.gestionturnosapp.data.local.MedicationLogDao = database.medicationLogDao()
+
+    @Provides
+    fun provideSymptomDao(database: AppDatabase): com.example.gestionturnosapp.data.local.SymptomDao = database.symptomDao()
 }

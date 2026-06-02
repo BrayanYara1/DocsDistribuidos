@@ -59,10 +59,10 @@ class ReminderReceiver : BroadcastReceiver() {
         val notificationId = intent.getIntExtra("NOTIFICATION_ID", 1001)
         val type = intent.getStringExtra("TYPE") ?: "TURNO"
         
-        val channelId = if (type == "MEDICAMENTO") {
-            NotificationHelper.CHANNEL_MEDICATION
-        } else {
-            NotificationHelper.CHANNEL_REMINDERS
+        val channelId = when (type) {
+            "MEDICAMENTO" -> NotificationHelper.CHANNEL_MEDICATION
+            "HIDRATACION" -> NotificationHelper.CHANNEL_GENERAL
+            else -> NotificationHelper.CHANNEL_REMINDERS
         }
 
         val data = mutableMapOf<String, String>()

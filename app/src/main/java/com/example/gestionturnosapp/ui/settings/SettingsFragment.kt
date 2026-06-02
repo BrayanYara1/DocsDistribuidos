@@ -42,6 +42,9 @@ class SettingsFragment : Fragment() {
     @Inject
     lateinit var backupManager: com.example.gestionturnosapp.util.BackupManager
 
+    @Inject
+    lateinit var reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
+
     private val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         uri?.let {
             if (backupManager.exportDatabase(it)) {
@@ -172,6 +175,20 @@ class SettingsFragment : Fragment() {
                 }
                 .setNegativeButton("DESPUÉS", null)
                 .show()
+        }
+
+        // HIDRATACIÓN
+        binding.switchHydration.setOnCheckedChangeListener(null)
+        binding.switchHydration.isChecked = preferenceManager.isHydrationReminderEnabled()
+        binding.switchHydration.setOnCheckedChangeListener { _, isChecked ->
+            preferenceManager.setHydrationReminderEnabled(isChecked)
+            if (isChecked) {
+                reminderManager.scheduleHydrationReminder()
+                Snackbar.make(binding.root, getString(R.string.msg_hydration_on), Snackbar.LENGTH_SHORT).show()
+            } else {
+                reminderManager.cancelHydrationReminder()
+                Snackbar.make(binding.root, getString(R.string.msg_hydration_off), Snackbar.LENGTH_SHORT).show()
+            }
         }
 
         // IDIOMA

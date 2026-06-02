@@ -18,7 +18,8 @@ class SmartAssistant @Inject constructor(
         query: String, 
         turnos: List<Turno>, 
         meds: List<Medicamento>,
-        records: List<HealthRecord> = emptyList()
+        records: List<HealthRecord> = emptyList(),
+        symptoms: List<com.example.gestionturnosapp.data.model.SymptomRecord> = emptyList()
     ): String {
         val q = query.lowercase().trim()
 
@@ -55,7 +56,7 @@ class SmartAssistant @Inject constructor(
 
             // --- SALUD Y SIGNOS VITALES ---
             q.contains("como estoy") || q.contains("cómo estoy") || q.contains("mi salud") || q.contains("progreso") || q.contains("estado") -> {
-                generateHealthSummaryAdvice(records)
+                generateHealthSummaryAdvice(records, symptoms)
             }
 
             q.contains("presión") || q.contains("tensión") -> {
@@ -132,25 +133,49 @@ class SmartAssistant @Inject constructor(
         }
     }
 
-    private fun generateHealthSummaryAdvice(records: List<HealthRecord>): String {
-        if (records.isEmpty()) return "Aún no tengo datos de salud para analizar. Comienza registrando tu peso o presión en la sección de estadísticas."
+    private fun generateHealthSummaryAdvice(
+        records: List<HealthRecord>,
+        symptoms: List<com.example.gestionturnosapp.data.model.SymptomRecord> = emptyList()
+    ): String {
+        if (records.isEmpty() && symptoms.isEmpty()) return "Aún no tengo datos de salud para analizar. Comienza registrando tu peso, presión o síntomas."
         
         val lastBP = records.filter { it.type == "BLOOD_PRESSURE" }.lastOrNull()
         val lastG = records.filter { it.type == "GLUCOSE" }.lastOrNull()
+        val lastWeight = records.filter { it.type == "WEIGHT" }.lastOrNull()
+        val lastSymptom = symptoms.lastOrNull()
         
-        val summary = StringBuilder("Basado en tus registros actuales:\n")
+        val summary = StringBuilder("Resumen de tu estado actual:\n")
         
         lastBP?.let {
-            val status = if (it.value > 135 || (it.valueSecondary ?: 0f) > 85) "alta" else "normal"
-            summary.append("- Tu presión arterial está $status (${it.value.toInt()}/${it.valueSecondary?.toInt()}).\n")
+            val status = if (it.value > 135 || (it.valueSecondary ?: 0f) > 85) "un poco elevada" else "estable"
+            summary.append("- Presión: $status.\n")
         }
         
         lastG?.let {
-            val status = if (it.value > 140) "elevada" else "estable"
-            summary.append("- Tu glucosa está $status (${it.value.toInt()} mg/dL).\n")
+            val status = if (it.value > 140) "elevada" else "controlada"
+            summary.append("- Glucosa: $status.\n")
+        }
+
+        lastWeight?.let {
+            val h = com.example.gestionturnosapp.data.local.PreferenceManager(context).getHeight()
+            if (h > 0) {
+                val bmi = it.value / (h * h)
+                val bmiStatus = when {
+                    bmi < 18.5 -> "bajo peso"
+                    bmi < 25 -> "un peso saludable"
+                    bmi < 30 -> "sobrepeso"
+                    else -> "obesidad"
+                }
+                summary.append("- IMC: Indica que estás en $bmiStatus (${String.format(java.util.Locale.US, "%.1f", bmi)}).\n")
+            }
+        }
+
+        lastSymptom?.let {
+            summary.append("- Último malestar: ${it.description} (Intensidad ${it.intensity}/10).\n")
+            if (it.intensity > 7) summary.append("⚠️ Nota: Tu último síntoma reportado es fuerte. Considera consultar a un especialista.\n")
         }
         
-        summary.append("\nEn general, te recomiendo mantener una dieta baja en sodio y realizar actividad física. ¿Te gustaría agendar una cita de control?")
+        summary.append("\nSugerencia: Mantén tu registro diario para un mejor seguimiento. ¿Quieres que busque un especialista para ti?")
         return summary.toString()
     }
 

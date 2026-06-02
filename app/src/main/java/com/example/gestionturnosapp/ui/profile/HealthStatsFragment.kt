@@ -7,12 +7,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.gestionturnosapp.R
+import com.example.gestionturnosapp.data.local.PreferenceManager
 import com.example.gestionturnosapp.data.model.HealthRecord
 import com.example.gestionturnosapp.databinding.FragmentHealthStatsBinding
 import com.github.mikephil.charting.charts.LineChart
@@ -21,6 +25,7 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class HealthStatsFragment : Fragment() {
@@ -29,6 +34,10 @@ class HealthStatsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: HealthStatsViewModel by viewModels()
+    private lateinit var symptomsAdapter: SymptomsAdapter
+
+    @Inject
+    lateinit var preferenceManager: PreferenceManager
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -42,8 +51,10 @@ class HealthStatsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupCharts()
+        setupSymptomsList()
         observeViewModel()
         setupListeners()
+        calculateBmi()
     }
 
     private fun setupCharts() {
@@ -52,6 +63,12 @@ class HealthStatsFragment : Fragment() {
         configureChart(binding.chartPressure, "Presión")
         setupWaterChart()
         setupAdherenceChart()
+    }
+
+    private fun setupWaterChart() {
+        binding.chartWater.description.isEnabled = false
+        binding.chartWater.xAxis.setDrawGridLines(false)
+        binding.chartWater.axisRight.isEnabled = false
     }
 
     private fun setupAdherenceChart() {
@@ -64,10 +81,10 @@ class HealthStatsFragment : Fragment() {
         }
     }
 
-    private fun setupWaterChart() {
-        binding.chartWater.description.isEnabled = false
-        binding.chartWater.xAxis.setDrawGridLines(false)
-        binding.chartWater.axisRight.isEnabled = false
+    private fun setupSymptomsList() {
+        symptomsAdapter = SymptomsAdapter()
+        binding.rvSymptoms.layoutManager = LinearLayoutManager(context)
+        binding.rvSymptoms.adapter = symptomsAdapter
     }
 
     private fun configureChart(chart: LineChart, label: String) {
@@ -78,7 +95,6 @@ class HealthStatsFragment : Fragment() {
         chart.axisRight.isEnabled = false
         chart.animateX(1000)
 
-        // Permitir borrar registros al tocar un punto
         chart.setOnChartValueSelectedListener(object : com.github.mikephil.charting.listener.OnChartValueSelectedListener {
             override fun onValueSelected(e: Entry?, h: com.github.mikephil.charting.highlight.Highlight?) {
                 if (e == null) return
@@ -117,6 +133,7 @@ class HealthStatsFragment : Fragment() {
     private fun observeViewModel() {
         viewModel.weightRecords.observe(viewLifecycleOwner) { records ->
             updateChart(binding.chartWeight, records, getString(R.string.label_weight), resources.getColor(R.color.primary, null))
+            calculateBmi()
         }
 
         viewModel.glucoseRecords.observe(viewLifecycleOwner) { records ->
@@ -133,6 +150,10 @@ class HealthStatsFragment : Fragment() {
 
         viewModel.medicationLogs.observe(viewLifecycleOwner) { logs ->
             updateAdherenceChart(logs)
+        }
+
+        viewModel.symptomRecords.observe(viewLifecycleOwner) { symptoms ->
+            symptomsAdapter.submitList(symptoms)
         }
 
         viewModel.pdfFile.observe(viewLifecycleOwner) { file ->
@@ -250,8 +271,6 @@ class HealthStatsFragment : Fragment() {
             return
         }
 
-        // Simulación: Comparamos tomas vs esperado (ej: ideal 100%)
-        // En una app real, calcularíamos (tomas reales / tomas programadas)
         val takenCount = logs.size
         val missedCount = if (takenCount > 2) 2 else 0 // Simulado
 
@@ -275,11 +294,103 @@ class HealthStatsFragment : Fragment() {
         binding.btnAddWeight.setOnClickListener { showAddDialog("WEIGHT") }
         binding.btnAddGlucose.setOnClickListener { showAddDialog("GLUCOSE") }
         binding.btnAddPressure.setOnClickListener { showPressureDialog() }
+        binding.btnAddSymptom.setOnClickListener { showSymptomDialog() }
         
+        binding.btnUpdateHeight.setOnClickListener { showHeightDialog() }
+
         binding.btnExportPdf.setOnClickListener {
             viewModel.generatePdf(requireContext())
             Toast.makeText(context, "Generando PDF...", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun showHeightDialog() {
+        val input = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            hint = "Altura en metros (ej: 1.75)"
+            setText(preferenceManager.getHeight().toString())
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Ajustar Altura")
+            .setView(input)
+            .setPositiveButton("Guardar") { _, _ ->
+                val h = input.text.toString().toFloatOrNull()
+                if (h != null && h > 0.5 && h < 2.5) {
+                    preferenceManager.setHeight(h)
+                    calculateBmi()
+                } else {
+                    Toast.makeText(context, "Altura inválida", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
+    }
+
+    private fun calculateBmi() {
+        val height = preferenceManager.getHeight()
+        val lastWeight = viewModel.weightRecords.value?.lastOrNull()?.value
+        
+        if (height > 0 && lastWeight != null) {
+            val bmi = lastWeight / (height * height)
+            binding.tvBmiValue.text = String.format("%.1f", bmi)
+            
+            val (status, color) = when {
+                bmi < 18.5 -> "Bajo peso" to R.color.accent
+                bmi < 25 -> "Normal" to R.color.success
+                bmi < 30 -> "Sobrepeso" to R.color.warning
+                else -> "Obesidad" to R.color.error
+            }
+            binding.tvBmiStatus.text = status
+            binding.tvBmiStatus.setTextColor(resources.getColor(color, null))
+        } else {
+            binding.tvBmiValue.text = "--"
+            binding.tvBmiStatus.text = "Faltan datos"
+        }
+    }
+
+    private fun showSymptomDialog() {
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(50, 40, 50, 10)
+        }
+        
+        val etDesc = EditText(requireContext()).apply {
+            hint = getString(R.string.hint_symptom_desc)
+        }
+        
+        val tvIntensity = TextView(requireContext()).apply {
+            text = "${getString(R.string.label_intensity)}: 5"
+            setPadding(0, 20, 0, 0)
+        }
+        
+        val seekBar = SeekBar(requireContext()).apply {
+            max = 10
+            progress = 5
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(p0: SeekBar?, p1: Int, p2: Boolean) {
+                    tvIntensity.text = "${getString(R.string.label_intensity)}: $p1"
+                }
+                override fun onStartTrackingTouch(p0: SeekBar?) {}
+                override fun onStopTrackingTouch(p0: SeekBar?) {}
+            })
+        }
+        
+        layout.addView(etDesc)
+        layout.addView(tvIntensity)
+        layout.addView(seekBar)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.btn_add_symptom)
+            .setView(layout)
+            .setPositiveButton(getString(R.string.btn_save)) { _, _ ->
+                val desc = etDesc.text.toString().trim()
+                if (desc.isNotEmpty()) {
+                    viewModel.addSymptom(desc, seekBar.progress)
+                    Toast.makeText(context, R.string.msg_record_added, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
     }
 
     private fun showAddDialog(type: String) {

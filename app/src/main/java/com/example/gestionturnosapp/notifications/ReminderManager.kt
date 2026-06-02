@@ -128,4 +128,46 @@ class ReminderManager @Inject constructor(
             android.util.Log.e("ReminderManager", "Error scheduling appointment alarm", e)
         }
     }
+
+    fun scheduleHydrationReminder() {
+        val intent = Intent(context, ReminderReceiver::class.java).apply {
+            putExtra("TITLE", "💧 ¡Hora de Hidratarse!")
+            putExtra("MESSAGE", "Beber agua mantiene tu cuerpo sano y tu mente alerta.")
+            putExtra("TYPE", "HIDRATACION")
+            putExtra("NOTIFICATION_ID", 9999)
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            9999,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        // Recordatorio cada 2 horas durante el día (aprox)
+        val interval = 2 * 60 * 60 * 1000L
+        val triggerTime = System.currentTimeMillis() + interval
+
+        alarmManager.setInexactRepeating(
+            AlarmManager.RTC_WAKEUP,
+            triggerTime,
+            interval,
+            pendingIntent
+        )
+        android.util.Log.d("ReminderManager", "Recordatorio de hidratación programado")
+    }
+
+    fun cancelHydrationReminder() {
+        val intent = Intent(context, ReminderReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            9999,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE
+        )
+        if (pendingIntent != null) {
+            alarmManager.cancel(pendingIntent)
+            android.util.Log.d("ReminderManager", "Recordatorio de hidratación cancelado")
+        }
+    }
 }

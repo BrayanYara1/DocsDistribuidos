@@ -73,6 +73,22 @@ class PreferenceManager @Inject constructor(
         prefs.edit { putBoolean(KEY_PRIVACY_MODE, enabled) }
     }
 
+    fun getHeight(): Float {
+        return prefs.getFloat(KEY_HEIGHT, 0f)
+    }
+
+    fun setHeight(height: Float) {
+        prefs.edit { putFloat(KEY_HEIGHT, height) }
+    }
+
+    fun isHydrationReminderEnabled(): Boolean {
+        return prefs.getBoolean(KEY_HYDRATION_REMINDERS, false)
+    }
+
+    fun setHydrationReminderEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_HYDRATION_REMINDERS, enabled) }
+    }
+
     companion object {
         private const val PREF_NAME = "app_settings_prefs"
         private const val KEY_DARK_MODE = "dark_mode"
@@ -81,5 +97,7 @@ class PreferenceManager @Inject constructor(
         private const val KEY_BIOMETRIC = "biometric_enabled"
         private const val KEY_TRUSTED_CONTACT = "trusted_contact"
         private const val KEY_PRIVACY_MODE = "privacy_mode"
+        private const val KEY_HEIGHT = "user_height"
+        private const val KEY_HYDRATION_REMINDERS = "hydration_reminders_enabled"
     }
 }

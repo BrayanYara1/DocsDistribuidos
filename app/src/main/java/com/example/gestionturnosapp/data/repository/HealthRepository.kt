@@ -8,7 +8,8 @@ import javax.inject.Singleton
 
 @Singleton
 class HealthRepository @Inject constructor(
-    private val healthRecordDao: HealthRecordDao
+    private val healthRecordDao: HealthRecordDao,
+    private val symptomDao: com.example.gestionturnosapp.data.local.SymptomDao
 ) {
     fun getRecordsByType(type: String): Flow<List<HealthRecord>> = 
         healthRecordDao.getRecordsByType(type)
@@ -18,4 +19,8 @@ class HealthRepository @Inject constructor(
 
     suspend fun deleteRecord(id: Long) = 
         healthRecordDao.deleteRecord(id)
+
+    fun getAllSymptoms() = symptomDao.getAllSymptoms()
+    suspend fun insertSymptom(record: com.example.gestionturnosapp.data.model.SymptomRecord) = symptomDao.insertSymptom(record)
+    suspend fun deleteSymptom(id: Long) = symptomDao.deleteSymptom(id)
 }

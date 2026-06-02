@@ -362,4 +362,14 @@
     <string name="label_privacy_mode">Privacy Mode (Block Screenshots)</string>
     <string name="msg_privacy_restart">Changes will take effect after restarting the application.</string>
     <string name="label_medication_adherence">Medication Adherence (%)</string>
+    <string name="label_bmi">Body Mass Index (BMI)</string>
+    <string name="label_symptoms_journal">Symptoms Journal</string>
+    <string name="btn_add_symptom">LOG SYMPTOM</string>
+    <string name="hint_symptom_desc">What are you feeling? (e.g., Headache)</string>
+    <string name="label_intensity">Intensity (1-10)</string>
+    <string name="label_height_adjustment">Adjust height</string>
+    <string name="btn_quick_symptom">Feeling unwell? Log it here</string>
+    <string name="label_hydration_reminders">Hydration Reminders</string>
+    <string name="msg_hydration_on">Water reminders enabled</string>
+    <string name="msg_hydration_off">Water reminders disabled</string>
 </resources>
