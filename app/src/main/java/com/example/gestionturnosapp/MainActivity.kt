@@ -22,7 +22,6 @@ import com.example.gestionturnosapp.data.local.PreferenceManager
 import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.data.remote.ApiService
 import com.example.gestionturnosapp.databinding.ActivityMainBinding
-import com.example.gestionturnosapp.data.remote.RetrofitClient
 import com.example.gestionturnosapp.notifications.NotificationHelper
 import com.example.gestionturnosapp.util.NetworkMonitor
 import dagger.hilt.android.AndroidEntryPoint
@@ -89,15 +88,15 @@ class MainActivity : AppCompatActivity() {
                         binding.bottomNavigation.visibility = View.VISIBLE
                         binding.toolbar.visibility = View.VISIBLE
                     }
-                    R.id.turnosListFragment, R.id.userProfileFragment -> {
+                    R.id.turnosListFragment, R.id.userProfileFragment, R.id.especialidadesFragment -> {
                         binding.bottomNavigation.visibility = View.VISIBLE
-                        binding.toolbar.visibility = View.GONE // Usan su propia UI o Toolbar
+                        binding.toolbar.visibility = View.VISIBLE
                     }
-                    R.id.especialidadesFragment, R.id.solicitarTurnoFragment, R.id.settingsFragment, R.id.turnoDetailFragment -> {
+                    R.id.solicitarTurnoFragment, R.id.settingsFragment, R.id.turnoDetailFragment -> {
                         binding.bottomNavigation.visibility = View.GONE
-                        binding.toolbar.visibility = View.GONE // Usan su propio Toolbar interno
+                        binding.toolbar.visibility = View.VISIBLE
                     }
-                    R.id.welcomeFragment, R.id.loginFragment, R.id.registerFragment -> {
+                    R.id.welcomeFragment, R.id.loginFragment, R.id.registerFragment, R.id.verifyAccountFragment -> {
                         binding.bottomNavigation.visibility = View.GONE
                         binding.toolbar.visibility = View.GONE
                     }

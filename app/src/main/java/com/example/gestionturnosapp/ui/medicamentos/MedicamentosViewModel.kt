@@ -18,6 +18,8 @@ import javax.inject.Inject
 class MedicamentosViewModel @Inject constructor(
     application: Application,
     private val repository: MedicamentoRepository,
+    private val offlineCacheManager: OfflineCacheManager,
+    private val reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
 ) : AndroidViewModel(application) {
 
     private val _medicamentosResource = MutableLiveData<Resource<List<Medicamento>>>()
@@ -46,7 +48,6 @@ class MedicamentosViewModel @Inject constructor(
                 val combined = (list + pending).distinctBy { it.nombre.lowercase().trim() }
                 _medicamentosResource.value = Resource.Success(combined)
             } catch (e: Exception) {
-                // Siempre emitimos el error para que la UI pueda manejarlo (ej. logout en 401)
                 _medicamentosResource.value = Resource.Error(e.localizedMessage ?: "Error desconocido")
             } finally {
                 _isLoading.value = false
@@ -55,7 +56,7 @@ class MedicamentosViewModel @Inject constructor(
     }
 
     private suspend fun refreshLocalList() {
-        val cached = repository.getMedicamentos() // Esto ahora lee de cache si falla el repo
+        val cached = repository.getMedicamentos()
         _medicamentosResource.postValue(Resource.Success(cached))
     }
 
@@ -68,6 +69,7 @@ class MedicamentosViewModel @Inject constructor(
                 val request = NuevoMedicamentoRequest(nombre, dosis, frecuencia, proximaToma)
                 val result = repository.agregarMedicamento(request)
                 if (result != null) {
+                    reminderManager.scheduleMedicationReminder(result)
                     _operationResource.value = Resource.Success(result)
                     loadMedicamentos()
                 }
@@ -107,15 +109,14 @@ class MedicamentosViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
+                reminderManager.cancelMedicationReminder(id)
                 repository.eliminarMedicamento(id)
                 
-                // Actualizar lista local inmediatamente
                 val currentList = (_medicamentosResource.value as? Resource.Success<List<Medicamento>>)?.data?.toMutableList() ?: mutableListOf()
                 currentList.removeAll { it.id == id }
                 _medicamentosResource.value = Resource.Success(currentList)
                 
-                // Sincronizar cache
-                OfflineCacheManager.saveMedicamentos(getApplication(), currentList)
+                offlineCacheManager.saveMedicamentos(currentList)
 
             } catch (e: Exception) {
                 _medicamentosResource.value = Resource.Error(e.localizedMessage ?: "Error al eliminar")

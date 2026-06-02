@@ -1,19 +1,18 @@
 package com.example.gestionturnosapp.data.repository
 
-import android.content.Context
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.data.model.Turno
 import com.example.gestionturnosapp.data.remote.ApiService
-import com.example.gestionturnosapp.data.remote.RetrofitClient
 import com.example.gestionturnosapp.data.remote.dto.NuevoTurnoRequest
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.example.gestionturnosapp.util.NetworkUtils
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class TurnoRepository @Inject constructor(
     private val apiService: ApiService,
-    @ApplicationContext private val context: Context
+    private val offlineCacheManager: OfflineCacheManager,
+    private val networkUtils: NetworkUtils
 ) {
 
     /**
@@ -25,26 +24,24 @@ class TurnoRepository @Inject constructor(
             apiService.getTurnos()
         } catch (e: Exception) {
             // Error de conexión física: Devolver cache silenciosamente
-            return OfflineCacheManager.getCachedTurnos(context)
+            return offlineCacheManager.getCachedTurnos()
         }
 
         return if (response.isSuccessful) {
             val turnos = response.body() ?: emptyList()
-            OfflineCacheManager.saveTurnos(context, turnos)
+            offlineCacheManager.saveTurnos(turnos)
             turnos
         } else {
-            val code = response.code()
-            if (code == 401 || code == 403) {
-                // ERROR DE AUTORIZACIÓN: No usar cache, lanzar para que el ViewModel/UI lo maneje
-                throw Exception("SESSION_EXPIRED: $code")
+            if (networkUtils.isSessionExpired(response)) {
+                throw Exception("SESSION_EXPIRED")
             }
             // Otros errores (500, etc): Usar cache
-            OfflineCacheManager.getCachedTurnos(context)
+            offlineCacheManager.getCachedTurnos()
         }
     }
 
     suspend fun getCachedTurnos(): List<Turno> {
-        return OfflineCacheManager.getCachedTurnos(context)
+        return offlineCacheManager.getCachedTurnos()
     }
 
     suspend fun checkAvailability(fecha: String, hora: String): Boolean {
@@ -58,7 +55,7 @@ class TurnoRepository @Inject constructor(
             val body = response.body()
             body?.get("disponible") ?: body?.get("available") ?: true
         } else {
-            if (response.code() == 401 || response.code() == 403) {
+            if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }
             true
@@ -69,8 +66,8 @@ class TurnoRepository @Inject constructor(
         val response = try {
             apiService.crearTurno(request)
         } catch (e: Exception) {
-            if (OfflineCacheManager.isNetworkError(e)) {
-                OfflineCacheManager.addPendingTurno(context, request)
+            if (offlineCacheManager.isNetworkError(e)) {
+                offlineCacheManager.addPendingTurno(request)
                 return null
             }
             throw e
@@ -79,20 +76,20 @@ class TurnoRepository @Inject constructor(
         if (response.isSuccessful) {
             return response.body()
         } else {
-            if (response.code() == 401 || response.code() == 403) {
+            if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }
-            throw Exception(RetrofitClient.parseError(response))
+            throw Exception(networkUtils.parseError(response))
         }
     }
 
     suspend fun eliminarTurno(id: String) {
         val response = apiService.eliminarTurno(id)
         if (!response.isSuccessful) {
-            if (response.code() == 401 || response.code() == 403) {
+            if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }
-            throw Exception(RetrofitClient.parseError(response))
+            throw Exception(networkUtils.parseError(response))
         }
     }
 }

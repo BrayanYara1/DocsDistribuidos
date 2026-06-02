@@ -111,6 +111,23 @@ object NotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
 
+        // Añadir acción de "Marcar como Tomado" para medicamentos
+        if (channelId == CHANNEL_MEDICATION && data?.get("TYPE") == "MEDICAMENTO") {
+            val medId = data["MED_ID"]
+            val takeIntent = Intent(context, ReminderReceiver::class.java).apply {
+                action = "ACTION_TAKE_MED"
+                putExtra("MED_ID", medId)
+                putExtra("NOTIFICATION_ID", notificationId)
+            }
+            val takePendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId + 1,
+                takeIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            builder.addAction(android.R.drawable.ic_menu_edit, "MARCAR COMO TOMADO", takePendingIntent)
+        }
+
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         
         // Verificar permiso en runtime (Opcional aquí, pero ayuda al diagnóstico)

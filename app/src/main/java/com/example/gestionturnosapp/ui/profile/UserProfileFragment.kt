@@ -19,6 +19,8 @@ import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.data.model.Usuario
 import com.example.gestionturnosapp.databinding.FragmentUserProfileBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -31,12 +33,21 @@ class UserProfileFragment : Fragment() {
     @Inject
     lateinit var userManager: UserManager
 
+    @Inject
+    lateinit var imageStorageManager: ImageStorageManager
+
     private val viewModel: ProfileViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+        exitTransition = MaterialFadeThrough()
+    }
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
             val userId = userManager.usuarioActual?.id ?: "unknown"
-            val savedPath = ImageStorageManager.saveProfileImage(requireContext(), userId, it)
+            val savedPath = imageStorageManager.saveProfileImage(userId, it)
             
             if (savedPath != null) {
                 binding.ivProfileAvatar.load(savedPath) {
@@ -73,6 +84,16 @@ class UserProfileFragment : Fragment() {
             findNavController().navigate(R.id.action_userProfileFragment_to_settingsFragment)
         }
 
+        binding.btnHealthStats.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigate(R.id.action_userProfileFragment_to_healthStatsFragment)
+        }
+
+        binding.btnAchievements.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigate(R.id.action_userProfileFragment_to_achievementsFragment)
+        }
+
         binding.btnEditProfile.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             mostrarDialogoEdicion()
@@ -80,9 +101,7 @@ class UserProfileFragment : Fragment() {
     }
 
     private fun setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
-        }
+        // Toolbar unificada en MainActivity
     }
 
     private fun setupObservers() {
@@ -128,7 +147,7 @@ class UserProfileFragment : Fragment() {
     }
 
     private fun updateAvatar() {
-        val savedImageUri = ImageStorageManager.getProfileImageUri(requireContext())
+        val savedImageUri = imageStorageManager.getProfileImageUri()
         binding.ivProfileAvatar.load(savedImageUri) {
             crossfade(true)
             placeholder(R.drawable.ic_nav_profile)
@@ -147,10 +166,10 @@ class UserProfileFragment : Fragment() {
 
     private fun mostrarDialogoEdicion() {
         val usuario = viewModel.user.value
-        val builder = AlertDialog.Builder(requireContext())
+        val builder = MaterialAlertDialogBuilder(requireContext())
         builder.setTitle(R.string.btn_edit_data)
 
-        val viewInflated = LayoutInflater.from(context).inflate(R.layout.dialog_edit_profile, view as ViewGroup?, false)
+        val viewInflated = LayoutInflater.from(context).inflate(R.layout.dialog_edit_profile, null)
         val inputNombre = viewInflated.findViewById<EditText>(R.id.etEditName)
         val inputPhone = viewInflated.findViewById<EditText>(R.id.etEditPhone)
 

@@ -4,38 +4,32 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.appcompat.app.AppCompatDelegate
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object PreferenceManager {
-    private const val PREF_NAME = "app_settings_prefs"
-    private const val KEY_DARK_MODE = "dark_mode"
-    private const val KEY_NOTIFICATIONS = "notifications_enabled"
-    private const val KEY_LOCALE = "app_locale"
-    private const val KEY_BIOMETRIC = "biometric_enabled"
+@Singleton
+class PreferenceManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    private val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
-    private fun getPrefs(context: Context): SharedPreferences {
-        return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    fun getLocale(): String {
+        return prefs.getString(KEY_LOCALE, "es") ?: "es"
     }
 
-    fun getLocale(context: Context): String {
-        return getPrefs(context).getString(KEY_LOCALE, "es") ?: "es"
-    }
-
-    suspend fun setLocale(context: Context, localeTag: String) {
-        getPrefs(context).edit { putString(KEY_LOCALE, localeTag) }
-        
-        // Limpiamos el caché para que los datos del servidor se recarguen en el nuevo idioma
-        OfflineCacheManager.clearCache(context)
-
+    fun setLocale(localeTag: String) {
+        prefs.edit { putString(KEY_LOCALE, localeTag) }
         val appLocale: androidx.core.os.LocaleListCompat = androidx.core.os.LocaleListCompat.forLanguageTags(localeTag)
         AppCompatDelegate.setApplicationLocales(appLocale)
     }
 
-    fun isDarkMode(context: Context): Boolean {
-        return getPrefs(context).getBoolean(KEY_DARK_MODE, false)
+    fun isDarkMode(): Boolean {
+        return prefs.getBoolean(KEY_DARK_MODE, false)
     }
 
-    fun setDarkMode(context: Context, enabled: Boolean) {
-        getPrefs(context).edit { putBoolean(KEY_DARK_MODE, enabled) }
+    fun setDarkMode(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_DARK_MODE, enabled) }
         applyTheme(enabled)
     }
 
@@ -47,19 +41,36 @@ object PreferenceManager {
         }
     }
 
-    fun areNotificationsEnabled(context: Context): Boolean {
-        return getPrefs(context).getBoolean(KEY_NOTIFICATIONS, true)
+    fun areNotificationsEnabled(): Boolean {
+        return prefs.getBoolean(KEY_NOTIFICATIONS, true)
     }
 
-    fun setNotificationsEnabled(context: Context, enabled: Boolean) {
-        getPrefs(context).edit { putBoolean(KEY_NOTIFICATIONS, enabled) }
+    fun setNotificationsEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_NOTIFICATIONS, enabled) }
     }
 
-    fun isBiometricEnabled(context: Context): Boolean {
-        return getPrefs(context).getBoolean(KEY_BIOMETRIC, false)
+    fun isBiometricEnabled(): Boolean {
+        return prefs.getBoolean(KEY_BIOMETRIC, false)
     }
 
-    fun setBiometricEnabled(context: Context, enabled: Boolean) {
-        getPrefs(context).edit { putBoolean(KEY_BIOMETRIC, enabled) }
+    fun setBiometricEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_BIOMETRIC, enabled) }
+    }
+
+    fun getTrustedContact(): String? {
+        return prefs.getString(KEY_TRUSTED_CONTACT, null)
+    }
+
+    fun setTrustedContact(phone: String) {
+        prefs.edit { putString(KEY_TRUSTED_CONTACT, phone) }
+    }
+
+    companion object {
+        private const val PREF_NAME = "app_settings_prefs"
+        private const val KEY_DARK_MODE = "dark_mode"
+        private const val KEY_NOTIFICATIONS = "notifications_enabled"
+        private const val KEY_LOCALE = "app_locale"
+        private const val KEY_BIOMETRIC = "biometric_enabled"
+        private const val KEY_TRUSTED_CONTACT = "trusted_contact"
     }
 }

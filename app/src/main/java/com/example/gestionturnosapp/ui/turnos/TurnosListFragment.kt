@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.data.UserManager
+import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -32,6 +33,15 @@ class TurnosListFragment : Fragment() {
 
     @Inject
     lateinit var userManager: UserManager
+
+    @Inject
+    lateinit var offlineCacheManager: OfflineCacheManager
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+        exitTransition = MaterialFadeThrough()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,9 +68,7 @@ class TurnosListFragment : Fragment() {
     }
 
     private fun setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
-        }
+        // La Toolbar ahora se gestiona desde MainActivity para mayor consistencia en M3
     }
 
     private fun setupFilters() {
@@ -163,7 +171,7 @@ class TurnosListFragment : Fragment() {
 
         viewModel.filteredTurnos.observe(viewLifecycleOwner) { turnos ->
             adapter.submitList(turnos) {
-                binding.rvTurnos.scheduleLayoutAnimation()
+                if (isAdded) binding.rvTurnos.scheduleLayoutAnimation()
             }
             
             val turnosResource = viewModel.turnosResource.value
@@ -174,13 +182,15 @@ class TurnosListFragment : Fragment() {
             
             // Si no hay resultados de búsqueda pero sí hay turnos en total
             if (noResultsFound) {
-                // Podríamos mostrar un mensaje de "No se encontraron resultados" específico
-                binding.layoutEmpty.isVisible = true
-                binding.tvEmptyTitle.text = getString(R.string.no_appointments) // O uno nuevo
-                binding.tvEmptyMessage.text = getString(R.string.dash_search_hint)
+                binding.layoutEmpty.root.isVisible = true
+                binding.layoutEmpty.tvEmptyTitle.text = getString(R.string.no_appointments)
+                binding.layoutEmpty.tvEmptyMessage.text = getString(R.string.dash_search_hint)
             } else if (isInitialListEmpty) {
-                binding.tvEmptyTitle.text = getString(R.string.no_appointments)
-                binding.tvEmptyMessage.text = getString(R.string.msg_empty_appointments)
+                binding.layoutEmpty.root.isVisible = true
+                binding.layoutEmpty.tvEmptyTitle.text = getString(R.string.no_appointments)
+                binding.layoutEmpty.tvEmptyMessage.text = getString(R.string.msg_empty_appointments)
+            } else {
+                binding.layoutEmpty.root.isVisible = false
             }
 
             binding.swipeRefresh.isRefreshing = false
@@ -201,14 +211,14 @@ class TurnosListFragment : Fragment() {
                     if (!binding.swipeRefresh.isRefreshing) {
                         binding.progressBar.isVisible = true
                     }
-                    binding.layoutError.isVisible = false
-                    binding.layoutEmpty.isVisible = false
+                    binding.layoutError.root.isVisible = false
+                    binding.layoutEmpty.root.isVisible = false
                 }
                 is Resource.Success<*> -> {
                     binding.progressBar.isVisible = false
                     binding.swipeRefresh.isRefreshing = false
-                    binding.layoutError.isVisible = false
-                    binding.layoutEmpty.isVisible = (resource.data as List<*>).isEmpty()
+                    binding.layoutError.root.isVisible = false
+                    binding.layoutEmpty.root.isVisible = (resource.data as List<*>).isEmpty()
                 }
                 is Resource.Error -> {
                     binding.progressBar.isVisible = false
@@ -223,9 +233,13 @@ class TurnosListFragment : Fragment() {
                     }
 
                     if (adapter.currentList.isEmpty()) {
-                        binding.layoutError.isVisible = true
-                        binding.tvErrorMessage.text = getString(R.string.msg_error_prefix, errorMessage)
-                        binding.layoutEmpty.isVisible = false
+                        binding.layoutError.root.isVisible = true
+                        binding.layoutError.tvEmptyTitle.text = getString(R.string.error_connection)
+                        binding.layoutError.tvEmptyMessage.text = errorMessage
+                        binding.layoutError.btnEmptyAction.isVisible = true
+                        binding.layoutError.btnEmptyAction.text = getString(R.string.btn_retry)
+                        binding.layoutError.btnEmptyAction.setOnClickListener { viewModel.fetchTurnos() }
+                        binding.layoutEmpty.root.isVisible = false
                     } else {
                         com.google.android.material.snackbar.Snackbar.make(
                             binding.root,
@@ -247,7 +261,7 @@ class TurnosListFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                OfflineCacheManager.clearCache(requireContext())
+                offlineCacheManager.clearCache()
                 userManager.logout()
                 Toast.makeText(requireContext(), R.string.msg_session_expired, Toast.LENGTH_SHORT).show()
                 findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
@@ -263,11 +277,6 @@ class TurnosListFragment : Fragment() {
         binding.fabAddTurno.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
-        }
-        
-        binding.btnRetry.setOnClickListener {
-            view?.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            viewModel.fetchTurnos()
         }
     }
 

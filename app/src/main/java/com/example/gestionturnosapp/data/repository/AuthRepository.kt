@@ -1,15 +1,16 @@
 package com.example.gestionturnosapp.data.repository
 
 import com.example.gestionturnosapp.data.remote.ApiService
-import com.example.gestionturnosapp.data.remote.RetrofitClient
 import com.example.gestionturnosapp.data.remote.dto.*
+import com.example.gestionturnosapp.util.NetworkUtils
 import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class AuthRepository @Inject constructor(
-    private val apiService: ApiService
+    private val apiService: ApiService,
+    private val networkUtils: NetworkUtils
 ) {
 
     suspend fun login(request: LoginRequest): Response<AuthResponse> {
@@ -21,6 +22,6 @@ class AuthRepository @Inject constructor(
     }
 
     fun getErrorMessage(response: Response<*>): String {
-        return RetrofitClient.parseError(response)
+        return networkUtils.parseError(response)
     }
 }

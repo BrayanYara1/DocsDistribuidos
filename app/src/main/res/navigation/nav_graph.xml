@@ -70,6 +70,28 @@
             app:exitAnim="@anim/slide_out_right"
             app:popEnterAnim="@anim/slide_in_right"
             app:popExitAnim="@anim/slide_out_left" />
+        <action
+            android:id="@+id/action_registerFragment_to_verifyAccountFragment"
+            app:destination="@id/verifyAccountFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/verifyAccountFragment"
+        android:name="com.example.gestionturnosapp.ui.auth.VerifyAccountFragment"
+        android:label="@string/title_verify_account"
+        tools:layout="@layout/fragment_verify_account">
+        <argument
+            android:name="email"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_verifyAccountFragment_to_loginFragment"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -213,7 +235,33 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_userProfileFragment_to_healthStatsFragment"
+            app:destination="@id/healthStatsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_userProfileFragment_to_achievementsFragment"
+            app:destination="@id/achievementsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
+
+    <fragment
+        android:id="@+id/achievementsFragment"
+        android:name="com.example.gestionturnosapp.ui.profile.AchievementsFragment"
+        android:label="Mis Logros"
+        tools:layout="@layout/fragment_achievements" />
+
+    <fragment
+        android:id="@+id/healthStatsFragment"
+        android:name="com.example.gestionturnosapp.ui.profile.HealthStatsFragment"
+        android:label="@string/title_health_stats"
+        tools:layout="@layout/fragment_health_stats" />
 
     <fragment
         android:id="@+id/settingsFragment"

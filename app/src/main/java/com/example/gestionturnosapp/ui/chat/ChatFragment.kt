@@ -1,6 +1,7 @@
 package com.example.gestionturnosapp.ui.chat
 
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,15 +15,18 @@ import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.model.Mensaje
 import com.example.gestionturnosapp.databinding.FragmentChatBinding
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 @AndroidEntryPoint
-class ChatFragment : Fragment() {
+class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
 
     private var _binding: FragmentChatBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: ChatViewModel by viewModels()
     private lateinit var adapter: ChatAdapter
+    private var tts: TextToSpeech? = null
+    private var isTtsEnabled = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,6 +38,8 @@ class ChatFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        tts = TextToSpeech(requireContext(), this)
+        
         setupRecyclerView()
         setupListeners()
         setupObservers()
@@ -70,8 +76,17 @@ class ChatFragment : Fragment() {
             
             when (resource) {
                 is Resource.Success<List<Mensaje>> -> {
+                    val isNewMessage = resource.data.size > adapter.itemCount
                     adapter.submitList(resource.data) {
                         binding.rvChat.scrollToPosition(adapter.itemCount - 1)
+                        
+                        // Si el último mensaje es del DOCTOR y es nuevo, lo leemos
+                        if (isNewMessage && resource.data.isNotEmpty()) {
+                            val lastMsg = resource.data.last()
+                            if (lastMsg.remitente == "DOCTOR" && isTtsEnabled) {
+                                speak(lastMsg.texto)
+                            }
+                        }
                     }
                     binding.layoutEmptyChat.isVisible = resource.data.isEmpty()
                 }
@@ -92,16 +107,21 @@ class ChatFragment : Fragment() {
                 binding.rvChat.scrollToPosition(adapter.itemCount - 1)
             }
         }
+    }
 
-        viewModel.mensajeEnviado.observe(viewLifecycleOwner) { resource ->
-            if (resource is Resource.Error) {
-                if (resource.message == "SESSION_EXPIRED") {
-                    handleSessionExpired()
-                } else {
-                    Toast.makeText(requireContext(), resource.message, Toast.LENGTH_SHORT).show()
-                }
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val result = tts?.setLanguage(Locale("es", "ES"))
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                Toast.makeText(requireContext(), "Lenguaje TTS no soportado", Toast.LENGTH_SHORT).show()
+            } else {
+                isTtsEnabled = true
             }
         }
+    }
+
+    private fun speak(text: String) {
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
     }
 
     private fun handleSessionExpired() {
@@ -114,6 +134,8 @@ class ChatFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        tts?.stop()
+        tts?.shutdown()
         _binding = null
     }
 }

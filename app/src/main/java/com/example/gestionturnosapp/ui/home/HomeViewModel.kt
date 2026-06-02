@@ -4,16 +4,16 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.model.*
 import com.example.gestionturnosapp.data.remote.dto.*
 import com.example.gestionturnosapp.data.repository.*
 import com.example.gestionturnosapp.data.local.*
+import com.example.gestionturnosapp.data.UserManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
@@ -23,7 +23,15 @@ class HomeViewModel @Inject constructor(
     application: Application,
     private val turnoRepository: TurnoRepository,
     private val medRepository: MedicamentoRepository,
+    private val healthRepository: HealthRepository,
+    private val achievementManager: com.example.gestionturnosapp.util.AchievementManager,
+    private val userManager: UserManager,
+    private val offlineCacheManager: OfflineCacheManager,
+    private val reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
 ) : AndroidViewModel(application) {
+
+    private val _userName = MutableLiveData<String>()
+    val userName: LiveData<String> = _userName
 
     private val _turnosCount = MutableLiveData<Int>()
     val turnosCount: LiveData<Int> = _turnosCount
@@ -36,6 +44,14 @@ class HomeViewModel @Inject constructor(
 
     private val _medicamentos = MutableLiveData<List<Medicamento>>(emptyList())
     val medicamentos: LiveData<List<Medicamento>> = _medicamentos
+
+    val weightRecords = healthRepository.getRecordsByType("WEIGHT").asLiveData()
+    val glucoseRecords = healthRepository.getRecordsByType("GLUCOSE").asLiveData()
+    val bloodPressureRecords = healthRepository.getRecordsByType("BLOOD_PRESSURE").asLiveData()
+    val waterRecords = healthRepository.getRecordsByType("WATER").asLiveData()
+
+    private val _pdfFile = MutableLiveData<java.io.File?>()
+    val pdfFile: LiveData<java.io.File?> = _pdfFile
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
@@ -50,20 +66,30 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadRandomHealthTip()
+        updateUserName()
         // Carga inmediata de cache al iniciar
         refreshLocalData()
         // Iniciar sync y refresh
         syncAll()
     }
 
+    fun updateUserName() {
+        val user = userManager.getUser()
+        val rawName = user?.nombre ?: getApplication<Application>().getString(R.string.label_anonymous)
+        val cleanName = rawName.replace(Regex("\\s*\\(v?\\d+(\\.\\d+)*\\)\\s*"), "")
+            .split("\n")[0]
+            .trim()
+        _userName.value = cleanName
+    }
+
     private fun refreshLocalData() {
         viewModelScope.launch {
-            val local = OfflineCacheManager.getCachedMedicamentos(getApplication())
-            val pending = OfflineCacheManager.getPendingMeds(getApplication())
+            val local = offlineCacheManager.getCachedMedicamentos()
+            val pending = offlineCacheManager.getPendingMeds()
             val combined = (local + pending).distinctBy { it.nombre.lowercase().trim() }
             _medicamentos.postValue(combined)
             
-            val cachedTurnos = OfflineCacheManager.getCachedTurnos(getApplication())
+            val cachedTurnos = offlineCacheManager.getCachedTurnos()
             if (cachedTurnos.isNotEmpty()) updateTurnosUI(cachedTurnos)
         }
     }
@@ -118,7 +144,7 @@ class HomeViewModel @Inject constructor(
 
     fun syncAll() {
         viewModelScope.launch {
-            val pendingMeds = OfflineCacheManager.getPendingMeds(getApplication())
+            val pendingMeds = offlineCacheManager.getPendingMeds()
             if (pendingMeds.isNotEmpty()) {
                 val syncedMeds = mutableListOf<Medicamento>()
                 for (med in pendingMeds) {
@@ -131,7 +157,7 @@ class HomeViewModel @Inject constructor(
                     }
                 }
                 if (syncedMeds.isNotEmpty()) {
-                    OfflineCacheManager.removePendingMeds(getApplication(), syncedMeds)
+                    offlineCacheManager.removePendingMeds(syncedMeds)
                 }
             }
             // Después de intentar sincronizar, pedimos los datos frescos
@@ -167,6 +193,9 @@ class HomeViewModel @Inject constructor(
                 // Actualizar en el servidor
                 medRepository.updateMedicamento(med.id, medActualizado)
                 
+                // Registrar para logros
+                achievementManager.onMedicationTaken()
+                
                 // Refrescar datos
                 refreshData()
             } catch (e: Exception) {
@@ -179,5 +208,39 @@ class HomeViewModel @Inject constructor(
         val tips = listOf(R.string.tip_health_1, R.string.tip_health_2, R.string.tip_health_3, R.string.tip_health_4, R.string.tip_health_5, R.string.tip_health_6, R.string.tip_health_7, R.string.tip_health_8, R.string.tip_health_9, R.string.tip_health_10)
         val dayOfYear = Calendar.getInstance()[Calendar.DAY_OF_YEAR]
         _healthTipResId.value = tips[dayOfYear % tips.size]
+    }
+
+    fun generateHealthPdf(context: android.content.Context) {
+        viewModelScope.launch {
+            val name = userName.value ?: "Usuario"
+            val meds = _medicamentos.value ?: emptyList()
+            val appts = _allTurnos.value ?: emptyList()
+            
+            val w = weightRecords.value ?: emptyList()
+            val g = glucoseRecords.value ?: emptyList()
+            val p = bloodPressureRecords.value ?: emptyList()
+            val combined = w + g + p
+
+            val file = com.example.gestionturnosapp.util.PdfGenerator.generateHealthReport(
+                context, name, combined, meds, appts
+            )
+            _pdfFile.postValue(file)
+        }
+    }
+
+    fun clearPdfState() {
+        _pdfFile.value = null
+    }
+
+    fun addWater(ml: Int) {
+        viewModelScope.launch {
+            val record = HealthRecord(
+                type = "WATER",
+                value = ml.toFloat(),
+                date = System.currentTimeMillis()
+            )
+            healthRepository.insertRecord(record)
+            achievementManager.onHealthRecordAdded() // Aprovechar para el logro de registro
+        }
     }
 }

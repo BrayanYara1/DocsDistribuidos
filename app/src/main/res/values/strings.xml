@@ -207,7 +207,8 @@
 
     <!-- Nuevos strings para localización -->
     <string name="btn_call">Llamar</string>
-    <string name="msg_emergency_confirm">¿Deseas llamar a la línea de emergencias 123 (Colombia)?</string>
+    <string name="emergency_phone_number">123</string>
+    <string name="msg_emergency_confirm">¿Deseas llamar a la línea de emergencias %1$s?</string>
     <string name="msg_about_app">Salud Activa es una plataforma integral para la gestión de tu bienestar médico, diseñada para mejorar la experiencia del paciente.</string>
     <string name="label_help_subject">Ayuda Salud Activa - Usuario: %1$s</string>
     <string name="label_anonymous">Anónimo</string>
@@ -316,11 +317,58 @@
     <string name="ai_no_meds">No tienes medicamentos registrados. Si estás tomando algo, puedes agregarlo en la sección de Medicamentos.</string>
     <string name="ai_generic_recommendation">Interesante pregunta. Como asistente de salud, te recomiendo consultar siempre con un profesional para un diagnóstico preciso. ¿Quieres que te ayude a buscar un especialista?</string>
     <string name="ai_thanks_reply">¡De nada! Estoy aquí para cuidar de tu salud. ¿Necesitas algo más?</string>
+    <string name="ai_symptom_chest_pain">El dolor de pecho puede ser serio. Si es intenso, opresivo o se irradia al brazo, por favor busca URGENCIAS de inmediato. De lo contrario, te sugiero agendar con un especialista en CARDIOLOGÍA.</string>
+    <string name="ai_symptom_skin">Para problemas de la piel, manchas o picazón persistente, lo ideal es que agendes una cita en DERMATOLOGÍA.</string>
+    <string name="ai_symptom_child">Si es para un menor de edad, el especialista indicado es el PEDIATRA.</string>
+    <string name="ai_symptom_bones">Para dolores articulares, de espalda o posibles fracturas, te recomiendo consultar en TRAUMATOLOGÍA.</string>
+    <string name="ai_symptom_headache">Los dolores de cabeza frecuentes o mareos deben ser evaluados por un especialista en NEUROLOGÍA.</string>
     <string name="ai_term_ecografia">Una ecografía es un procedimiento que usa ondas de sonido de alta frecuencia para ver órganos y estructuras dentro del cuerpo.</string>
     <string name="ai_term_ayunas">Estar en ayunas significa no ingerir alimentos ni bebidas (excepto agua) por un periodo, usualmente de 8 a 12 horas, antes de un examen.</string>
     <string name="ai_term_presion">La presión arterial es la fuerza de su sangre al empujar contra las paredes de sus arterias.</string>
     <string name="ai_term_diabetes">La diabetes es una enfermedad en la que los niveles de glucosa (azúcar) de la sangre están muy altos.</string>
     <string name="ai_term_generic">Ese es un término técnico importante. Por seguridad, te sugiero consultarlo directamente con tu médico en tu próxima cita para que te explique cómo aplica a tu caso particular.</string>
+    <string name="title_biometric_login">Acceso Seguro</string>
+    <string name="subtitle_biometric_login">Usa tu huella para entrar rápidamente</string>
+    <string name="btn_use_password">Usar Contraseña</string>
     <string name="msg_biometric_enabled">Autenticación biométrica activada</string>
     <string name="msg_biometric_disabled">Autenticación biométrica desactivada</string>
+
+    <!-- Estadísticas de Salud -->
+    <string name="title_health_stats">Mi Progreso de Salud</string>
+    <string name="label_weight">Peso Corporal (kg)</string>
+    <string name="label_glucose">Niveles de Glucosa (mg/dL)</string>
+    <string name="label_blood_pressure">Presión Arterial</string>
+    <string name="btn_add_record">AGREGAR DATO</string>
+    <string name="hint_value">Valor</string>
+    <string name="msg_record_added">Registro guardado</string>
+
+    <!-- Emergencias y Seguridad -->
+    <string name="title_emergency_contact">Contacto de Emergencia</string>
+    <string name="msg_emergency_mode_title">🚨 MODO DE EMERGENCIA</string>
+    <string name="msg_emergency_mode_body">¿Deseas enviar tu ubicación actual por SMS a tu contacto de confianza y realizar la llamada?</string>
+    <string name="btn_send_alert">SÍ, ENVIAR ALERTA</string>
+    <string name="btn_only_call">SOLO LLAMAR</string>
+    <string name="msg_emergency_contact_config">Configurar Contacto de Emergencia</string>
+    <string name="msg_emergency_contact_desc">Este número recibirá un SMS con tu ubicación exacta en caso de que presiones el botón de emergencia.</string>
+    <string name="hint_phone_number">Número de teléfono</string>
+    <string name="msg_contact_saved">Contacto guardado correctamente</string>
+    <string name="btn_save_simple">Guardar</string>
+    <string name="btn_pick_contact">ELEGIR DE CONTACTOS</string>
+
+    <!-- UI Home y Logros -->
+    <string name="label_health_signs">Mis Signos Vitales</string>
+    <string name="label_weight_unit">Peso (kg)</string>
+    <string name="label_glucose_unit">Glucosa</string>
+    <string name="label_pressure_unit">Presión</string>
+    <string name="title_achievements">Mis Logros y Medallas</string>
+    <string name="msg_achievement_unlocked">🏅 ¡Logro Desbloqueado: %1$s!</string>
+    <string name="label_weekly_hydration">Hidratación Semanal (ml)</string>
+    <string name="label_data_management">Gestión de Datos</string>
+    <string name="label_backup_local">Copia de Seguridad (Local)</string>
+    <string name="msg_backup_success">Copia de seguridad creada con éxito</string>
+    <string name="msg_backup_error">Error al crear la copia de seguridad</string>
+    <string name="title_restore_data">Restaurar Datos</string>
+    <string name="msg_restore_confirm">Esta acción sobrescribirá todos los datos actuales. La aplicación se cerrará para completar el proceso. ¿Continuar?</string>
+    <string name="btn_export">EXPORTAR</string>
+    <string name="btn_import">IMPORTAR</string>
 </resources>

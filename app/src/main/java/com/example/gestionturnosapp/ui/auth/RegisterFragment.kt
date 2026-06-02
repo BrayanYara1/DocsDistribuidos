@@ -54,10 +54,11 @@ class RegisterFragment : Fragment() {
                 is Resource.Success -> {
                     binding.progressBar.isVisible = false
                     binding.btnRegister.isEnabled = true
-                    Toast.makeText(requireContext(), getString(R.string.msg_register_success), Toast.LENGTH_SHORT).show()
                     
-                    // Ya no vamos a verificación, vamos directo al login
-                    findNavController().navigate(R.id.action_registerFragment_to_loginFragment)
+                    // Navegar a verificación
+                    val bundle = Bundle().apply { putString("email", viewModel.regEmail.value) }
+                    findNavController().navigate(R.id.action_registerFragment_to_verifyAccountFragment, bundle)
+                    viewModel.resetAuthState()
                 }
                 is Resource.Error -> {
                     binding.progressBar.isVisible = false

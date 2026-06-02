@@ -115,6 +115,8 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.sqlcipher)
     implementation(libs.androidx.sqlite.ktx)
+    implementation(libs.mpandroidchart)
+    implementation(libs.play.services.location)
 
     // Firebase
     implementation(platform(libs.firebase.bom))

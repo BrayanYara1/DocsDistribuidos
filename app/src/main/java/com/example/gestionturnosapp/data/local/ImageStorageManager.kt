@@ -3,18 +3,23 @@ package com.example.gestionturnosapp.data.local
 import android.content.Context
 import android.net.Uri
 import com.example.gestionturnosapp.data.UserManager
-import com.example.gestionturnosapp.data.model.Usuario
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object ImageStorageManager {
-    private const val PREF_NAME = "image_prefs"
-    private const val KEY_PROFILE_IMAGE_PREFIX = "profile_path_v2_"
+@Singleton
+class ImageStorageManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val userManager: UserManager
+) {
+    private val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
     /**
      * Guarda la imagen físicamente. Usa un prefijo v2 para forzar una nueva carga limpia.
      */
-    fun saveProfileImage(context: Context, userId: String, uri: Uri): String? {
+    fun saveProfileImage(userId: String, uri: Uri): String? {
         if (userId.isBlank()) return null
         val cleanId = userId.trim()
         
@@ -30,8 +35,7 @@ object ImageStorageManager {
             }
             
             val savedPath = file.absolutePath
-            context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-                .edit()
+            prefs.edit()
                 .putString(KEY_PROFILE_IMAGE_PREFIX + cleanId, savedPath)
                 .apply()
             
@@ -42,11 +46,10 @@ object ImageStorageManager {
         }
     }
 
-    fun getProfileImageUri(context: Context, userId: String?): String? {
+    fun getProfileImageUri(userId: String?): String? {
         if (userId.isNullOrBlank()) return null
         val cleanId = userId.trim()
         
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         val savedPath = prefs.getString(KEY_PROFILE_IMAGE_PREFIX + cleanId, null)
         
         val file = if (savedPath != null) File(savedPath) else File(context.filesDir, "profile_$cleanId.jpg")
@@ -58,17 +61,15 @@ object ImageStorageManager {
         }
     }
 
-    fun getProfileImageUri(context: Context): String? {
-        // Usar la instancia inyectada si es posible, pero aquí es un object estático
-        // Por ahora mantenemos la compatibilidad con UserManager estático si existe
-        val user = UserManager.getUser(context)
-        return getProfileImageUri(context, user?.id)
+    fun getProfileImageUri(): String? {
+        val user = userManager.getUser()
+        return getProfileImageUri(user?.id)
     }
 
     /**
      * Copia una imagen de estudio médico al almacenamiento interno para persistencia.
      */
-    fun saveStudyImage(context: Context, uri: Uri): String? {
+    fun saveStudyImage(uri: Uri): String? {
         return try {
             val fileName = "study_${System.currentTimeMillis()}.jpg"
             val file = File(context.filesDir, fileName)
@@ -84,5 +85,10 @@ object ImageStorageManager {
             android.util.Log.e("ImageStorage", "Error saving study photo", e)
             null
         }
+    }
+
+    companion object {
+        private const val PREF_NAME = "image_prefs"
+        private const val KEY_PROFILE_IMAGE_PREFIX = "profile_path_v2_"
     }
 }

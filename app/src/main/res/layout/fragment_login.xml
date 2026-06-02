@@ -120,6 +120,20 @@
                         android:layout_marginTop="32dp"
                         android:text="@string/btn_login" />
 
+                    <ImageButton
+                        android:id="@+id/btnBiometricLogin"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="16dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_nav_profile"
+                        android:visibility="gone"
+                        app:tint="@color/primary"
+                        tools:visibility="visible" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/tvGoToRegister"
                         style="@style/Widget.Material3.Button.TextButton"

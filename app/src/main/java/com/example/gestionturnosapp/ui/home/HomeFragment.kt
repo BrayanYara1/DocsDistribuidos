@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -30,7 +31,9 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.data.model.Medicamento
+import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.File
 
 @AndroidEntryPoint
 class HomeFragment : Fragment() {
@@ -42,6 +45,31 @@ class HomeFragment : Fragment() {
 
     @Inject
     lateinit var userManager: UserManager
+
+    @Inject
+    lateinit var imageStorageManager: ImageStorageManager
+
+    @Inject
+    lateinit var offlineCacheManager: OfflineCacheManager
+
+    @Inject
+    lateinit var emergencyManager: com.example.gestionturnosapp.util.EmergencyManager
+
+    private val requestEmergencyPermissions = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results.all { it.value }) {
+            triggerEmergency()
+        } else {
+            Toast.makeText(requireContext(), "Se requieren permisos para enviar la alerta", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+        exitTransition = MaterialFadeThrough()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -55,6 +83,25 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupUI()
         setupObservers()
+        applyEntranceAnimations()
+    }
+
+    private fun applyEntranceAnimations() {
+        binding.cardNextAppointment.alpha = 0f
+        binding.cardNextAppointment.translationY = 50f
+        binding.cardNextAppointment.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(500)
+            .setStartDelay(200)
+            .start()
+
+        binding.gridActions.alpha = 0f
+        binding.gridActions.animate()
+            .alpha(1f)
+            .setDuration(600)
+            .setStartDelay(400)
+            .start()
     }
 
     private fun setupUI() {
@@ -78,14 +125,25 @@ class HomeFragment : Fragment() {
         binding.btnAddMedHome.setOnClickListener { navigateTo(R.id.action_homeFragment_to_medicamentosFragment) }
         binding.cardEstudios.setOnClickListener { navigateTo(R.id.action_homeFragment_to_estudiosFragment) }
         binding.cardChat.setOnClickListener { navigateTo(R.id.action_homeFragment_to_chatFragment) }
+        binding.cardHealthStatsHome.setOnClickListener {
+            view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment) // Por ahora al perfil
+        }
+
+        binding.btnAddWater.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            viewModel.addWater(250) // Añadir 250ml por defecto
+            Snackbar.make(binding.root, "Añadidos 250ml de agua 💧", Snackbar.LENGTH_SHORT).show()
+        }
 
         binding.cardUrgencias.setOnClickListener {
+            val phone = getString(R.string.emergency_phone_number)
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.label_emergency_call))
-                .setMessage(getString(R.string.msg_emergency_confirm))
+                .setMessage(getString(R.string.msg_emergency_confirm, phone))
                 .setPositiveButton(getString(R.string.btn_call)) { _, _ ->
                     val intent = Intent(Intent.ACTION_DIAL)
-                    intent.data = "tel:123".toUri()
+                    intent.data = "tel:$phone".toUri()
                     startActivity(intent)
                 }
                 .setNegativeButton(getString(R.string.btn_cancel), null)
@@ -94,9 +152,20 @@ class HomeFragment : Fragment() {
 
         binding.cardUrgencias.setOnLongClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            val intent = Intent(Intent.ACTION_DIAL)
-            intent.data = "tel:123".toUri()
-            startActivity(intent)
+            
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.msg_emergency_mode_title))
+                .setMessage(getString(R.string.msg_emergency_mode_body))
+                .setPositiveButton(getString(R.string.btn_send_alert)) { _, _ ->
+                    checkPermissionsAndSendAlert()
+                }
+                .setNegativeButton(getString(R.string.btn_only_call)) { _, _ ->
+                    val phone = getString(R.string.emergency_phone_number)
+                    val intent = Intent(Intent.ACTION_DIAL)
+                    intent.data = "tel:$phone".toUri()
+                    startActivity(intent)
+                }
+                .show()
             true
         }
 
@@ -107,29 +176,11 @@ class HomeFragment : Fragment() {
     }
 
     private fun updateUI() {
-        val user = userManager.getUser()
-        val rawName = user?.nombre ?: getString(R.string.label_anonymous)
-        
-        // Limpieza del nombre: Eliminar versión (vX.X.X), saltos de línea y espacios extra
-        val cleanName = rawName.replace(Regex("\\s*\\(v?\\d+(\\.\\d+)*\\)\\s*"), "")
-                              .split("\n")[0]
-                              .trim()
-        
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val greetingRes = when (hour) {
-            in 6..11 -> R.string.greeting_morning
-            in 12..18 -> R.string.greeting_afternoon
-            in 19..23 -> R.string.greeting_evening
-            else -> R.string.welcome
-        }
-        
-        binding.tvGreeting.text = getString(greetingRes, cleanName)
         updateAvatar()
     }
 
     private fun updateAvatar() {
-        val context = context ?: return
-        val savedImageUri = ImageStorageManager.getProfileImageUri(context)
+        val savedImageUri = imageStorageManager.getProfileImageUri()
         binding.ivUserAvatar.load(savedImageUri) {
             crossfade(true)
             placeholder(R.drawable.ic_nav_profile)
@@ -139,8 +190,18 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupObservers() {
+        viewModel.userName.observe(viewLifecycleOwner) { cleanName ->
+            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            val greetingRes = when (hour) {
+                in 6..11 -> R.string.greeting_morning
+                in 12..18 -> R.string.greeting_afternoon
+                in 19..23 -> R.string.greeting_evening
+                else -> R.string.welcome
+            }
+            binding.tvGreeting.text = getString(greetingRes, cleanName)
+        }
+
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            binding.progressBar.isVisible = false // Desactivamos el progress bar viejo
             val isRefreshing = binding.swipeRefresh.isRefreshing
             
             if (isLoading && !isRefreshing) {
@@ -170,7 +231,6 @@ class HomeFragment : Fragment() {
 
         viewModel.nextTurno.observe(viewLifecycleOwner) { turno ->
             if (turno != null) {
-                // Estado con cita: Ticket Premium
                 binding.cardNextAppointment.setCardBackgroundColor(requireContext().getColor(R.color.surface))
                 binding.tvNextAppointLabel.text = getString(R.string.title_next_appointment)
                 binding.tvNextAppointLabel.setTextColor(requireContext().getColor(R.color.text_secondary))
@@ -198,16 +258,10 @@ class HomeFragment : Fragment() {
                     it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     val bundle = Bundle().apply {
                         putString("TURNO_ID", turno.id)
-                        putString("PACIENTE_NOMBRE", turno.pacienteNombre)
-                        putString("TURNO_FECHA", turno.fecha)
-                        putString("TURNO_HORA", turno.hora)
-                        putString("TURNO_MOTIVO", turno.motivo)
-                        putString("TURNO_ESTADO", turno.estado)
                     }
                     findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
                 }
             } else {
-                // Estado vacío: Invitar a agendar con estilo Dashboard
                 binding.cardNextAppointment.setCardBackgroundColor(requireContext().getColor(R.color.primary_container))
                 binding.tvNextAppointLabel.text = getString(R.string.no_upcoming_appointments).uppercase()
                 binding.tvNextAppointLabel.setTextColor(requireContext().getColor(R.color.primary))
@@ -235,6 +289,38 @@ class HomeFragment : Fragment() {
         viewModel.healthTipResId.observe(viewLifecycleOwner) { resId ->
             binding.tvHealthTip.text = getString(resId)
         }
+
+        viewModel.weightRecords.observe(viewLifecycleOwner) { records ->
+            val latest = records.lastOrNull()
+            binding.tvHomeWeight.text = latest?.let { "${it.value}" } ?: "--"
+        }
+
+        viewModel.glucoseRecords.observe(viewLifecycleOwner) { records ->
+            val latest = records.lastOrNull()
+            binding.tvHomeGlucose.text = latest?.let { "${it.value.toInt()}" } ?: "--"
+        }
+
+        viewModel.bloodPressureRecords.observe(viewLifecycleOwner) { records ->
+            val latest = records.lastOrNull()
+            binding.tvHomePressure.text = latest?.let { "${it.value.toInt()}/${it.valueSecondary?.toInt()}" } ?: "--"
+        }
+
+        viewModel.waterRecords.observe(viewLifecycleOwner) { records ->
+            val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            val totalToday = records.filter { 
+                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(it.date)) == today
+            }.sumOf { it.value.toInt() }
+            
+            binding.tvWaterCount.text = "$totalToday / 2000 ml"
+            binding.pbWater.progress = totalToday
+        }
+
+        viewModel.pdfFile.observe(viewLifecycleOwner) { file ->
+            if (file != null) {
+                sharePdf(file)
+                viewModel.clearPdfState()
+            }
+        }
     }
 
     private fun handleSessionExpired() {
@@ -242,7 +328,7 @@ class HomeFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                OfflineCacheManager.clearCache(requireContext())
+                offlineCacheManager.clearCache()
                 userManager.logout()
                 Toast.makeText(requireContext(), R.string.msg_session_expired, Toast.LENGTH_SHORT).show()
                 findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
@@ -252,12 +338,37 @@ class HomeFragment : Fragment() {
         }
     }
 
+    private fun checkPermissionsAndSendAlert() {
+        val permissions = arrayOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.SEND_SMS
+        )
+        requestEmergencyPermissions.launch(permissions)
+    }
+
+    private fun triggerEmergency() {
+        emergencyManager.sendEmergencyAlert { success, message ->
+            if (success) {
+                Snackbar.make(binding.root, message, Snackbar.LENGTH_INDEFINITE)
+                    .setAction("LLAMAR") {
+                        val phone = getString(R.string.emergency_phone_number)
+                        val intent = Intent(Intent.ACTION_DIAL)
+                        intent.data = "tel:$phone".toUri()
+                        startActivity(intent)
+                    }.show()
+            } else {
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun shareHealthSummary() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.title_health_summary)
             .setMessage(R.string.label_share_health_question)
             .setPositiveButton(R.string.label_share_pdf) { _, _ ->
-                generateAndSharePdf()
+                viewModel.generateHealthPdf(requireContext())
+                Toast.makeText(context, "Generando reporte PDF...", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.label_share_text) { _, _ ->
                 shareTextSummary()
@@ -265,25 +376,19 @@ class HomeFragment : Fragment() {
             .show()
     }
 
-    private fun generateAndSharePdf() {
-        val user = userManager.getUser()
-        val turnos = viewModel.allTurnos.value ?: emptyList()
-        val meds = viewModel.medicamentos.value ?: emptyList()
-        
-        val pdfUri = com.example.gestionturnosapp.util.PdfGenerator.generateHealthReport(
-            requireContext(), user, turnos, meds
+    private fun sharePdf(file: File) {
+        val uri = FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.fileprovider",
+            file
         )
-        
-        if (pdfUri != null) {
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/pdf"
-                putExtra(Intent.EXTRA_STREAM, pdfUri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(Intent.createChooser(intent, getString(R.string.label_share_via)))
-        } else {
-            Snackbar.make(binding.root, R.string.msg_pdf_error, Snackbar.LENGTH_SHORT).show()
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
+        startActivity(Intent.createChooser(intent, getString(R.string.label_share_via)))
     }
 
     private fun shareTextSummary() {
@@ -312,10 +417,20 @@ class HomeFragment : Fragment() {
                 summary.append("- ").append(getString(R.string.label_medication_format, med.nombre, med.dosis))
                 summary.append(": ${med.frecuencia}\n")
             }
-        } else {
-            summary.append(getString(R.string.msg_no_medication)).append("\n")
         }
         
+        // Add stats
+        val w = viewModel.weightRecords.value?.lastOrNull()
+        val g = viewModel.glucoseRecords.value?.lastOrNull()
+        val p = viewModel.bloodPressureRecords.value?.lastOrNull()
+        
+        if (w != null || g != null || p != null) {
+            summary.append("\n").append(getString(R.string.label_health_signs)).append(":\n")
+            w?.let { summary.append("- ").append(getString(R.string.label_weight_unit)).append(": ${it.value} kg\n") }
+            g?.let { summary.append("- ").append(getString(R.string.label_glucose_unit)).append(": ${it.value.toInt()} mg/dL\n") }
+            p?.let { summary.append("- ").append(getString(R.string.label_pressure_unit)).append(": ${it.value.toInt()}/${it.valueSecondary?.toInt()} mmHg\n") }
+        }
+
         summary.append("\n_").append(getString(R.string.app_name)).append("_")
         
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -331,19 +446,16 @@ class HomeFragment : Fragment() {
         binding.lottieMeds.visibility = if (hasMeds) View.GONE else View.VISIBLE
 
         binding.layoutMedication.apply {
-            // Limpieza TOTAL de views previas EXCEPTO los elementos fijos (tvNoMeds, lottieMeds)
-            val fixedViewIds = setOf(R.id.tvNoMeds, R.id.lottieMeds)
             val childrenToRemove = mutableListOf<View>()
             for (i in 0 until childCount) {
                 val child = getChildAt(i)
-                if (child.id !in fixedViewIds) {
+                if (child.id != R.id.tvNoMeds && child.id != R.id.lottieMeds) {
                     childrenToRemove.add(child)
                 }
             }
             childrenToRemove.forEach { removeView(it) }
 
             if (hasMeds) {
-                // Mostrar máximo 3 medicamentos para no saturar el Inicio
                 meds.take(3).forEach { med ->
                     try {
                         val medView = LayoutInflater.from(context).inflate(R.layout.item_medication_home, this, false)
@@ -356,23 +468,24 @@ class HomeFragment : Fragment() {
                         }
                         medView.findViewById<TextView>(R.id.tvMedSchedule).text = scheduleText
                         
-                        // Configuración visual interactiva para Dashboard
                         medView.findViewById<View>(R.id.btnDeleteMed).visibility = View.GONE
                         val btnTomar = medView.findViewById<ImageView>(R.id.ivMedInfo)
                         btnTomar.setImageResource(android.R.drawable.checkbox_off_background)
-                        btnTomar.alpha = 1.0f
                         btnTomar.setOnClickListener {
                             it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                            btnTomar.setImageResource(android.R.drawable.checkbox_on_background)
-                            btnTomar.imageTintList = ColorStateList.valueOf(requireContext().getColor(R.color.success))
+                            btnTomar.animate().scaleX(1.3f).scaleY(1.3f).setDuration(200).withEndAction {
+                                btnTomar.animate().scaleX(1f).scaleY(1f).setDuration(200).start()
+                                btnTomar.setImageResource(android.R.drawable.checkbox_on_background)
+                                btnTomar.imageTintList = ColorStateList.valueOf(requireContext().getColor(R.color.success))
+                            }.start()
+
                             viewModel.marcarComoTomado(med)
-                            Snackbar.make(binding.root, "Dosis de ${med.nombre} registrada", Snackbar.LENGTH_SHORT).show()
+                            val doseTakenMsg = getString(R.string.msg_medication_saved) // Reuse or add new
+                            Snackbar.make(binding.root, doseTakenMsg, Snackbar.LENGTH_SHORT).show()
                         }
                         
                         addView(medView)
-                    } catch (e: Exception) {
-                        android.util.Log.e("HomeFragment", "Error inflating med item", e)
-                    }
+                    } catch (_: Exception) { }
                 }
             }
         }

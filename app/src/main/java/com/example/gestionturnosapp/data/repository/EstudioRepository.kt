@@ -1,36 +1,35 @@
 package com.example.gestionturnosapp.data.repository
 
-import android.content.Context
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.data.model.EstudioMedico
 import com.example.gestionturnosapp.data.remote.ApiService
-import com.example.gestionturnosapp.data.remote.RetrofitClient
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.example.gestionturnosapp.util.NetworkUtils
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class EstudioRepository @Inject constructor(
     private val apiService: ApiService,
-    @ApplicationContext private val context: Context
+    private val offlineCacheManager: OfflineCacheManager,
+    private val networkUtils: NetworkUtils
 ) {
 
     suspend fun getEstudios(): List<EstudioMedico> {
         val response = try {
             apiService.getEstudios()
         } catch (e: Exception) {
-            return OfflineCacheManager.getCachedEstudios(context)
+            return offlineCacheManager.getCachedEstudios()
         }
 
         return if (response.isSuccessful) {
             val estudios = response.body() ?: emptyList()
-            OfflineCacheManager.saveEstudios(context, estudios)
+            offlineCacheManager.saveEstudios(estudios)
             estudios
         } else {
-            if (response.code() == 401 || response.code() == 403) {
+            if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }
-            OfflineCacheManager.getCachedEstudios(context)
+            offlineCacheManager.getCachedEstudios()
         }
     }
 
@@ -38,9 +37,9 @@ class EstudioRepository @Inject constructor(
         val response = try {
             apiService.agregarEstudio(estudio)
         } catch (e: Exception) {
-            if (OfflineCacheManager.isNetworkError(e)) {
+            if (offlineCacheManager.isNetworkError(e)) {
                 if (!estudio.id.startsWith("pending_")) {
-                    OfflineCacheManager.addPendingEstudio(context, estudio)
+                    offlineCacheManager.addPendingEstudio(estudio)
                 }
                 return estudio
             }
@@ -50,20 +49,20 @@ class EstudioRepository @Inject constructor(
         if (response.isSuccessful) {
             return response.body()
         } else {
-            if (response.code() == 401 || response.code() == 403) {
+            if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }
-            throw Exception(RetrofitClient.parseError(response))
+            throw Exception(networkUtils.parseError(response))
         }
     }
 
     suspend fun eliminarEstudio(id: String) {
         val response = apiService.eliminarEstudio(id)
         if (!response.isSuccessful) {
-            if (response.code() == 401 || response.code() == 403) {
+            if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }
-            throw Exception(RetrofitClient.parseError(response))
+            throw Exception(networkUtils.parseError(response))
         }
     }
 }

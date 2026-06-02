@@ -12,6 +12,7 @@ import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.util.SmartAssistant
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
@@ -22,6 +23,9 @@ class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
     private val turnoRepository: TurnoRepository,
     private val medRepository: MedicamentoRepository,
+    private val healthRepository: HealthRepository,
+    private val smartAssistant: SmartAssistant,
+    private val offlineCacheManager: OfflineCacheManager
 ) : AndroidViewModel(application) {
 
     private val _mensajes = MutableLiveData<Resource<List<Mensaje>>>()
@@ -54,7 +58,7 @@ class ChatViewModel @Inject constructor(
             _mensajes.value = Resource.Loading
             
             // Offline First
-            val cached = OfflineCacheManager.getCachedMensajes(getApplication())
+            val cached = offlineCacheManager.getCachedMensajes()
             if (cached.isNotEmpty()) {
                 _mensajes.value = Resource.Success(cached)
             }
@@ -62,7 +66,7 @@ class ChatViewModel @Inject constructor(
             try {
                 val list = repository.getMensajes()
                 _mensajes.value = Resource.Success(list)
-                OfflineCacheManager.saveMensajes(getApplication(), list)
+                offlineCacheManager.saveMensajes(list)
             } catch (e: Exception) {
                 if (cached.isEmpty()) {
                     _mensajes.value = Resource.Error(e.localizedMessage ?: "Error de red")
@@ -101,7 +105,6 @@ class ChatViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _mensajeEnviado.value = Resource.Error(e.localizedMessage ?: "Error de red")
-                // Opcional: Remover el mensaje local si falló el envío (o marcarlo como fallido)
             }
         }
     }
@@ -115,14 +118,21 @@ class ChatViewModel @Inject constructor(
             _mensajes.value = Resource.Success(currentList)
             
             _isDoctorTyping.value = true
-            delay(1500)
+            delay(1000)
             
             // 2. Obtener contexto para la IA
             val turnos = try { turnoRepository.getTurnos() } catch(_: Exception) { emptyList() }
             val meds = try { medRepository.getMedicamentos() } catch(_: Exception) { emptyList() }
             
+            // Obtener últimos registros de salud para análisis
+            val weight = try { healthRepository.getRecordsByType("WEIGHT").first() } catch(_: Exception) { emptyList() }
+            val glucose = try { healthRepository.getRecordsByType("GLUCOSE").first() } catch(_: Exception) { emptyList() }
+            val pressure = try { healthRepository.getRecordsByType("BLOOD_PRESSURE").first() } catch(_: Exception) { emptyList() }
+            
+            val combinedRecords = weight + glucose + pressure
+            
             // 3. Generar respuesta "IA"
-            val response = SmartAssistant.generateResponse(getApplication(), texto, turnos, meds)
+            val response = smartAssistant.generateResponse(texto, turnos, meds, combinedRecords)
             
             val aiMsg = Mensaje(id = "ai_${System.currentTimeMillis()}", texto = response, remitente = "DOCTOR", fecha = Date())
             currentList.add(aiMsg)

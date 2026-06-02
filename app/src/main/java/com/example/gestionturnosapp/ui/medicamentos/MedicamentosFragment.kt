@@ -21,8 +21,12 @@ import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.databinding.FragmentMedicamentosBinding
 import com.example.gestionturnosapp.notifications.ReminderReceiver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import dagger.hilt.android.AndroidEntryPoint
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 @AndroidEntryPoint
 class MedicamentosFragment : Fragment() {
@@ -113,20 +117,21 @@ class MedicamentosFragment : Fragment() {
         }
 
         binding.etMedNext.setOnClickListener {
-            val c = Calendar.getInstance()
-            android.app.TimePickerDialog(
-                requireContext(),
-                { _, hour, minute ->
-                    val calendar = Calendar.getInstance()
-                    calendar.set(Calendar.HOUR_OF_DAY, hour)
-                    calendar.set(Calendar.MINUTE, minute)
-                    val sdf = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault())
-                    binding.etMedNext.setText(sdf.format(calendar.time))
-                },
-                c[Calendar.HOUR_OF_DAY],
-                c[Calendar.MINUTE],
-                false
-            ).show()
+            val picker = MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_12H)
+                .setHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
+                .setMinute(Calendar.getInstance().get(Calendar.MINUTE))
+                .setTitleText(R.string.hint_med_next)
+                .build()
+
+            picker.addOnPositiveButtonClickListener {
+                val calendar = Calendar.getInstance()
+                calendar.set(Calendar.HOUR_OF_DAY, picker.hour)
+                calendar.set(Calendar.MINUTE, picker.minute)
+                val sdf = SimpleDateFormat("hh:mm a", Locale.getDefault())
+                binding.etMedNext.setText(sdf.format(calendar.time))
+            }
+            picker.show(parentFragmentManager, "MED_TIME_PICKER")
         }
     }
 

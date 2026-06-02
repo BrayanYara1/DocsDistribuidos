@@ -22,6 +22,7 @@ import javax.inject.Inject
 class TurnosListViewModel @Inject constructor(
     application: Application,
     private val repository: TurnoRepository,
+    private val offlineCacheManager: OfflineCacheManager
 ) : AndroidViewModel(application) {
 
     private val _turnos = MutableLiveData<List<Turno>>()
@@ -73,7 +74,7 @@ class TurnosListViewModel @Inject constructor(
                     fecha.isNotBlank() && 
                     hora.isNotBlank() && 
                     motivo.isNotBlank() &&
-                    disponible != false) // Si es null (no verificado) o true (disponible), es válido
+                    disponible != false)
         }
         addSource(formPacienteNombre, observer)
         addSource(formFecha, observer)
@@ -125,11 +126,9 @@ class TurnosListViewModel @Inject constructor(
             _isLoading.value = true
             
             try {
-                // El Repo maneja Server -> Cache
                 val turnosList = repository.getTurnos()
                 
-                // Mezclar con pendientes locales si los hubiera
-                val pendingRequests = OfflineCacheManager.getPendingTurnos(getApplication())
+                val pendingRequests = offlineCacheManager.getPendingTurnos()
                 val pendingTurnos = pendingRequests.map { req ->
                     Turno("pending_${req.fecha}_${req.hora}", req.nombre, req.fecha, req.hora, req.motivo, getApplication<Application>().getString(R.string.status_pending_offline), req.especialidad, req.doctor)
                 }
@@ -137,11 +136,9 @@ class TurnosListViewModel @Inject constructor(
                 val combined = (turnosList + pendingTurnos).distinctBy { "${it.fecha}_${it.hora}" }
                 
                 _turnos.value = combined
-                _turnosResource.value = Resource.Success<List<Turno>>(combined)
+                _turnosResource.value = Resource.Success(combined)
                 
             } catch (e: Exception) {
-                // Siempre notificamos el error, independientemente de si hay datos previos o no.
-                // Si hay datos previos, el Fragment decidirá si mostrar un Snackbar o una pantalla de error.
                 _turnosResource.value = Resource.Error(e.localizedMessage ?: "Error desconocido")
             } finally {
                 _isLoading.value = false
@@ -171,15 +168,13 @@ class TurnosListViewModel @Inject constructor(
                 doctor ?: "Dr. Asignado",
             )
             try {
-                // El Repo maneja la creación o el encolado offline
                 val nuevoTurno = repository.crearTurno(request)
                 
                 if (nuevoTurno != null) {
-                    _createTurnoResource.value = Resource.Success<Turno>(nuevoTurno)
+                    _createTurnoResource.value = Resource.Success(nuevoTurno)
                 } else {
-                    // Si es null pero no lanzó excepción, el repo lo guardó como pendiente
                     val pendingTurno = Turno("pending", nombre, fechaNormalizada, horaNormalizada, motivo, getApplication<Application>().getString(R.string.status_pending_offline), especialidad, doctor)
-                    _createTurnoResource.value = Resource.Success<Turno>(pendingTurno)
+                    _createTurnoResource.value = Resource.Success(pendingTurno)
                 }
                 fetchTurnos()
             } catch (e: Exception) {
@@ -191,7 +186,7 @@ class TurnosListViewModel @Inject constructor(
     }
 
     fun syncPendingTurnos() {
-        val pending = OfflineCacheManager.getPendingTurnos(getApplication())
+        val pending = offlineCacheManager.getPendingTurnos()
         if (pending.isEmpty()) return
 
         viewModelScope.launch {
@@ -201,12 +196,11 @@ class TurnosListViewModel @Inject constructor(
                     repository.crearTurno(request)
                     synced.add(request)
                 } catch (_: Exception) {
-                    // Si falla uno, paramos pero guardamos los que sí se sincronizaron
                     return@forEach
                 }
             }
             if (synced.isNotEmpty()) {
-                OfflineCacheManager.removePendingTurnos(getApplication(), synced)
+                offlineCacheManager.removePendingTurnos(synced)
                 fetchTurnos()
             }
         }
@@ -219,7 +213,6 @@ class TurnosListViewModel @Inject constructor(
         _createTurnoResource.value = Resource.Idle
         _turnoEliminadoExitosamente.value = false
         _isSlotAvailable.value = null
-        // Limpiar formulario
         formPacienteNombre.value = ""
         formFecha.value = ""
         formHora.value = ""
@@ -238,7 +231,6 @@ class TurnosListViewModel @Inject constructor(
         availabilityJob?.cancel()
         availabilityJob = viewModelScope.launch {
             try {
-                // Verificar disponibilidad REAL contra el servidor (todos los usuarios)
                 val disponible = repository.checkAvailability(fLimpia, hLimpia)
                 _isSlotAvailable.value = disponible
             } catch (_: Exception) {

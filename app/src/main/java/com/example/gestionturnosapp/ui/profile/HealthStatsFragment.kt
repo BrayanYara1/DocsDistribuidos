@@ -1,0 +1,315 @@
+package com.example.gestionturnosapp.ui.profile
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.FileProvider
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import com.example.gestionturnosapp.R
+import com.example.gestionturnosapp.data.model.HealthRecord
+import com.example.gestionturnosapp.databinding.FragmentHealthStatsBinding
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import dagger.hilt.android.AndroidEntryPoint
+import java.io.File
+
+@AndroidEntryPoint
+class HealthStatsFragment : Fragment() {
+
+    private var _binding: FragmentHealthStatsBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: HealthStatsViewModel by viewModels()
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentHealthStatsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupCharts()
+        observeViewModel()
+        setupListeners()
+    }
+
+    private fun setupCharts() {
+        configureChart(binding.chartWeight, "Peso")
+        configureChart(binding.chartGlucose, "Glucosa")
+        configureChart(binding.chartPressure, "Presión")
+        setupWaterChart()
+    }
+
+    private fun setupWaterChart() {
+        binding.chartWater.description.isEnabled = false
+        binding.chartWater.xAxis.setDrawGridLines(false)
+        binding.chartWater.axisRight.isEnabled = false
+    }
+
+    private fun configureChart(chart: LineChart, label: String) {
+        chart.description.isEnabled = false
+        chart.setTouchEnabled(true)
+        chart.setPinchZoom(true)
+        chart.xAxis.setDrawGridLines(false)
+        chart.axisRight.isEnabled = false
+        chart.animateX(1000)
+
+        // Permitir borrar registros al tocar un punto
+        chart.setOnChartValueSelectedListener(object : com.github.mikephil.charting.listener.OnChartValueSelectedListener {
+            override fun onValueSelected(e: Entry?, h: com.github.mikephil.charting.highlight.Highlight?) {
+                if (e == null) return
+                val type = when(chart.id) {
+                    R.id.chartWeight -> "WEIGHT"
+                    R.id.chartGlucose -> "GLUCOSE"
+                    else -> "BLOOD_PRESSURE"
+                }
+                showDeleteRecordDialog(type, e.x.toInt())
+            }
+            override fun onNothingSelected() {}
+        })
+    }
+
+    private fun showDeleteRecordDialog(type: String, index: Int) {
+        val records = when(type) {
+            "WEIGHT" -> viewModel.weightRecords.value
+            "GLUCOSE" -> viewModel.glucoseRecords.value
+            else -> viewModel.bloodPressureRecords.value
+        } ?: return
+
+        if (index >= records.size) return
+        val record = records[index]
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Eliminar Registro")
+            .setMessage("¿Deseas eliminar este registro del historial?")
+            .setPositiveButton("Eliminar") { _, _ ->
+                viewModel.deleteRecord(record.id)
+                Toast.makeText(context, "Registro eliminado", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun observeViewModel() {
+        viewModel.weightRecords.observe(viewLifecycleOwner) { records ->
+            updateChart(binding.chartWeight, records, getString(R.string.label_weight), resources.getColor(R.color.primary, null))
+        }
+
+        viewModel.glucoseRecords.observe(viewLifecycleOwner) { records ->
+            updateChart(binding.chartGlucose, records, getString(R.string.label_glucose), resources.getColor(R.color.accent, null))
+        }
+
+        viewModel.bloodPressureRecords.observe(viewLifecycleOwner) { records ->
+            updatePressureChart(records)
+        }
+
+        viewModel.waterRecords.observe(viewLifecycleOwner) { records ->
+            updateWaterChart(records)
+        }
+
+        viewModel.pdfFile.observe(viewLifecycleOwner) { file ->
+            if (file != null) {
+                sharePdf(file)
+                viewModel.clearPdfState()
+            }
+        }
+    }
+
+    private fun updateChart(chart: LineChart, records: List<HealthRecord>, label: String, color: Int) {
+        if (records.isEmpty()) {
+            chart.clear()
+            chart.setNoDataText("Aún no hay datos para mostrar")
+            return
+        }
+
+        val entries = records.mapIndexed { index, record ->
+            Entry(index.toFloat(), record.value)
+        }
+
+        val dataSet = LineDataSet(entries, label).apply {
+            this.color = color
+            setCircleColor(color)
+            lineWidth = 2.5f
+            circleRadius = 5f
+            setDrawCircleHole(true)
+            circleHoleRadius = 2.5f
+            valueTextSize = 10f
+            setDrawFilled(true)
+            fillColor = color
+            fillAlpha = 40
+            mode = LineDataSet.Mode.CUBIC_BEZIER
+        }
+
+        chart.data = LineData(dataSet)
+        chart.invalidate()
+    }
+
+    private fun updatePressureChart(records: List<HealthRecord>) {
+        if (records.isEmpty()) {
+            binding.chartPressure.clear()
+            binding.chartPressure.setNoDataText("Aún no hay datos de presión")
+            return
+        }
+
+        val entriesSystolic = records.mapIndexed { index, record ->
+            Entry(index.toFloat(), record.value)
+        }
+        val entriesDiastolic = records.mapIndexed { index, record ->
+            Entry(index.toFloat(), record.valueSecondary ?: 0f)
+        }
+
+        val setSys = LineDataSet(entriesSystolic, "Sistólica").apply {
+            color = resources.getColor(R.color.error, null)
+            setCircleColor(color)
+            lineWidth = 2f
+            circleRadius = 4f
+            mode = LineDataSet.Mode.HORIZONTAL_BEZIER
+        }
+        
+        val setDia = LineDataSet(entriesDiastolic, "Diastólica").apply {
+            color = resources.getColor(R.color.primary, null)
+            setCircleColor(color)
+            lineWidth = 2f
+            circleRadius = 4f
+            mode = LineDataSet.Mode.HORIZONTAL_BEZIER
+        }
+
+        binding.chartPressure.data = LineData(setSys, setDia)
+        binding.chartPressure.invalidate()
+    }
+
+    private fun updateWaterChart(records: List<HealthRecord>) {
+        if (records.isEmpty()) {
+            binding.chartWater.clear()
+            binding.chartWater.setNoDataText("Sin datos de hidratación")
+            return
+        }
+
+        val sdf = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+        val last7Days = (0..6).map { i ->
+            val cal = java.util.Calendar.getInstance()
+            cal.add(java.util.Calendar.DAY_OF_YEAR, -i)
+            sdf.format(cal.time) to cal.get(java.util.Calendar.DAY_OF_YEAR)
+        }.reversed()
+
+        val entries = last7Days.mapIndexed { index, dayInfo ->
+            val totalForDay = records.filter {
+                val cal = java.util.Calendar.getInstance().apply { timeInMillis = it.date }
+                cal.get(java.util.Calendar.DAY_OF_YEAR) == dayInfo.second
+            }.sumOf { it.value.toInt() }
+            com.github.mikephil.charting.data.BarEntry(index.toFloat(), totalForDay.toFloat())
+        }
+
+        val dataSet = com.github.mikephil.charting.data.BarDataSet(entries, "Agua (ml)").apply {
+            color = resources.getColor(R.color.primary, null)
+            valueTextSize = 10f
+        }
+
+        binding.chartWater.data = com.github.mikephil.charting.data.BarData(dataSet)
+        
+        val xAxis = binding.chartWater.xAxis
+        xAxis.valueFormatter = com.github.mikephil.charting.formatter.IndexAxisValueFormatter(last7Days.map { it.first })
+        xAxis.granularity = 1f
+        xAxis.position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+        
+        binding.chartWater.invalidate()
+    }
+
+    private fun setupListeners() {
+        binding.btnAddWeight.setOnClickListener { showAddDialog("WEIGHT") }
+        binding.btnAddGlucose.setOnClickListener { showAddDialog("GLUCOSE") }
+        binding.btnAddPressure.setOnClickListener { showPressureDialog() }
+        
+        binding.btnExportPdf.setOnClickListener {
+            viewModel.generatePdf(requireContext())
+            Toast.makeText(context, "Generando PDF...", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showAddDialog(type: String) {
+        val editText = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            hint = getString(R.string.hint_value)
+            setPadding(40, 40, 40, 40)
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.btn_add_record))
+            .setView(editText)
+            .setPositiveButton(getString(R.string.btn_save)) { _, _ ->
+                val value = editText.text.toString().toFloatOrNull()
+                if (value != null) {
+                    viewModel.addRecord(type, value)
+                    Toast.makeText(context, R.string.msg_record_added, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+    }
+
+    private fun showPressureDialog() {
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(50, 40, 50, 10)
+        }
+        
+        val etSys = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = "Sistólica (ej: 120)"
+        }
+        val etDia = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = "Diastólica (ej: 80)"
+        }
+        
+        layout.addView(etSys)
+        layout.addView(etDia)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Registrar Presión Arterial")
+            .setView(layout)
+            .setPositiveButton(getString(R.string.btn_save)) { _, _ ->
+                val sys = etSys.text.toString().toFloatOrNull()
+                val dia = etDia.text.toString().toFloatOrNull()
+                if (sys != null && dia != null) {
+                    viewModel.addRecord("BLOOD_PRESSURE", sys, dia)
+                    Toast.makeText(context, R.string.msg_record_added, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+    }
+
+    private fun sharePdf(file: File) {
+        val uri = FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.fileprovider",
+            file
+        )
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.label_share_via)))
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}

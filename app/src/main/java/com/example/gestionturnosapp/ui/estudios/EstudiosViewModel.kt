@@ -18,6 +18,7 @@ import javax.inject.Inject
 class EstudiosViewModel @Inject constructor(
     application: Application,
     private val repository: EstudioRepository,
+    private val offlineCacheManager: OfflineCacheManager
 ) : AndroidViewModel(application) {
 
     private val _allEstudios = MutableLiveData<List<EstudioMedico>>(emptyList())
@@ -74,7 +75,7 @@ class EstudiosViewModel @Inject constructor(
                 val list = repository.getEstudios()
                 
                 // Mezclar con pendientes
-                val pending = OfflineCacheManager.getPendingEstudios(getApplication())
+                val pending = offlineCacheManager.getPendingEstudios()
                 val combined = (list + pending).distinctBy { it.id }
                 
                 _allEstudios.value = combined
@@ -83,8 +84,6 @@ class EstudiosViewModel @Inject constructor(
                 if (current.isEmpty()) {
                     _estudiosResource.value = Resource.Error(e.localizedMessage ?: "Error al cargar estudios")
                 } else {
-                    // Si ya hay datos, forzamos la actualización del Resource para quitar el Loading
-                    // y mostrar lo que tenemos (el update observer se encargará)
                     _allEstudios.value = current
                 }
             }
@@ -107,8 +106,6 @@ class EstudiosViewModel @Inject constructor(
             
             try {
                 val result = repository.agregarEstudio(nuevo)
-                // Si el result es el mismo 'nuevo', se guardó como pendiente (ID empieza con pending_)
-                // Si es distinto, vino del servidor. En ambos casos es un Success para la UI de creación.
                 _createResource.value = Resource.Success(result ?: nuevo)
                 loadEstudios()
             } catch (e: Exception) {
@@ -118,7 +115,7 @@ class EstudiosViewModel @Inject constructor(
     }
 
     fun syncPendingEstudios() {
-        val pending = OfflineCacheManager.getPendingEstudios(getApplication())
+        val pending = offlineCacheManager.getPendingEstudios()
         if (pending.isEmpty()) return
 
         viewModelScope.launch {
@@ -126,16 +123,13 @@ class EstudiosViewModel @Inject constructor(
             pending.forEach { estudio ->
                 try {
                     val result = repository.agregarEstudio(estudio)
-                    // Consideramos sincronizado si el servidor devolvió un ID real
                     if (result != null && result.id != estudio.id) {
                         synced.add(estudio)
                     }
-                } catch (_: Exception) {
-                    // Si falla uno crítico, saltamos al siguiente
-                }
+                } catch (_: Exception) { }
             }
             if (synced.isNotEmpty()) {
-                OfflineCacheManager.removePendingEstudios(getApplication(), synced)
+                offlineCacheManager.removePendingEstudios(synced)
                 loadEstudios()
             }
         }
@@ -143,15 +137,11 @@ class EstudiosViewModel @Inject constructor(
 
     fun eliminarEstudio(id: String) {
         viewModelScope.launch {
-            // No cambiamos _estudiosResource a Loading aquí para evitar parpadeos de toda la lista
-            // Una mejor opción sería un estado de "eliminando" específico o solo el feedback tras el resultado
             try {
                 repository.eliminarEstudio(id)
                 loadEstudios()
             } catch (e: Exception) {
-                // Si falla, notificamos el error sin borrar lo que hay en pantalla
                 _estudiosResource.value = Resource.Error(e.localizedMessage ?: "Error al eliminar")
-                // Intentamos recuperar el estado anterior disparando el observer
                 _allEstudios.value = _allEstudios.value
             }
         }

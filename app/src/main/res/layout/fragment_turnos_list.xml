@@ -6,59 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:elevation="0dp">
-
-        <com.google.android.material.appbar.CollapsingToolbarLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/header_height_compact"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed"
-            app:contentScrim="@color/primary"
-            app:titleEnabled="false">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_main_gradient" />
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbar"
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin"
-                app:navigationIcon="@drawable/ic_back"
-                app:navigationIconTint="@color/white" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_large"
-                android:layout_gravity="bottom">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/title_my_appointments"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/text_size_headline"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/subtitle_appointments"
-                    android:textColor="#E0E0E0"
-                    android:textSize="@dimen/text_size_body" />
-            </LinearLayout>
-
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
-    </com.google.android.material.appbar.AppBarLayout>
-
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmerViewContainer"
         android:layout_width="match_parent"
@@ -169,75 +116,24 @@
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- Error State -->
-    <LinearLayout
-        android:id="@+id/layoutError"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/spacing_xlarge"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvErrorMessage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/error_connection"
-            android:textAlignment="center"
-            android:textColor="@color/error"
-            android:textSize="@dimen/text_size_subtitle" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRetry"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_medium"
-            android:text="@string/btn_retry" />
-    </LinearLayout>
-
-    <!-- Empty State -->
-    <LinearLayout
+    <!-- Empty State con Diseño Reutilizable -->
+    <include
         android:id="@+id/layoutEmpty"
+        layout="@layout/layout_empty_state"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="@dimen/spacing_xlarge"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:visibility="gone">
+        android:visibility="gone" />
 
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/lottieEmpty"
-            android:layout_width="160dp"
-            android:layout_height="160dp"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true" />
-
-        <TextView
-            android:id="@+id/tvEmptyTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_medium"
-            android:text="@string/no_appointments"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_size_h3"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvEmptyMessage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_small"
-            android:text="@string/msg_empty_appointments"
-            android:textAlignment="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/text_size_body" />
-    </LinearLayout>
+    <include
+        android:id="@+id/layoutError"
+        layout="@layout/layout_empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:visibility="gone" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddTurno"
@@ -246,10 +142,7 @@
         android:layout_margin="@dimen/spacing_large"
         android:layout_gravity="bottom|end"
         android:text="@string/btn_schedule_appointment"
-        android:textColor="@color/white"
-        app:icon="@drawable/ic_add_circle"
-        app:iconTint="@color/white"
-        android:backgroundTint="@color/primary" />
+        app:icon="@drawable/ic_add_circle" />
 
     <ProgressBar
         android:id="@+id/progressBar"

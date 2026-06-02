@@ -207,7 +207,8 @@
 
     <!-- New localization strings -->
     <string name="btn_call">Call</string>
-    <string name="msg_emergency_confirm">Do you want to call the emergency line 123 (Colombia)?</string>
+    <string name="emergency_phone_number">911</string>
+    <string name="msg_emergency_confirm">Do you want to call the emergency line %1$s?</string>
     <string name="msg_about_app">Salud Activa is a comprehensive platform for managing your medical well-being, designed to improve the patient experience.</string>
     <string name="label_help_subject">Salud Activa Help - User: %1$s</string>
     <string name="label_anonymous">Anonymous</string>
@@ -297,6 +298,26 @@
     <string name="desc_dermatology">Skin and hair</string>
     <string name="name_neurology">Neurology</string>
     <string name="desc_neurology">Nervous system</string>
+    <string name="ai_welcome">Hello! I am your Salud Activa assistant. How can I help you today? I can explain medical terms, remind you of your appointments, or help you with your medications.</string>
+    <string name="ai_next_appointment">Your next appointment is %1$s with %2$s on %3$s at %4$s. Would you like me to give you some recommendations for that day?</string>
+    <string name="ai_no_appointments">You have no pending appointments for now. Do you want me to help you schedule one?</string>
+    <string name="ai_meds_list">You currently have these medications registered:\n%1$s\nRemember to always follow your doctor\'s instructions.</string>
+    <string name="ai_no_meds">You have no medications registered. If you are taking anything, you can add it in the Medications section.</string>
+    <string name="ai_generic_recommendation">Interesting question. As a health assistant, I recommend always consulting with a professional for an accurate diagnosis. Do you want me to help you find a specialist?</string>
+    <string name="ai_thanks_reply">You\'re welcome! I\'m here to take care of your health. Do you need anything else?</string>
+    <string name="ai_symptom_chest_pain">Chest pain can be serious. If it is intense, oppressive, or radiates to the arm, please seek EMERGENCIES immediately. Otherwise, I suggest you schedule an appointment with a CARDIOLOGY specialist.</string>
+    <string name="ai_symptom_skin">For skin problems, spots, or persistent itching, the ideal is to schedule a DERMATOLOGY appointment.</string>
+    <string name="ai_symptom_child">If it is for a minor, the indicated specialist is the PEDIATRICIAN.</string>
+    <string name="ai_symptom_bones">For joint pain, back pain, or possible fractures, I recommend consulting TRAUMATOLOGY.</string>
+    <string name="ai_symptom_headache">Frequent headaches or dizziness should be evaluated by a NEUROLOGY specialist.</string>
+    <string name="ai_term_ecografia">An ultrasound is a procedure that uses high-frequency sound waves to see organs and structures inside the body.</string>
+    <string name="ai_term_ayunas">Being fasting means not eating or drinking anything (except water) for a period, usually 8 to 12 hours, before an exam.</string>
+    <string name="ai_term_presion">Blood pressure is the force of your blood pushing against the walls of your arteries.</string>
+    <string name="ai_term_diabetes">Diabetes is a disease in which your blood glucose (sugar) levels are too high.</string>
+    <string name="ai_term_generic">That is an important technical term. For safety, I suggest you consult it directly with your doctor at your next appointment so they can explain how it applies to your particular case.</string>
+    <string name="title_biometric_login">Secure Access</string>
+    <string name="subtitle_biometric_login">Use your fingerprint to log in quickly</string>
+    <string name="btn_use_password">Use Password</string>
     <string name="msg_biometric_enabled">Biometric authentication enabled</string>
     <string name="msg_biometric_disabled">Biometric authentication disabled</string>
 </resources>

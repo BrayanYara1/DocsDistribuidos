@@ -1,7 +1,5 @@
 package com.example.gestionturnosapp.ui.turnos
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
@@ -20,14 +18,21 @@ import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.databinding.FragmentSolicitarTurnoBinding
 import com.example.gestionturnosapp.util.DateUtils
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 @AndroidEntryPoint
 class SolicitarTurnoFragment : Fragment() {
@@ -160,46 +165,46 @@ class SolicitarTurnoFragment : Fragment() {
 
     private fun setupPickers() {
         binding.etFecha.setOnClickListener {
-            val c = Calendar.getInstance()
-            // Intentar usar la fecha ya seleccionada si existe
-            viewModel.formFecha.value?.takeIf { it.isNotBlank() }?.let { currentFecha ->
-                try {
-                    val parts = currentFecha.split("-")
-                    if (parts.size == 3) {
-                        c.set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt())
-                    }
-                } catch (_: Exception) {}
-            }
+            val constraints = CalendarConstraints.Builder()
+                .setValidator(DateValidatorPointForward.now())
+                .build()
 
-            DatePickerDialog(requireContext(), { _, year, month, day ->
-                val formattedDate = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)
+            val datePicker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(R.string.hint_date)
+                .setCalendarConstraints(constraints)
+                .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
+                .build()
+
+            datePicker.addOnPositiveButtonClickListener { selection ->
+                val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                calendar.timeInMillis = selection
+                val formattedDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.time)
                 binding.etFecha.setText(formattedDate)
                 binding.tilFecha.error = null
-            }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH]).apply {
-                datePicker.minDate = System.currentTimeMillis() - 1000
-            }.show()
+            }
+            datePicker.show(parentFragmentManager, "DATE_PICKER")
         }
 
         binding.etHora.setOnClickListener {
-            val c = Calendar.getInstance()
-            // Intentar usar la hora ya seleccionada
-            viewModel.formHora.value?.takeIf { it.isNotBlank() }?.let { currentHora ->
-                DateUtils.parseTime(currentHora)?.let { date ->
-                    c.time = date
-                }
-            }
+            val picker = MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_12H)
+                .setHour(10)
+                .setMinute(0)
+                .setTitleText(R.string.hint_time)
+                .build()
 
-            TimePickerDialog(requireContext(), { _, hour, minute ->
+            picker.addOnPositiveButtonClickListener {
                 val calendar = Calendar.getInstance()
-                calendar[Calendar.HOUR_OF_DAY] = hour
-                calendar[Calendar.MINUTE] = minute
+                calendar[Calendar.HOUR_OF_DAY] = picker.hour
+                calendar[Calendar.MINUTE] = picker.minute
                 
-                val sdf = java.text.SimpleDateFormat("hh:mm a", Locale.getDefault())
+                val sdf = SimpleDateFormat("hh:mm a", Locale.getDefault())
                 val formattedTime = sdf.format(calendar.time)
                 
                 binding.etHora.setText(formattedTime)
                 binding.tilHora.error = null
-            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show()
+            }
+            picker.show(parentFragmentManager, "TIME_PICKER")
         }
     }
 

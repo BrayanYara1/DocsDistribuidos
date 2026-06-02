@@ -28,6 +28,8 @@ biometric = "1.2.0-alpha05"
 lottie = "6.6.0"
 sqlcipher = "4.6.1"
 sqlitektx = "2.4.0"
+mpandroidchart = "v3.1.0"
+playServicesLocation = "21.3.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -72,6 +74,8 @@ androidx-biometric = { group = "androidx.biometric", name = "biometric-ktx", ver
 lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
 sqlcipher = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
 androidx-sqlite-ktx = { group = "androidx.sqlite", name = "sqlite-ktx", version.ref = "sqlitektx" }
+mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "mpandroidchart" }
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
