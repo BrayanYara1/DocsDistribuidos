@@ -45,6 +45,8 @@ class MedicamentoRepository @Inject constructor(
                     dosis = request.dosis,
                     frecuencia = request.frecuencia,
                     proximaToma = request.proximaToma,
+                    stockActual = request.stockActual,
+                    stockMinimo = request.stockMinimo,
                     notas = request.notas
                 )
                 offlineCacheManager.addPendingMed(tempMed)

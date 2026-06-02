@@ -462,11 +462,15 @@ class HomeFragment : Fragment() {
                         medView.findViewById<TextView>(R.id.tvMedName).text = getString(R.string.label_medication_format, med.nombre, med.dosis)
                         
                         val scheduleText = if (!med.proximaToma.isNullOrBlank()) {
-                            "${med.frecuencia} • ${getString(R.string.hint_med_next)}: ${med.proximaToma}"
+                            "${med.frecuencia} • ${getString(R.string.hint_med_next)}: ${med.proximaToma}\nStock: ${med.stockActual}"
                         } else {
-                            med.frecuencia
+                            "${med.frecuencia} • Stock: ${med.stockActual}"
                         }
                         medView.findViewById<TextView>(R.id.tvMedSchedule).text = scheduleText
+                        
+                        if (med.stockActual <= med.stockMinimo) {
+                            medView.findViewById<TextView>(R.id.tvMedSchedule).setTextColor(android.graphics.Color.RED)
+                        }
                         
                         medView.findViewById<View>(R.id.btnDeleteMed).visibility = View.GONE
                         val btnTomar = medView.findViewById<ImageView>(R.id.ivMedInfo)

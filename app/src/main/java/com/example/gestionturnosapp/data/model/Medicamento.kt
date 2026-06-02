@@ -13,5 +13,7 @@ data class Medicamento(
     val dosis: String,
     val frecuencia: String, // ej: "Cada 8 horas"
     val proximaToma: String,
+    val stockActual: Int = 0,
+    val stockMinimo: Int = 5,
     val notas: String? = null
 )

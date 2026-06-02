@@ -99,6 +99,7 @@ class MedicamentosFragment : Fragment() {
             val dosis = binding.etMedDose.text.toString()
             val frecuencia = binding.etMedFreq.text.toString()
             val proxima = binding.etMedNext.text.toString()
+            val stock = binding.etMedStock.text.toString().toIntOrNull() ?: 30
 
             binding.tilMedName.error = null
             binding.tilMedDose.error = null
@@ -113,7 +114,7 @@ class MedicamentosFragment : Fragment() {
             }
 
             binding.btnSaveMed.isEnabled = false // Prevenir duplicados
-            viewModel.agregarMedicamento(nombre, dosis, frecuencia, proxima)
+            viewModel.agregarMedicamento(nombre, dosis, frecuencia, proxima, stock)
         }
 
         binding.etMedNext.setOnClickListener {

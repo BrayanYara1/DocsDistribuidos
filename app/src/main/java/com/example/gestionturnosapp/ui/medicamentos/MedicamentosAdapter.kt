@@ -30,7 +30,15 @@ class MedicamentosAdapter(
         fun bind(med: Medicamento) {
             val context = binding.root.context
             binding.tvMedName.text = context.getString(com.example.gestionturnosapp.R.string.label_medication_format, med.nombre, med.dosis)
-            binding.tvMedSchedule.text = med.frecuencia + context.getString(com.example.gestionturnosapp.R.string.label_next_dose, med.proximaToma)
+            
+            val stockText = if (med.stockActual > 0) " | Stock: ${med.stockActual}" else " | ¡SIN STOCK!"
+            binding.tvMedSchedule.text = med.frecuencia + context.getString(com.example.gestionturnosapp.R.string.label_next_dose, med.proximaToma) + stockText
+            
+            if (med.stockActual <= med.stockMinimo) {
+                binding.tvMedSchedule.setTextColor(android.graphics.Color.RED)
+            } else {
+                binding.tvMedSchedule.setTextColor(context.getColor(com.example.gestionturnosapp.R.color.text_secondary))
+            }
             
             binding.btnDeleteMed.visibility = android.view.View.VISIBLE
             binding.ivMedInfo.visibility = android.view.View.GONE

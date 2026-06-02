@@ -320,4 +320,43 @@
     <string name="btn_use_password">Use Password</string>
     <string name="msg_biometric_enabled">Biometric authentication enabled</string>
     <string name="msg_biometric_disabled">Biometric authentication disabled</string>
+
+    <!-- Health Statistics -->
+    <string name="title_health_stats">My Health Progress</string>
+    <string name="label_weight">Body Weight (kg)</string>
+    <string name="label_glucose">Glucose Levels (mg/dL)</string>
+    <string name="label_blood_pressure">Blood Pressure</string>
+    <string name="btn_add_record">ADD RECORD</string>
+    <string name="hint_value">Value</string>
+    <string name="msg_record_added">Record saved</string>
+
+    <!-- Emergency and Security -->
+    <string name="title_emergency_contact">Emergency Contact</string>
+    <string name="msg_emergency_mode_title">🚨 EMERGENCY MODE</string>
+    <string name="msg_emergency_mode_body">Do you want to send your current location via SMS to your trusted contact and make the call?</string>
+    <string name="btn_send_alert">YES, SEND ALERT</string>
+    <string name="btn_only_call">ONLY CALL</string>
+    <string name="msg_emergency_contact_config">Set Emergency Contact</string>
+    <string name="msg_emergency_contact_desc">This number will receive an SMS with your exact location if you press the emergency button.</string>
+    <string name="hint_phone_number">Phone number</string>
+    <string name="msg_contact_saved">Contact saved successfully</string>
+    <string name="btn_save_simple">Save</string>
+    <string name="btn_pick_contact">CHOOSE FROM CONTACTS</string>
+
+    <!-- UI Home and Achievements -->
+    <string name="label_health_signs">My Vital Signs</string>
+    <string name="label_weight_unit">Weight (kg)</string>
+    <string name="label_glucose_unit">Glucose</string>
+    <string name="label_pressure_unit">Pressure</string>
+    <string name="title_achievements">My Achievements and Medals</string>
+    <string name="msg_achievement_unlocked">🏅 Achievement Unlocked: %1$s!</string>
+    <string name="label_weekly_hydration">Weekly Hydration (ml)</string>
+    <string name="label_data_management">Data Management</string>
+    <string name="label_backup_local">Local Backup</string>
+    <string name="msg_backup_success">Backup created successfully</string>
+    <string name="msg_backup_error">Error creating backup</string>
+    <string name="title_restore_data">Restore Data</string>
+    <string name="msg_restore_confirm">This action will overwrite all current data. The application will close to complete the process. Continue?</string>
+    <string name="btn_export">EXPORT</string>
+    <string name="btn_import">IMPORT</string>
 </resources>

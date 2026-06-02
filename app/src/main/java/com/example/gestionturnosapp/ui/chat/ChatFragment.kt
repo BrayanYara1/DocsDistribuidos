@@ -1,11 +1,13 @@
 package com.example.gestionturnosapp.ui.chat
 
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,6 +18,8 @@ import com.example.gestionturnosapp.data.model.Mensaje
 import com.example.gestionturnosapp.databinding.FragmentChatBinding
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import android.speech.RecognizerIntent
+import android.content.Intent
 
 @AndroidEntryPoint
 class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
@@ -27,6 +31,15 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
     private lateinit var adapter: ChatAdapter
     private var tts: TextToSpeech? = null
     private var isTtsEnabled = false
+
+    private val speechLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.get(0)
+            if (!spokenText.isNullOrBlank()) {
+                binding.etMessage.setText(spokenText)
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -62,6 +75,23 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
                 viewModel.enviarMensaje(text)
                 binding.etMessage.text?.clear()
             }
+        }
+
+        binding.btnVoice.setOnClickListener {
+            startVoiceRecognition()
+        }
+    }
+
+    private fun startVoiceRecognition() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Dime cómo te sientes...")
+        }
+        try {
+            speechLauncher.launch(intent)
+        } catch (e: Exception) {
+            Toast.makeText(context, "Tu dispositivo no soporta reconocimiento de voz", Toast.LENGTH_SHORT).show()
         }
     }
 

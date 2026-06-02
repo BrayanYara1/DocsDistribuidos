@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.example.gestionturnosapp.data.model.*
 
-@Database(entities = [Turno::class, Medicamento::class, EstudioMedico::class, Mensaje::class, HealthRecord::class, Achievement::class], version = 4, exportSchema = false)
+@Database(entities = [Turno::class, Medicamento::class, EstudioMedico::class, Mensaje::class, HealthRecord::class, Achievement::class], version = 5, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun turnoDao(): TurnoDao

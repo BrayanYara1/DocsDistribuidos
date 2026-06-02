@@ -5,5 +5,7 @@ data class NuevoMedicamentoRequest(
     val dosis: String,
     val frecuencia: String,
     val proximaToma: String,
+    val stockActual: Int = 0,
+    val stockMinimo: Int = 5,
     val notas: String? = ""
 )

@@ -60,13 +60,13 @@ class MedicamentosViewModel @Inject constructor(
         _medicamentosResource.postValue(Resource.Success(cached))
     }
 
-    fun agregarMedicamento(nombre: String, dosis: String, frecuencia: String, proximaToma: String) {
+    fun agregarMedicamento(nombre: String, dosis: String, frecuencia: String, proximaToma: String, stock: Int = 30) {
         viewModelScope.launch {
             _operationResource.value = Resource.Loading
             _isLoading.value = true
             
             try {
-                val request = NuevoMedicamentoRequest(nombre, dosis, frecuencia, proximaToma)
+                val request = NuevoMedicamentoRequest(nombre, dosis, frecuencia, proximaToma, stockActual = stock)
                 val result = repository.agregarMedicamento(request)
                 if (result != null) {
                     reminderManager.scheduleMedicationReminder(result)

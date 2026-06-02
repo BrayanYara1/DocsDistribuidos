@@ -45,7 +45,7 @@ class ReminderReceiver : BroadcastReceiver() {
             val medId = intent.getStringExtra("MED_ID")
             val notifId = intent.getIntExtra("NOTIFICATION_ID", -1)
             if (medId != null) {
-                markAsTakenFromNotification(medId)
+                markAsTakenFromNotification(context, medId)
             }
             if (notifId != -1) {
                 val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
@@ -138,7 +138,7 @@ class ReminderReceiver : BroadcastReceiver() {
         Log.d("ReminderReceiver", "Reprogramada toma de $name para las $nextTomaStr")
     }
 
-    private fun markAsTakenFromNotification(medId: String) {
+    private fun markAsTakenFromNotification(context: Context, medId: String) {
         scope.launch {
             try {
                 val med = medRepository.getMedicamentos().find { it.id == medId } ?: return@launch
@@ -149,8 +149,30 @@ class ReminderReceiver : BroadcastReceiver() {
                 val sdf = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US)
                 val nuevaProximaToma = sdf.format(calendar.time)
                 
-                val updatedMed = med.copy(proximaToma = nuevaProximaToma)
+                // Reducir stock
+                val nuevoStock = if (med.stockActual > 0) med.stockActual - 1 else 0
+                
+                val updatedMed = med.copy(proximaToma = nuevaProximaToma, stockActual = nuevoStock)
                 medRepository.updateMedicamento(medId, updatedMed)
+                
+                // Notificar si el stock es bajo
+                if (nuevoStock <= med.stockMinimo && nuevoStock > 0) {
+                    NotificationHelper.showNotification(
+                        context,
+                        "Stock Bajo: ${med.nombre}",
+                        "Te quedan solo $nuevoStock dosis. Recuerda comprar más pronto.",
+                        NotificationHelper.CHANNEL_GENERAL,
+                        notificationId = (medId + "_stock").hashCode()
+                    )
+                } else if (nuevoStock == 0) {
+                    NotificationHelper.showNotification(
+                        context,
+                        "¡Sin Stock!: ${med.nombre}",
+                        "Has agotado las existencias de este medicamento.",
+                        NotificationHelper.CHANNEL_GENERAL,
+                        notificationId = (medId + "_stock").hashCode()
+                    )
+                }
                 
                 // Reprogramar la siguiente alarma
                 reminderManager.scheduleMedicationReminder(updatedMed)
