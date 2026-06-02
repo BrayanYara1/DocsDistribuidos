@@ -401,4 +401,5 @@
     <string name="hint_height_meters">Altura en metros (ej: 1.75)</string>
     <string name="title_adjust_height">Ajustar Altura</string>
     <string name="msg_invalid_height">Altura inválida</string>
+    <string name="water_intake_format">%1$d / 2000 ml</string>
 </resources>

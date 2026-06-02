@@ -316,7 +316,7 @@ class HomeFragment : Fragment() {
                 java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(it.date)) == today
             }.sumOf { it.value.toInt() }
             
-            binding.tvWaterCount.text = "$totalToday / 2000 ml"
+            binding.tvWaterCount.text = getString(R.string.water_intake_format, totalToday)
             binding.pbWater.progress = totalToday
         }
 
@@ -466,7 +466,7 @@ class HomeFragment : Fragment() {
                         val medView = LayoutInflater.from(context).inflate(R.layout.item_medication_home, this, false)
                         medView.findViewById<TextView>(R.id.tvMedName).text = getString(R.string.label_medication_format, med.nombre, med.dosis)
                         
-                        val scheduleText = if (!med.proximaToma.isNullOrBlank()) {
+                        val scheduleText = if (med.proximaToma.isNotBlank()) {
                             "${med.frecuencia} • ${getString(R.string.hint_med_next)}: ${med.proximaToma}\nStock: ${med.stockActual}"
                         } else {
                             "${med.frecuencia} • Stock: ${med.stockActual}"
