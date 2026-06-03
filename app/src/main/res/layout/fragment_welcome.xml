@@ -21,7 +21,7 @@
             android:layout_height="140dp"
             app:cardCornerRadius="70dp"
             app:cardElevation="20dp"
-            app:cardBackgroundColor="#33FFFFFF"
+            app:cardBackgroundColor="@color/glass_white"
             app:strokeColor="@color/white"
             app:strokeWidth="3dp">
 
@@ -49,7 +49,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/login_welcome_subtitle"
-            android:textColor="#E0E0E0"
+            android:textColor="#B3FFFFFF"
             android:textSize="@dimen/text_size_title"
             android:textAlignment="center" />
 

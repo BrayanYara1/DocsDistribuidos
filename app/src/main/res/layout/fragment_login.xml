@@ -7,9 +7,17 @@
     android:background="@color/background">
 
     <View
+        android:id="@+id/headerBg"
         android:layout_width="match_parent"
         android:layout_height="320dp"
         android:background="@drawable/bg_main_gradient" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:background="@drawable/bg_header_curved"
+        app:layout_anchor="@id/headerBg"
+        app:layout_anchorGravity="bottom" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -52,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="40dp"
                 android:text="@string/login_welcome_subtitle"
-                android:textColor="#E0E0E0"
+                android:textColor="#B3FFFFFF"
                 android:textSize="@dimen/text_size_subtitle" />
 
             <com.google.android.material.card.MaterialCardView

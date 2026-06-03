@@ -126,6 +126,19 @@ object NotificationHelper {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
             builder.addAction(android.R.drawable.ic_menu_edit, "MARCAR COMO TOMADO", takePendingIntent)
+            
+            val snoozeIntent = Intent(context, ReminderReceiver::class.java).apply {
+                action = "ACTION_SNOOZE"
+                putExtra("MED_ID", medId)
+                putExtra("NOTIFICATION_ID", notificationId)
+            }
+            val snoozePendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId + 2,
+                snoozeIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            builder.addAction(android.R.drawable.ic_lock_idle_alarm, "POSPONER 15 MIN", snoozePendingIntent)
         }
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

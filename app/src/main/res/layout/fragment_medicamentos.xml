@@ -51,6 +51,16 @@
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnScanMed"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="ESCANEAR ETIQUETA (IA)"
+                        app:icon="@android:drawable/ic_menu_camera"
+                        app:cornerRadius="12dp"/>
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMedName"
                         style="@style/Widget.App.TextInputLayout"

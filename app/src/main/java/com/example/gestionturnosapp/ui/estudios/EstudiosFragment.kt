@@ -43,6 +43,9 @@ class EstudiosFragment : Fragment() {
     @javax.inject.Inject
     lateinit var imageStorageManager: com.example.gestionturnosapp.data.local.ImageStorageManager
 
+    @javax.inject.Inject
+    lateinit var preferenceManager: com.example.gestionturnosapp.data.local.PreferenceManager
+
     private var selectedImageUri: Uri? = null
     private var dialogImageView: ImageView? = null
 
@@ -83,7 +86,17 @@ class EstudiosFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = EstudiosAdapter(
             onItemClick = { estudio ->
-                showEstudioDetailDialog(estudio)
+                if (preferenceManager.isBiometricEnabled()) {
+                    com.example.gestionturnosapp.util.BiometricHelper.showBiometricPrompt(
+                        this,
+                        "Acceso a Bóveda Médica",
+                        "Autentícate para ver este estudio sensible",
+                        onSuccess = { showEstudioDetailDialog(estudio) },
+                        onError = { Toast.makeText(context, "Error de autenticación", Toast.LENGTH_SHORT).show() }
+                    )
+                } else {
+                    showEstudioDetailDialog(estudio)
+                }
             },
             onDeleteClick = { estudio ->
                 com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())

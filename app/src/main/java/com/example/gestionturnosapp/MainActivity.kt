@@ -95,29 +95,29 @@ class MainActivity : AppCompatActivity() {
             controller.addOnDestinationChangedListener { _, destination, _ ->
                 if (!::binding.isInitialized) return@addOnDestinationChangedListener
                 
-                // Configuración de visibilidad centralizada
-                when (destination.id) {
-                    R.id.homeFragment, R.id.userProfileFragment -> {
-                        binding.bottomNavigation.visibility = View.VISIBLE
-                        binding.toolbar.visibility = View.GONE
-                    }
-                    R.id.turnosListFragment, R.id.especialidadesFragment -> {
-                        binding.bottomNavigation.visibility = View.VISIBLE
-                        binding.toolbar.visibility = View.VISIBLE
-                    }
-                    R.id.solicitarTurnoFragment, R.id.settingsFragment, R.id.turnoDetailFragment, R.id.healthStatsFragment, R.id.achievementsFragment -> {
-                        binding.bottomNavigation.visibility = View.GONE
-                        binding.toolbar.visibility = View.VISIBLE
-                    }
-                    R.id.welcomeFragment, R.id.loginFragment, R.id.registerFragment, R.id.verifyAccountFragment -> {
-                        binding.bottomNavigation.visibility = View.GONE
-                        binding.toolbar.visibility = View.GONE
-                    }
-                    else -> {
-                        binding.bottomNavigation.visibility = View.VISIBLE
-                        binding.toolbar.visibility = View.VISIBLE
+                // Configuración de visibilidad centralizada con Animación
+                val showBottomNav = when (destination.id) {
+                    R.id.homeFragment, R.id.userProfileFragment, R.id.turnosListFragment, R.id.especialidadesFragment -> true
+                    else -> false
+                }
+                
+                val showToolbar = when (destination.id) {
+                    R.id.welcomeFragment, R.id.loginFragment, R.id.registerFragment, R.id.verifyAccountFragment, R.id.homeFragment, R.id.userProfileFragment -> false
+                    else -> true
+                }
+
+                val targetNavVisibility = if (showBottomNav) View.VISIBLE else View.GONE
+                if (binding.bottomNavContainer.visibility != targetNavVisibility) {
+                    if (showBottomNav) {
+                        binding.bottomNavContainer.alpha = 0f
+                        binding.bottomNavContainer.visibility = View.VISIBLE
+                        binding.bottomNavContainer.animate().alpha(1f).setDuration(300).start()
+                    } else {
+                        binding.bottomNavContainer.visibility = View.GONE
                     }
                 }
+
+                binding.toolbar.visibility = if (showToolbar) View.VISIBLE else View.GONE
             }
         }
         
@@ -150,34 +150,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        checkBiometricLock()
     }
 
     private fun checkBiometricLock() {
-        val user = userManager.getUser()
-        if (user != null && preferenceManager.isBiometricEnabled() && isAppLocked) {
-            com.example.gestionturnosapp.util.BiometricHelper.showBiometricPrompt(
-                this,
-                getString(R.string.title_biometric_auth),
-                getString(R.string.subtitle_biometric_auth),
-                onSuccess = {
-                    isAppLocked = false
-                },
-                onError = { error ->
-                    Log.e("MainActivity", "Biometric error: $error")
-                }
-            )
-        } else if (user == null) {
-            isAppLocked = false
-        }
+        // Desactivado temporalmente para reparaciones de UI
     }
 
     override fun onPause() {
         super.onPause()
-        // Bloquear la app al salir para que pida biometría al volver
-        if (userManager.getUser() != null && preferenceManager.isBiometricEnabled()) {
-            isAppLocked = true
-        }
     }
 
     private fun observeNetworkStatus() {

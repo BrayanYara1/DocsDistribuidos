@@ -152,6 +152,16 @@ class HealthStatsFragment : Fragment() {
             updateAdherenceChart(logs)
         }
 
+        viewModel.adherencePercentage.observe(viewLifecycleOwner) { percentage ->
+            binding.tvAdherenceStatus.text = getString(R.string.label_adherence_format, percentage)
+            if (percentage < 70) {
+                binding.cardAdherenceTip.visibility = View.VISIBLE
+                binding.tvAdherenceTip.text = getString(R.string.msg_adherence_tip)
+            } else {
+                binding.cardAdherenceTip.visibility = View.GONE
+            }
+        }
+
         viewModel.symptomRecords.observe(viewLifecycleOwner) { symptoms ->
             symptomsAdapter.submitList(symptoms)
         }
@@ -332,7 +342,7 @@ class HealthStatsFragment : Fragment() {
         
         if (height > 0 && lastWeight != null) {
             val bmi = lastWeight / (height * height)
-            binding.tvBmiValue.text = String.format("%.1f", bmi)
+            binding.tvBmiValue.text = String.format(java.util.Locale.US, "%.1f", bmi)
             
             val (status, color) = when {
                 bmi < 18.5 -> getString(R.string.label_bmi_under) to R.color.accent

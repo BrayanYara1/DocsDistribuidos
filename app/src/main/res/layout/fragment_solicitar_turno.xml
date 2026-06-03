@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_xlarge"
                 android:text="@string/subtitle_solicitar_turno"
-                android:textColor="#E0E0E0"
+                android:textColor="#B3FFFFFF"
                 android:textSize="@dimen/text_size_body" />
 
             <com.google.android.material.card.MaterialCardView

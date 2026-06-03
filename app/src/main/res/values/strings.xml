@@ -50,11 +50,11 @@
     <string name="label_share_health">Compartir Salud</string>
     <string name="title_my_services">Mis Servicios</string>
     <string name="menu_request_appointment">Agendar una cita</string>
-    <string name="menu_my_appointments">Mi Cuidado</string>
+    <string name="menu_my_appointments">Turnos</string>
     <string name="menu_home">Inicio</string>
-    <string name="menu_profile">Mi Perfil</string>
+    <string name="menu_profile">Perfil</string>
     <string name="menu_settings">Ajustes</string>
-    <string name="menu_my_studies">Mis Resultados</string>
+    <string name="menu_my_studies">Estudios</string>
     <string name="menu_emergencies">Necesito Ayuda</string>
     <string name="menu_help">Asistencia</string>
 
@@ -225,7 +225,7 @@
 
     <!-- Missing strings from default locale -->
     <string name="label_patient_info">INFORMACIÓN DEL PACIENTE</string>
-    <string name="menu_specialties">Especialidades</string>
+    <string name="menu_specialties">Médicos</string>
     <string name="subtitle_specialties">Selecciona un área para agendar con un especialista</string>
     <string name="title_next_appointment">PRÓXIMA CITA</string>
     <string name="title_medication">Mi Medicación</string>
@@ -402,4 +402,7 @@
     <string name="title_adjust_height">Ajustar Altura</string>
     <string name="msg_invalid_height">Altura inválida</string>
     <string name="water_intake_format">%1$d / 2000 ml</string>
+    <string name="premium_vault_title">Bóveda de Estudios Protegida</string>
+    <string name="label_adherence_format">Cumplimiento: %1$d%%</string>
+    <string name="msg_adherence_tip">Tu adherencia es baja. Te recomendamos activar las notificaciones de posponer (snooze).</string>
 </resources>

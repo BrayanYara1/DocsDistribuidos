@@ -33,6 +33,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import com.google.android.material.transition.MaterialFadeThrough
 
 @AndroidEntryPoint
 class SolicitarTurnoFragment : Fragment() {
@@ -41,6 +42,12 @@ class SolicitarTurnoFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TurnosListViewModel by activityViewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+        exitTransition = MaterialFadeThrough()
+    }
 
     @Inject
     lateinit var userManager: UserManager

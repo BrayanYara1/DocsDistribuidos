@@ -49,6 +49,9 @@ class TurnosListViewModel @Inject constructor(
     private val _errorMessage = MutableLiveData<String>()
     val errorMessage: LiveData<String> = _errorMessage
 
+    private val _deleteResource = MutableLiveData<Resource<Unit>>(Resource.Idle)
+    val deleteResource: LiveData<Resource<Unit>> = _deleteResource
+
     private val _createTurnoResource = MutableLiveData<Resource<Turno>>(Resource.Idle)
     val createTurnoResource: LiveData<Resource<Turno>> = _createTurnoResource
 
@@ -243,17 +246,19 @@ class TurnosListViewModel @Inject constructor(
 
     fun eliminarTurno(id: String) {
         viewModelScope.launch {
-            _isLoading.value = true
+            _deleteResource.value = Resource.Loading
             try {
                 repository.eliminarTurno(id)
-                _turnoEliminadoExitosamente.value = true
+                _deleteResource.value = Resource.Success(Unit)
                 fetchTurnos()
             } catch (e: Exception) {
-                _errorMessage.value = e.localizedMessage ?: "Error"
-            } finally {
-                _isLoading.value = false
+                _deleteResource.value = Resource.Error(e.localizedMessage ?: "Error")
             }
         }
+    }
+
+    fun resetDeleteState() {
+        _deleteResource.value = Resource.Idle
     }
 
     override fun onCleared() {

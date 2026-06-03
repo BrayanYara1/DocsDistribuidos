@@ -117,6 +117,7 @@ dependencies {
     implementation(libs.androidx.sqlite.ktx)
     implementation(libs.mpandroidchart)
     implementation(libs.play.services.location)
+    implementation(libs.mlkit.text)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)

@@ -110,6 +110,20 @@ object DateUtils {
         }
     }
 
+    fun isToday(dateStr: String?): Boolean {
+        if (dateStr == null) return false
+        val today = isoDateFormat.format(Date())
+        return dateStr == today
+    }
+
+    fun isTomorrow(dateStr: String?): Boolean {
+        if (dateStr == null) return false
+        val calendar = Calendar.getInstance()
+        calendar.add(Calendar.DAY_OF_YEAR, 1)
+        val tomorrow = isoDateFormat.format(calendar.time)
+        return dateStr == tomorrow
+    }
+
     fun formatTo24h(time: String): String {
         val date = parseTime(time)
         

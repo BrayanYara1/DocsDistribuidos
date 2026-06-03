@@ -59,6 +59,29 @@ class HomeViewModel @Inject constructor(
     private val _healthTipResId = MutableLiveData<Int>()
     val healthTipResId: LiveData<Int> = _healthTipResId
 
+    private val _healthScore = MutableLiveData<Int>(0)
+    val healthScore: LiveData<Int> = _healthScore
+
+    private val _isSafetyModeEnabled = MutableLiveData<Boolean>(false)
+    val isSafetyModeEnabled: LiveData<Boolean> = _isSafetyModeEnabled
+
+    fun toggleSafetyMode() {
+        _isSafetyModeEnabled.value = !(_isSafetyModeEnabled.value ?: false)
+    }
+
+    private val _healthStatus = MutableLiveData<HealthStatus>()
+    val healthStatus: LiveData<HealthStatus> = _healthStatus
+
+    data class HealthStatus(
+        val status: String,
+        val colorRes: Int,
+        val iconRes: Int,
+        val message: String
+    )
+
+    private val _healthInsights = MutableLiveData<String>()
+    val healthInsights: LiveData<String> = _healthInsights
+
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
@@ -67,10 +90,74 @@ class HomeViewModel @Inject constructor(
     init {
         loadRandomHealthTip()
         updateUserName()
-        // Carga inmediata de cache al iniciar
         refreshLocalData()
-        // Iniciar sync y refresh
         syncAll()
+        setupHealthEvaluation()
+    }
+
+    private fun setupHealthEvaluation() {
+        // En un caso real usaríamos MediatorLiveData, aquí lo simplificamos
+        viewModelScope.launch {
+            healthRepository.getRecordsByType("GLUCOSE").collect { records ->
+                val latest = records.lastOrNull()?.value ?: return@collect
+                val status = when {
+                    latest < 70 -> HealthStatus("Baja", R.color.error, R.drawable.ic_emergency, "Tu glucosa está baja. Consume algo dulce.")
+                    latest > 140 -> HealthStatus("Alta", R.color.error, R.drawable.ic_emergency, "Tu glucosa está elevada. Consulta a tu médico.")
+                    else -> HealthStatus("Normal", R.color.success, R.drawable.ic_nav_calendar, "Tus niveles están óptimos.")
+                }
+                _healthStatus.postValue(status)
+                updateInsights(records, "GLUCOSE")
+                calculateDailyHealthScore()
+            }
+        }
+    }
+
+    private fun calculateDailyHealthScore() {
+        viewModelScope.launch {
+            var score = 0
+            
+            // 1. Agua (hasta 30 pts)
+            val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            val water = healthRepository.getRecordsByType("WATER").asLiveData().value?.filter {
+                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(it.date)) == today
+            }?.sumOf { it.value.toInt() } ?: 0
+            score += (water / 2000.0 * 30).toInt().coerceAtMost(30)
+            
+            // 2. Medicamentos (hasta 40 pts)
+            val meds = _medicamentos.value ?: emptyList()
+            if (meds.isNotEmpty()) {
+                // Simulación: si no hay avisos de stock bajo, sumamos puntos
+                val lowStock = meds.count { it.stockActual <= it.stockMinimo }
+                score += (40 - (lowStock * 10)).coerceAtLeast(0)
+            } else {
+                score += 40 // Si no toma medicación, tiene este puntaje base
+            }
+            
+            // 3. Registros de salud (hasta 30 pts)
+            val weight = weightRecords.value ?: emptyList()
+            val glucose = glucoseRecords.value ?: emptyList()
+            if (weight.isNotEmpty()) score += 15
+            if (glucose.isNotEmpty()) score += 15
+            
+            _healthScore.postValue(score.coerceIn(0, 100))
+        }
+    }
+
+    private fun updateInsights(records: List<HealthRecord>, type: String) {
+        if (records.size < 2) return
+        
+        val latest = records.last()
+        val previous = records[records.size - 2]
+        
+        val trend = if (latest.value > previous.value) "aumentando" else "disminuyendo"
+        val diff = Math.abs(latest.value - previous.value)
+        
+        val insight = when(type) {
+            "GLUCOSE" -> "Tu glucosa ha estado $trend. Diferencia de ${String.format("%.1f", diff)} mg/dL."
+            "WEIGHT" -> "Tu peso ha estado $trend. ¡Sigue así!"
+            else -> ""
+        }
+        _healthInsights.postValue(insight)
     }
 
     fun updateUserName() {

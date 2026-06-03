@@ -45,9 +45,11 @@
                     android:layout_width="60dp"
                     android:layout_height="60dp"
                     android:transitionName="date_container_shared"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="#33FFFFFF">
+                    app:cardBackgroundColor="@color/glass_white"
+                    app:strokeColor="@color/glass_stroke"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -157,7 +159,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#F0F0F0"
+                        android:background="@color/outline"
                         android:layout_marginBottom="20dp"/>
 
                     <TextView
@@ -182,7 +184,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#F0F0F0"
+                        android:background="@color/outline"
                         android:layout_marginBottom="20dp"/>
 
                     <TextView

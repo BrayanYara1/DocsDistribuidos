@@ -54,6 +54,43 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
+        if (action == "ACTION_SNOOZE") {
+            val medId = intent.getStringExtra("MED_ID")
+            val notifId = intent.getIntExtra("NOTIFICATION_ID", -1)
+            if (notifId != -1) {
+                val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                notificationManager.cancel(notifId)
+            }
+            
+            // Reprogramar en 15 minutos
+            val calendar = java.util.Calendar.getInstance()
+            calendar.add(java.util.Calendar.MINUTE, 15)
+            
+            val snoozeIntent = Intent(context, ReminderReceiver::class.java).apply {
+                putExtras(intent)
+                setAction(null) // Usar setAction instead of assignment
+            }
+            
+            val pendingIntent = android.app.PendingIntent.getBroadcast(
+                context,
+                (medId?.hashCode() ?: 0) + 99,
+                snoozeIntent,
+                android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+                } else {
+                    alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+                }
+            } catch (e: Exception) {
+                alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+            }
+            return
+        }
+
         val title = intent.getStringExtra("TITLE") ?: context.getString(R.string.welcome)
         val message = intent.getStringExtra("MESSAGE") ?: context.getString(R.string.no_upcoming_appointments)
         val notificationId = intent.getIntExtra("NOTIFICATION_ID", 1001)

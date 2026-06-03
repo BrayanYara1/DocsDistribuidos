@@ -42,9 +42,40 @@ class WelcomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupUI()
-        
-        // Animación de entrada
-        val animation = AnimationUtils.loadAnimation(requireContext(), R.anim.fade_in_up)
+        applyEntranceAnimations()
+    }
+
+    private fun applyEntranceAnimations() {
+        binding.logoCard.alpha = 0f
+        binding.logoCard.scaleX = 0.8f
+        binding.logoCard.scaleY = 0.8f
+        binding.logoCard.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(1000)
+            .setInterpolator(android.view.animation.OvershootInterpolator())
+            .withEndAction { startFloatingAnimation() }
+            .start()
+
+        binding.buttonContainer.translationY = 200f
+        binding.buttonContainer.alpha = 0f
+        binding.buttonContainer.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(800)
+            .setStartDelay(400)
+            .start()
+    }
+
+    private fun startFloatingAnimation() {
+        _binding ?: return
+        val animation = android.view.animation.TranslateAnimation(0f, 0f, 0f, -30f).apply {
+            duration = 2000
+            repeatMode = android.view.animation.Animation.REVERSE
+            repeatCount = android.view.animation.Animation.INFINITE
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
         binding.logoCard.startAnimation(animation)
     }
 

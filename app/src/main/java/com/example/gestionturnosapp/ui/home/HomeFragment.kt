@@ -1,6 +1,8 @@
 package com.example.gestionturnosapp.ui.home
 
 import android.content.Intent
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
@@ -62,6 +64,37 @@ class HomeFragment : Fragment() {
             triggerEmergency()
         } else {
             Toast.makeText(requireContext(), "Se requieren permisos para enviar la alerta", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private val voiceLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.get(0)
+            spokenText?.let { processVoiceCommand(it) }
+        }
+    }
+
+    private fun processVoiceCommand(command: String) {
+        val cmd = command.lowercase()
+        when {
+            cmd.contains("turno") || cmd.contains("cita") -> {
+                findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+            }
+            cmd.contains("medicamento") || cmd.contains("pastilla") -> {
+                findNavController().navigate(R.id.action_homeFragment_to_medicamentosFragment)
+            }
+            cmd.contains("perfil") -> {
+                findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
+            }
+            cmd.contains("agua") -> {
+                viewModel.addWater(250)
+                Snackbar.make(binding.root, "Agua agregada por comando de voz", Snackbar.LENGTH_SHORT).show()
+            }
+            else -> {
+                Toast.makeText(requireContext(), "Comando no reconocido: $command", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -141,6 +174,22 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_homeFragment_to_healthStatsFragment)
         }
 
+        binding.cardMedicalId.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            showMedicalIdDialog()
+        }
+
+        binding.btnToggleTheme.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            val currentMode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+            val newMode = if (currentMode == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+            } else {
+                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            }
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(newMode)
+        }
+
         binding.btnAddWater.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             viewModel.addWater(250) // Añadir 250ml por defecto
@@ -189,6 +238,24 @@ class HomeFragment : Fragment() {
             it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             shareHealthSummary()
         }
+
+        binding.fabVoiceAssistant.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            startVoiceRecognition()
+        }
+    }
+
+    private fun startVoiceRecognition() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault())
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Dime una acción (ej: 'Agendar turno', 'Ver medicinas')")
+        }
+        try {
+            voiceLauncher.launch(intent)
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), "Tu dispositivo no soporta reconocimiento de voz", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun updateUI() {
@@ -214,7 +281,13 @@ class HomeFragment : Fragment() {
                 in 19..23 -> R.string.greeting_evening
                 else -> R.string.welcome
             }
-            binding.tvGreeting.text = getString(greetingRes, cleanName)
+            
+            val nextTurno = viewModel.nextTurno.value
+            if (nextTurno != null && DateUtils.isToday(nextTurno.fecha)) {
+                binding.tvGreeting.text = "¡Hola $cleanName! Tienes una cita hoy."
+            } else {
+                binding.tvGreeting.text = getString(greetingRes, cleanName)
+            }
         }
 
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
@@ -306,6 +379,49 @@ class HomeFragment : Fragment() {
             binding.tvHealthTip.text = getString(resId)
         }
 
+        viewModel.healthStatus.observe(viewLifecycleOwner) { status ->
+            binding.tvHealthStatus.text = status.status
+            binding.tvHealthStatus.setTextColor(requireContext().getColor(status.colorRes))
+            binding.ivHealthStatus.setImageResource(status.iconRes)
+            binding.ivHealthStatus.imageTintList = android.content.res.ColorStateList.valueOf(requireContext().getColor(status.colorRes))
+            binding.tvHealthStatusMsg.text = status.message
+            
+            if (status.status != "Normal") {
+                val pulse = android.view.animation.AnimationUtils.loadAnimation(requireContext(), android.R.anim.fade_in).apply {
+                    duration = 500
+                    repeatCount = 3
+                    repeatMode = android.view.animation.Animation.REVERSE
+                }
+                binding.ivHealthStatus.startAnimation(pulse)
+            }
+        }
+
+        viewModel.healthScore.observe(viewLifecycleOwner) { score ->
+            binding.tvHealthScore.text = "Health Score: $score/100"
+            binding.cpHealthScore.setProgress(score, true)
+            
+            val color = when {
+                score >= 80 -> R.color.success
+                score >= 50 -> R.color.warning
+                else -> R.color.error
+            }
+            binding.cpHealthScore.setIndicatorColor(requireContext().getColor(color))
+
+            // Animación de pulso si el score es bajo
+            if (score < 40) {
+                binding.tvHealthScore.animate().scaleX(1.1f).scaleY(1.1f).setDuration(500).setInterpolator(android.view.animation.CycleInterpolator(1f)).start()
+            }
+        }
+
+        viewModel.healthInsights.observe(viewLifecycleOwner) { insight ->
+            if (insight.isNotEmpty()) {
+                binding.cardInsight.visibility = View.VISIBLE
+                binding.tvHealthInsight.text = insight
+            } else {
+                binding.cardInsight.visibility = View.GONE
+            }
+        }
+
         viewModel.weightRecords.observe(viewLifecycleOwner) { records ->
             val latest = records.lastOrNull()
             binding.tvHomeWeight.text = latest?.let { "${it.value}" } ?: "--"
@@ -376,6 +492,21 @@ class HomeFragment : Fragment() {
                 Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun showMedicalIdDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Ficha Médica Digital")
+            .setMessage("Nombre: ${userManager.getUser()?.nombre ?: "Usuario"}\n" +
+                     "Grupo Sanguíneo: O+\n" +
+                     "Alergias: Penicilina, Nueces\n" +
+                     "Condiciones: Asma Leve\n" +
+                     "Contacto de Emergencia: +54 9 11 1234-5678 (Madre)")
+            .setPositiveButton("Cerrar", null)
+            .setNeutralButton("Editar") { _, _ ->
+                findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
+            }
+            .show()
     }
 
     private fun shareHealthSummary() {

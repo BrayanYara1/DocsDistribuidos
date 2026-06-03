@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -36,6 +37,47 @@ class MedicamentosFragment : Fragment() {
 
     private val viewModel: MedicamentosViewModel by viewModels()
     private lateinit var adapter: MedicamentosAdapter
+
+    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        bitmap?.let {
+            val uri = saveBitmapToTempFile(it)
+            uri?.let { tempUri ->
+                analyzeLabel(tempUri)
+            }
+        }
+    }
+
+    private val scanLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let {
+            analyzeLabel(it)
+        }
+    }
+
+    private fun analyzeLabel(uri: android.net.Uri) {
+        Toast.makeText(context, "Analizando etiqueta con IA...", Toast.LENGTH_SHORT).show()
+        com.example.gestionturnosapp.util.MedicineScanner.scanLabel(requireContext(), uri) { name, dose ->
+            if (name != null) {
+                binding.etMedName.setText(name)
+                binding.etMedDose.setText(dose)
+                com.google.android.material.snackbar.Snackbar.make(binding.root, "Información extraída: $name", com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "No se pudo leer la etiqueta", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun saveBitmapToTempFile(bitmap: android.graphics.Bitmap): android.net.Uri? {
+        val file = java.io.File(requireContext().cacheDir, "temp_med_scan.jpg")
+        return try {
+            val out = java.io.FileOutputStream(file)
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, out)
+            out.flush()
+            out.close()
+            android.net.Uri.fromFile(file)
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     @javax.inject.Inject
     lateinit var userManager: com.example.gestionturnosapp.data.UserManager
@@ -94,6 +136,16 @@ class MedicamentosFragment : Fragment() {
     private fun setupListeners() {
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
+        }
+
+        binding.btnScanMed.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Escanear Medicamento")
+                .setMessage("Selecciona una opción para capturar la etiqueta.")
+                .setPositiveButton("Cámara") { _, _ -> cameraLauncher.launch(null) }
+                .setNeutralButton("Galería") { _, _ -> scanLauncher.launch("image/*") }
+                .show()
         }
 
         binding.btnSaveMed.setOnClickListener {
