@@ -112,7 +112,15 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val targetNavVisibility = if (showBottomNav) View.VISIBLE else View.GONE
-                binding.bottomNavigation.visibility = targetNavVisibility
+                if (binding.bottomNavigation.visibility != targetNavVisibility) {
+                    if (showBottomNav) {
+                        binding.bottomNavigation.visibility = View.VISIBLE
+                        binding.bottomNavigation.alpha = 0f
+                        binding.bottomNavigation.animate().alpha(1f).setDuration(300).start()
+                    } else {
+                        binding.bottomNavigation.visibility = View.GONE
+                    }
+                }
                 binding.toolbar.visibility = if (showToolbar) View.VISIBLE else View.GONE
             }
         }

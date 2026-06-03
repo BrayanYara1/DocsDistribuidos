@@ -9,19 +9,23 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white">
+        android:background="@android:color/transparent"
+        app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="@string/title_medication"
+            app:title="Mis Medicamentos"
+            app:titleTextAppearance="@style/TextAppearance.App.TitleLarge"
             app:navigationIcon="@drawable/ic_back" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="80dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -30,23 +34,24 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Card para Agregar Nuevo -->
+            <!-- Card para Agregar Nuevo Premium Style -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardElevation="4dp">
+                app:cardCornerRadius="30dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="24dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/title_add_medication"
+                        android:text="Nueva Medicación"
                         android:textColor="@color/primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -56,19 +61,20 @@
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="ESCANEAR ETIQUETA (IA)"
+                        android:layout_marginTop="16dp"
+                        android:text="Escanear con IA"
                         app:icon="@android:drawable/ic_menu_camera"
-                        app:cornerRadius="12dp"/>
+                        app:cornerRadius="16dp"
+                        android:textSize="13sp"
+                        android:textStyle="bold"/>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMedName"
                         style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:hint="@string/hint_name">
-
+                        android:layout_marginTop="20dp"
+                        android:hint="Nombre del medicamento">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etMedName"
                             android:layout_width="match_parent"
@@ -81,60 +87,63 @@
                         style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="@string/hint_med_dose">
-
+                        android:layout_marginTop="12dp"
+                        android:hint="Dosis (ej: 1 tableta)">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etMedDose"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilMedFreq"
-                        style="@style/Widget.App.TextInputLayout"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="@string/hint_med_freq">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etMedFreq"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilMedNext"
-                        style="@style/Widget.App.TextInputLayout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="@string/hint_med_next">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etMedNext"
-                            android:layout_width="match_parent"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="12dp">
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilMedFreq"
+                            style="@style/Widget.App.TextInputLayout"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:focusable="false"
-                            android:clickable="true" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:hint="Frecuencia">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etMedFreq"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilMedNext"
+                            style="@style/Widget.App.TextInputLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:hint="Próxima toma">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etMedNext"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:clickable="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
-
+                        android:layout_marginTop="12dp">
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilMedStock"
                             style="@style/Widget.App.TextInputLayout"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginEnd="4dp"
-                            android:hint="Cant. actual">
-
+                            android:layout_marginEnd="6dp"
+                            android:hint="Stock actual">
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etMedStock"
                                 android:layout_width="match_parent"
@@ -142,16 +151,14 @@
                                 android:inputType="number"
                                 android:text="30" />
                         </com.google.android.material.textfield.TextInputLayout>
-
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilMedMinStock"
                             style="@style/Widget.App.TextInputLayout"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginStart="4dp"
-                            android:hint="Aviso mínimo">
-
+                            android:layout_marginStart="6dp"
+                            android:hint="Mínimo">
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etMedMinStock"
                                 android:layout_width="match_parent"
@@ -165,19 +172,19 @@
                         android:id="@+id/btnSaveMed"
                         android:layout_width="match_parent"
                         android:layout_height="60dp"
-                        android:layout_marginTop="24dp"
-                        android:text="@string/btn_save_medication"
-                        app:cornerRadius="12dp" />
-
+                        android:layout_marginTop="28dp"
+                        android:text="Guardar Medicamento"
+                        android:textStyle="bold"
+                        app:cornerRadius="18dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="40dp"
                 android:layout_marginBottom="16dp"
-                android:text="@string/title_your_medications"
+                android:text="Tu Tratamiento Actual"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -190,13 +197,12 @@
                 tools:listitem="@layout/item_medication_home"
                 tools:itemCount="3" />
 
-            <!-- Empty State Medicamentos -->
             <include
                 android:id="@+id/layoutEmpty"
                 layout="@layout/layout_empty_state"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="40dp"
                 android:visibility="gone" />
 
         </LinearLayout>

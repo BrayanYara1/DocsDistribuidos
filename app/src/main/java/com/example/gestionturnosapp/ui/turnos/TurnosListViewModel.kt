@@ -2,19 +2,16 @@ package com.example.gestionturnosapp.ui.turnos
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.model.Turno
 import com.example.gestionturnosapp.data.repository.TurnoRepository
 import com.example.gestionturnosapp.data.remote.dto.NuevoTurnoRequest
-import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,243 +23,102 @@ class TurnosListViewModel @Inject constructor(
     private val offlineCacheManager: OfflineCacheManager
 ) : AndroidViewModel(application) {
 
-    private val _turnos = MutableLiveData<List<Turno>>()
-    
-    private val _turnosResource = MutableLiveData<Resource<List<Turno>>>()
-    val turnosResource: LiveData<Resource<List<Turno>>> = _turnosResource
-    
-    private val _searchQuery = MutableLiveData("")
-    private val _filterStatus = MutableLiveData("TODOS")
-
-    val filteredTurnos = MediatorLiveData<List<Turno>>().apply {
-        val observer = { _: Any? ->
-            value = applyFilters()
-        }
-        addSource(_turnos, observer)
-        addSource(_searchQuery, observer)
-        addSource(_filterStatus, observer)
-    }
-
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
-
-    private val _errorMessage = MutableLiveData<String>()
-    val errorMessage: LiveData<String> = _errorMessage
-
-    private val _deleteResource = MutableLiveData<Resource<Unit>>(Resource.Idle)
-    val deleteResource: LiveData<Resource<Unit>> = _deleteResource
-
-    private val _createTurnoResource = MutableLiveData<Resource<Turno>>(Resource.Idle)
-    val createTurnoResource: LiveData<Resource<Turno>> = _createTurnoResource
-
-    private val _isSlotAvailable = MutableLiveData<Boolean?>(null)
-    val isSlotAvailable: LiveData<Boolean?> = _isSlotAvailable
+    private val _uiState = MutableStateFlow(TurnosUiState())
+    val uiState: StateFlow<TurnosUiState> = _uiState.asStateFlow()
 
     private var availabilityJob: Job? = null
 
-    // CAMPOS FORMULARIO REACTIVO
-    val formPacienteNombre = MutableLiveData("")
-    val formFecha = MutableLiveData("")
-    val formHora = MutableLiveData("")
-    val formMotivo = MutableLiveData("")
-
-    val isFormValid = MediatorLiveData<Boolean>().apply {
-        val observer = { _: Any? ->
-            val nombre = formPacienteNombre.value ?: ""
-            val fecha = formFecha.value ?: ""
-            val hora = formHora.value ?: ""
-            val motivo = formMotivo.value ?: ""
-            val disponible = isSlotAvailable.value
-            
-            value = (nombre.isNotBlank() && 
-                    fecha.isNotBlank() && 
-                    hora.isNotBlank() && 
-                    motivo.isNotBlank() &&
-                    disponible != false)
-        }
-        addSource(formPacienteNombre, observer)
-        addSource(formFecha, observer)
-        addSource(formHora, observer)
-        addSource(formMotivo, observer)
-        addSource(isSlotAvailable, observer)
-    }
-
-    fun setSearchQuery(query: String) {
-        _searchQuery.value = query
-    }
-
-    fun setFilterStatus(status: String) {
-        _filterStatus.value = status
-    }
-
-    private fun applyFilters(): List<Turno> {
-        val currentList = _turnos.value ?: return emptyList()
-        val query = _searchQuery.value?.lowercase() ?: ""
-        val status = _filterStatus.value ?: "TODOS"
-
-        return currentList.filter { turno ->
-            val matchesQuery = turno.pacienteNombre.lowercase().contains(query) || 
-                             turno.motivo.lowercase().contains(query)
-            
-            val matchesStatus = when (status) {
-                "PENDIENTE" -> {
-                    val st = turno.estado.lowercase()
-                    st.contains("pendiente") || st.contains("pending")
-                }
-                "COMPLETADO" -> {
-                    val st = turno.estado.lowercase()
-                    st.contains("completado") || st.contains("completed")
-                }
-                "CANCELADO" -> {
-                    val st = turno.estado.lowercase()
-                    st.contains("cancelado") || st.contains("cancelled")
-                }
-                else -> true
-            }
-            
-            matchesQuery && matchesStatus
-        }
+    init {
+        fetchTurnos()
     }
 
     fun fetchTurnos() {
         viewModelScope.launch {
-            _turnosResource.value = Resource.Loading
-            _isLoading.value = true
-            
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val turnosList = repository.getTurnos()
-                
-                val pendingRequests = offlineCacheManager.getPendingTurnos()
-                val pendingTurnos = pendingRequests.map { req ->
+                val serverList = repository.getTurnos()
+                val pending = offlineCacheManager.getPendingTurnos().map { req ->
                     Turno("pending_${req.fecha}_${req.hora}", req.nombre, req.fecha, req.hora, req.motivo, getApplication<Application>().getString(R.string.status_pending_offline), req.especialidad, req.doctor)
                 }
-                
-                val combined = (turnosList + pendingTurnos).distinctBy { "${it.fecha}_${it.hora}" }
-                
-                _turnos.value = combined
-                _turnosResource.value = Resource.Success(combined)
-                
+                val combined = (serverList + pending).distinctBy { "${it.fecha}_${it.hora}" }
+                _uiState.update { it.copy(allTurnos = combined, isLoading = false) }
+                applyFilters()
             } catch (e: Exception) {
-                _turnosResource.value = Resource.Error(e.localizedMessage ?: "Error desconocido")
-            } finally {
-                _isLoading.value = false
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
         }
     }
 
-    fun crearNuevoTurno(especialidad: String? = null, doctor: String? = null) {
-        val nombre = formPacienteNombre.value ?: ""
-        val fecha = formFecha.value ?: ""
-        val hora = formHora.value ?: ""
-        val motivo = formMotivo.value ?: ""
-
-        viewModelScope.launch {
-            _createTurnoResource.value = Resource.Loading
-            _isLoading.value = true
-
-            val fechaNormalizada = fecha.replace("/", "-").trim()
-            val horaNormalizada = DateUtils.formatTo24h(hora.trim())
-
-            val request = NuevoTurnoRequest(
-                nombre, 
-                fechaNormalizada, 
-                horaNormalizada, 
-                motivo, 
-                especialidad ?: "General", 
-                doctor ?: "Dr. Asignado",
-            )
-            try {
-                val nuevoTurno = repository.crearTurno(request)
-                
-                if (nuevoTurno != null) {
-                    _createTurnoResource.value = Resource.Success(nuevoTurno)
-                } else {
-                    val pendingTurno = Turno("pending", nombre, fechaNormalizada, horaNormalizada, motivo, getApplication<Application>().getString(R.string.status_pending_offline), especialidad, doctor)
-                    _createTurnoResource.value = Resource.Success(pendingTurno)
-                }
-                achievementManager.onAppointmentCreated()
-                fetchTurnos()
-            } catch (e: Exception) {
-                _createTurnoResource.value = Resource.Error(e.localizedMessage ?: "Error")
-            } finally {
-                _isLoading.value = false
-            }
-        }
+    fun setSearchQuery(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        applyFilters()
     }
 
-    fun syncPendingTurnos() {
-        val pending = offlineCacheManager.getPendingTurnos()
-        if (pending.isEmpty()) return
-
-        viewModelScope.launch {
-            val synced = mutableListOf<NuevoTurnoRequest>()
-            pending.forEach { request ->
-                try {
-                    repository.crearTurno(request)
-                    synced.add(request)
-                } catch (_: Exception) {
-                    return@forEach
-                }
-            }
-            if (synced.isNotEmpty()) {
-                offlineCacheManager.removePendingTurnos(synced)
-                fetchTurnos()
-            }
-        }
+    fun setFilterStatus(status: String) {
+        _uiState.update { it.copy(filterStatus = status) }
+        applyFilters()
     }
 
-    private val _turnoEliminadoExitosamente = MutableLiveData(false)
-    val turnoEliminadoExitosamente: LiveData<Boolean> = _turnoEliminadoExitosamente
+    private fun applyFilters() {
+        val state = _uiState.value
+        val query = state.searchQuery.lowercase()
+        val status = state.filterStatus
 
-    fun resetNavegacion() {
-        _createTurnoResource.value = Resource.Idle
-        _turnoEliminadoExitosamente.value = false
-        _isSlotAvailable.value = null
-        formPacienteNombre.value = ""
-        formFecha.value = ""
-        formHora.value = ""
-        formMotivo.value = ""
-    }
-
-    fun verificarDisponibilidad(fecha: String, hora: String) {
-        val fLimpia = fecha.replace("/", "-").trim()
-        val hLimpia = DateUtils.formatTo24h(hora.trim())
-
-        if (fLimpia.isEmpty() || hLimpia.isEmpty()) {
-            _isSlotAvailable.value = null
-            return
-        }
-        
-        availabilityJob?.cancel()
-        availabilityJob = viewModelScope.launch {
-            try {
-                val disponible = repository.checkAvailability(fLimpia, hLimpia)
-                _isSlotAvailable.value = disponible
-            } catch (_: Exception) {
-                if (_isSlotAvailable.value == null) _isSlotAvailable.value = true
+        val filtered = state.allTurnos.filter { turno ->
+            val matchesQuery = turno.pacienteNombre.lowercase().contains(query) || turno.motivo.lowercase().contains(query)
+            val matchesStatus = when (status) {
+                "PENDIENTE" -> turno.estado.lowercase().contains("pend")
+                "COMPLETADO" -> turno.estado.lowercase().contains("compl")
+                else -> true
             }
+            matchesQuery && matchesStatus
         }
+        _uiState.update { it.copy(filteredTurnos = filtered) }
     }
 
     fun eliminarTurno(id: String) {
         viewModelScope.launch {
-            _deleteResource.value = Resource.Loading
+            _uiState.update { it.copy(isLoading = true) }
             try {
                 repository.eliminarTurno(id)
-                _deleteResource.value = Resource.Success(Unit)
+                _uiState.update { it.copy(isDeleteSuccessful = true) }
                 fetchTurnos()
             } catch (e: Exception) {
-                _deleteResource.value = Resource.Error(e.localizedMessage ?: "Error")
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
         }
     }
 
-    fun resetDeleteState() {
-        _deleteResource.value = Resource.Idle
+    fun crearTurno(nombre: String, fecha: String, hora: String, motivo: String, especialidad: String?, doctor: String?) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            val req = NuevoTurnoRequest(nombre, fecha.replace("/", "-"), DateUtils.formatTo24h(hora), motivo, especialidad ?: "General", doctor ?: "Dr. Asignado")
+            try {
+                if (repository.crearTurno(req) != null) {
+                    achievementManager.onAppointmentCreated()
+                    _uiState.update { it.copy(isCreateSuccessful = true) }
+                    fetchTurnos()
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
+            }
+        }
     }
 
-    override fun onCleared() {
-        super.onCleared()
+    fun resetState() {
+        _uiState.update { it.copy(isDeleteSuccessful = false, isCreateSuccessful = false, errorMessage = null) }
+    }
+
+    fun checkAvailability(fecha: String, hora: String) {
+        if (fecha.isEmpty() || hora.isEmpty()) return
         availabilityJob?.cancel()
+        availabilityJob = viewModelScope.launch {
+            try {
+                val available = repository.checkAvailability(fecha.replace("/", "-"), DateUtils.formatTo24h(hora))
+                _uiState.update { it.copy(isSlotAvailable = available) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isSlotAvailable = true) }
+            }
+        }
     }
 }

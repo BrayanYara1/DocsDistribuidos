@@ -6,22 +6,24 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.example.gestionturnosapp.R
-import com.example.gestionturnosapp.data.local.ImageStorageManager
-import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.UserManager
+import com.example.gestionturnosapp.data.local.ImageStorageManager
 import com.example.gestionturnosapp.data.model.Usuario
 import com.example.gestionturnosapp.databinding.FragmentUserProfileBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -30,11 +32,8 @@ class UserProfileFragment : Fragment() {
     private var _binding: FragmentUserProfileBinding? = null
     private val binding get() = _binding!!
 
-    @Inject
-    lateinit var userManager: UserManager
-
-    @Inject
-    lateinit var imageStorageManager: ImageStorageManager
+    @Inject lateinit var userManager: UserManager
+    @Inject lateinit var imageStorageManager: ImageStorageManager
 
     private val viewModel: ProfileViewModel by viewModels()
 
@@ -47,194 +46,112 @@ class UserProfileFragment : Fragment() {
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
             val userId = userManager.usuarioActual?.id ?: "unknown"
-            val savedPath = imageStorageManager.saveProfileImage(userId, it)
-            
-            if (savedPath != null) {
-                binding.ivProfileAvatar.load(savedPath) {
-                    crossfade(true)
-                    transformations(CircleCropTransformation())
-                }
-                binding.ivProfileAvatar.imageTintList = null
+            imageStorageManager.saveProfileImage(userId, it)?.let { _ ->
+                updateAvatar()
                 Toast.makeText(requireContext(), R.string.photo_updated, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentUserProfileBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setupListeners()
+        observeUiState()
+        updateAvatar()
+    }
 
-        setupToolbar()
-        setupObservers()
-
+    private fun setupListeners() {
+        binding.profileToolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        
         binding.ivProfileAvatar.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             pickImageLauncher.launch("image/*")
-        }
-
-        binding.btnProfileSettings.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(R.id.action_userProfileFragment_to_settingsFragment)
-        }
-
-        binding.btnHealthStats.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(R.id.action_userProfileFragment_to_healthStatsFragment)
-        }
-
-        binding.btnAchievements.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(R.id.action_userProfileFragment_to_achievementsFragment)
         }
 
         binding.btnEditProfile.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             mostrarDialogoEdicion()
         }
+
+        binding.btnProfileSettings.setOnClickListener { findNavController().navigate(R.id.action_userProfileFragment_to_settingsFragment) }
+        binding.btnHealthStats.setOnClickListener { findNavController().navigate(R.id.action_userProfileFragment_to_healthStatsFragment) }
+        binding.btnAchievements.setOnClickListener { findNavController().navigate(R.id.action_userProfileFragment_to_achievementsFragment) }
     }
 
-    private fun setupToolbar() {
-        binding.profileToolbar.setNavigationOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigateUp()
-        }
-    }
-
-    private fun setupObservers() {
-        viewModel.user.observe(viewLifecycleOwner) { usuario ->
-            if (usuario != null) {
-                binding.tvProfileName.text = usuario.nombre
-                binding.tvProfileEmail.text = usuario.email
-                binding.tvProfilePhone.text = usuario.telefono ?: getString(R.string.label_not_specified)
-            } else {
-                binding.tvProfileName.text = getString(R.string.loading_user)
-            }
-            updateAvatar()
-        }
-
-        viewModel.updateStatus.observe(viewLifecycleOwner) { resource ->
-            when (resource) {
-                is Resource.Loading -> {
-                    binding.btnEditProfile.isEnabled = false
-                }
-                is Resource.Success<*> -> {
-                    binding.btnEditProfile.isEnabled = true
-                    Toast.makeText(context, R.string.msg_profile_update_success, Toast.LENGTH_SHORT).show()
-                    viewModel.resetUpdateStatus()
-                }
-                is Resource.Error -> {
-                    binding.btnEditProfile.isEnabled = true
-                    when (resource.message) {
-                        "SESSION_EXPIRED" -> handleSessionExpired()
-                        "OFFLINE_SAVED" -> {
-                            Toast.makeText(context, R.string.msg_profile_sync_local, Toast.LENGTH_SHORT).show()
-                        }
-                        else -> {
-                            Toast.makeText(context, resource.message, Toast.LENGTH_SHORT).show()
-                        }
+    private fun observeUiState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    state.user?.let {
+                        binding.tvProfileName.text = it.nombre
+                        binding.tvProfileEmail.text = it.email
+                        binding.tvProfilePhone.text = it.telefono ?: getString(R.string.label_not_specified)
                     }
-                    viewModel.resetUpdateStatus()
-                }
-                else -> {
-                    binding.btnEditProfile.isEnabled = true
+                    
+                    binding.btnEditProfile.isEnabled = !state.isLoading
+                    
+                    if (state.isUpdateSuccessful) {
+                        Toast.makeText(context, R.string.msg_profile_update_success, Toast.LENGTH_SHORT).show()
+                        viewModel.resetUpdateStatus()
+                    }
+
+                    state.errorMessage?.let {
+                        when (it) {
+                            "SESSION_EXPIRED" -> handleSessionExpired()
+                            "OFFLINE_SAVED" -> Toast.makeText(context, R.string.msg_profile_sync_local, Toast.LENGTH_SHORT).show()
+                            else -> Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                        }
+                        viewModel.resetUpdateStatus()
+                    }
                 }
             }
         }
     }
 
     private fun updateAvatar() {
-        val savedImageUri = imageStorageManager.getProfileImageUri()
-        binding.ivProfileAvatar.load(savedImageUri) {
+        binding.ivProfileAvatar.load(imageStorageManager.getProfileImageUri()) {
             crossfade(true)
             placeholder(R.drawable.ic_nav_profile)
-            error(R.drawable.ic_nav_profile)
             transformations(CircleCropTransformation())
-            listener(
-                onSuccess = { _, _ -> binding.ivProfileAvatar.imageTintList = null },
-                onError = { _, _ -> 
-                    binding.ivProfileAvatar.imageTintList = android.content.res.ColorStateList.valueOf(
-                        requireContext().getColor(R.color.primary)
-                    )
-                }
-            )
         }
     }
 
     private fun mostrarDialogoEdicion() {
-        val usuario = viewModel.user.value
-        val builder = MaterialAlertDialogBuilder(requireContext())
+        val user = viewModel.uiState.value.user
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_edit_profile, null)
+        
+        val etName = view.findViewById<EditText>(R.id.etEditName).apply { setText(user?.nombre) }
+        val etPhone = view.findViewById<EditText>(R.id.etEditPhone).apply { setText(user?.telefono) }
+        val etBlood = view.findViewById<EditText>(R.id.etEditBloodType).apply { setText(user?.tipoSanguineo) }
+        val etAllergies = view.findViewById<EditText>(R.id.etEditAllergies).apply { setText(user?.alergias) }
+        val etConditions = view.findViewById<EditText>(R.id.etEditConditions).apply { setText(user?.condiciones) }
+        val etEmergency = view.findViewById<EditText>(R.id.etEditEmergencyContact).apply { setText(user?.contactoEmergencia) }
 
-        val viewInflated = LayoutInflater.from(context).inflate(R.layout.dialog_edit_profile, null)
-        val inputNombre = viewInflated.findViewById<EditText>(R.id.etEditName)
-        val inputPhone = viewInflated.findViewById<EditText>(R.id.etEditPhone)
-        val inputBlood = viewInflated.findViewById<EditText>(R.id.etEditBloodType)
-        val inputAllergies = viewInflated.findViewById<EditText>(R.id.etEditAllergies)
-        val inputConditions = viewInflated.findViewById<EditText>(R.id.etEditConditions)
-        val inputEmergency = viewInflated.findViewById<EditText>(R.id.etEditEmergencyContact)
-
-        inputNombre.setText(usuario?.nombre)
-        inputPhone.setText(usuario?.telefono)
-        inputBlood.setText(usuario?.tipoSanguineo)
-        inputAllergies.setText(usuario?.alergias)
-        inputConditions.setText(usuario?.condiciones)
-        inputEmergency.setText(usuario?.contactoEmergencia)
-
-        inputPhone.addTextChangedListener(object : android.text.TextWatcher {
-            private var isUpdating = false
-            private val prefix = getString(R.string.label_phone_prefix) + " "
-            
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) {
-                if (isUpdating) return
-                val text = s.toString()
-                if (text.isNotEmpty() && !text.startsWith(prefix)) {
-                    isUpdating = true
-                    val clean = text.replace(getString(R.string.label_phone_prefix), "").trim()
-                    inputPhone.setText("$prefix$clean")
-                    inputPhone.setSelection(inputPhone.length())
-                    isUpdating = false
-                }
+        MaterialAlertDialogBuilder(requireContext())
+            .setView(view)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val updatedUser = user?.copy(
+                    nombre = etName.text.toString().trim(),
+                    telefono = etPhone.text.toString().trim(),
+                    tipoSanguineo = etBlood.text.toString().trim(),
+                    alergias = etAllergies.text.toString().trim(),
+                    condiciones = etConditions.text.toString().trim(),
+                    contactoEmergencia = etEmergency.text.toString().trim()
+                ) ?: return@setPositiveButton
+                if (updatedUser.nombre.isNotEmpty()) viewModel.updateProfile(updatedUser)
             }
-        })
-
-        builder.setView(viewInflated)
-
-        builder.setPositiveButton(android.R.string.ok) { dialog, _ ->
-            val nuevoUsuario = Usuario(
-                id = usuario?.id ?: "",
-                nombre = inputNombre.text.toString().trim(),
-                email = usuario?.email ?: "",
-                telefono = inputPhone.text.toString().trim(),
-                tipoSanguineo = inputBlood.text.toString().trim(),
-                alergias = inputAllergies.text.toString().trim(),
-                condiciones = inputConditions.text.toString().trim(),
-                contactoEmergencia = inputEmergency.text.toString().trim()
-            )
-            
-            if (nuevoUsuario.nombre.isNotEmpty()) {
-                viewModel.updateProfile(nuevoUsuario)
-            }
-            dialog.dismiss()
-        }
-        builder.setNegativeButton(R.string.btn_cancel) { dialog, _ -> dialog.cancel() }
-
-        builder.show()
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     private fun handleSessionExpired() {
         userManager.logout()
-        Toast.makeText(requireContext(), R.string.msg_session_expired, Toast.LENGTH_SHORT).show()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        findNavController().navigate(R.id.loginFragment)
     }
 
     override fun onDestroyView() {

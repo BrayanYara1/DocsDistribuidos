@@ -2,15 +2,16 @@ package com.example.gestionturnosapp.ui.medicamentos
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.gestionturnosapp.data.model.Medicamento
 import com.example.gestionturnosapp.data.remote.dto.NuevoMedicamentoRequest
 import com.example.gestionturnosapp.data.repository.MedicamentoRepository
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
-import com.example.gestionturnosapp.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,61 +23,54 @@ class MedicamentosViewModel @Inject constructor(
     private val reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
 ) : AndroidViewModel(application) {
 
-    private val _medicamentosResource = MutableLiveData<Resource<List<Medicamento>>>()
-    val medicamentosResource: LiveData<Resource<List<Medicamento>>> = _medicamentosResource
+    private val _uiState = MutableStateFlow(MedicamentosUiState())
+    val uiState: StateFlow<MedicamentosUiState> = _uiState.asStateFlow()
 
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
-
-    private val _operationResource = MutableLiveData<Resource<Medicamento>>(Resource.Idle)
-    val operationResource: LiveData<Resource<Medicamento>> = _operationResource
+    init {
+        loadMedicamentos()
+    }
 
     fun loadMedicamentos() {
         viewModelScope.launch {
-            _medicamentosResource.value = Resource.Loading
-            _isLoading.value = true
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             
-            // 1. Mostrar lo que tenemos localmente ya
-            refreshLocalList()
-
             try {
+                // 1. Mostrar lo que tenemos localmente ya
+                val cached = repository.getMedicamentos()
+                _uiState.update { it.copy(medicamentos = cached) }
+
                 // 2. El Repo intenta Server -> Cache
-                val list = repository.getMedicamentos()
+                val serverList = repository.getMedicamentos()
                 
                 // 3. Volver a mostrar incluyendo pendientes
                 val pending = repository.getPendingMeds()
-                val combined = (list + pending).distinctBy { it.nombre.lowercase().trim() }
-                _medicamentosResource.value = Resource.Success(combined)
+                val combined = (serverList + pending).distinctBy { it.nombre.lowercase().trim() }
+                
+                _uiState.update { it.copy(medicamentos = combined, isLoading = false) }
             } catch (e: Exception) {
-                _medicamentosResource.value = Resource.Error(e.localizedMessage ?: "Error desconocido")
-            } finally {
-                _isLoading.value = false
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
         }
     }
 
-    private suspend fun refreshLocalList() {
-        val cached = repository.getMedicamentos()
-        _medicamentosResource.postValue(Resource.Success(cached))
-    }
-
     fun agregarMedicamento(nombre: String, dosis: String, frecuencia: String, proximaToma: String, stock: Int = 30) {
         viewModelScope.launch {
-            _operationResource.value = Resource.Loading
-            _isLoading.value = true
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             
             try {
                 val request = NuevoMedicamentoRequest(nombre, dosis, frecuencia, proximaToma, stockActual = stock)
                 val result = repository.agregarMedicamento(request)
                 if (result != null) {
                     reminderManager.scheduleMedicationReminder(result)
-                    _operationResource.value = Resource.Success(result)
+                    _uiState.update { it.copy(
+                        isLoading = false, 
+                        isOperationSuccessful = true,
+                        newlyAddedMedication = result 
+                    ) }
                     loadMedicamentos()
                 }
             } catch (e: Exception) {
-                _operationResource.value = Resource.Error(e.localizedMessage ?: "Error")
-            } finally {
-                _isLoading.value = false
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
         }
     }
@@ -102,26 +96,22 @@ class MedicamentosViewModel @Inject constructor(
     }
 
     fun resetOperationState() {
-        _operationResource.value = Resource.Idle
+        _uiState.update { it.copy(isOperationSuccessful = false, newlyAddedMedication = null) }
     }
 
     fun eliminarMedicamento(id: String) {
         viewModelScope.launch {
-            _isLoading.value = true
+            _uiState.update { it.copy(isLoading = true) }
             try {
                 reminderManager.cancelMedicationReminder(id)
                 repository.eliminarMedicamento(id)
                 
-                val currentList = (_medicamentosResource.value as? Resource.Success<List<Medicamento>>)?.data?.toMutableList() ?: mutableListOf()
-                currentList.removeAll { it.id == id }
-                _medicamentosResource.value = Resource.Success(currentList)
+                val newList = _uiState.value.medicamentos.filter { it.id != id }
+                _uiState.update { it.copy(medicamentos = newList, isLoading = false) }
                 
-                offlineCacheManager.saveMedicamentos(currentList)
-
+                offlineCacheManager.saveMedicamentos(newList)
             } catch (e: Exception) {
-                _medicamentosResource.value = Resource.Error(e.localizedMessage ?: "Error al eliminar")
-            } finally {
-                _isLoading.value = false
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
         }
     }

@@ -1,28 +1,33 @@
 package com.example.gestionturnosapp.ui.medicamentos
 
-import android.content.Intent
-import android.os.Build
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.model.Medicamento
-import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.databinding.FragmentMedicamentosBinding
-import com.example.gestionturnosapp.notifications.ReminderReceiver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.io.File
 import java.util.Calendar
 import java.util.Locale
 
@@ -37,55 +42,22 @@ class MedicamentosFragment : Fragment() {
 
     private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
         bitmap?.let {
-            val uri = saveBitmapToTempFile(it)
-            uri?.let { tempUri ->
-                analyzeLabel(tempUri)
-            }
+            val file = File(requireContext().cacheDir, "temp_med_scan.jpg")
+            val out = java.io.FileOutputStream(file)
+            it.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, out)
+            out.flush(); out.close()
+            analyzeLabel(android.net.Uri.fromFile(file))
         }
     }
 
     private val scanLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uri?.let {
-            analyzeLabel(it)
-        }
+        uri?.let { analyzeLabel(it) }
     }
 
-    @javax.inject.Inject
-    lateinit var reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
+    @javax.inject.Inject lateinit var reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
+    @javax.inject.Inject lateinit var userManager: com.example.gestionturnosapp.data.UserManager
 
-    private fun analyzeLabel(uri: android.net.Uri) {
-        Toast.makeText(context, getString(R.string.msg_analyzing_label), Toast.LENGTH_SHORT).show()
-        com.example.gestionturnosapp.util.MedicineScanner.scanLabel(requireContext(), uri) { name, dose ->
-            if (name != null) {
-                binding.etMedName.setText(name)
-                binding.etMedDose.setText(dose)
-                com.google.android.material.snackbar.Snackbar.make(binding.root, getString(R.string.msg_info_extracted, name), com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
-            } else {
-                Toast.makeText(context, getString(R.string.msg_label_read_error), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun saveBitmapToTempFile(bitmap: android.graphics.Bitmap): android.net.Uri? {
-        val file = java.io.File(requireContext().cacheDir, "temp_med_scan.jpg")
-        return try {
-            val out = java.io.FileOutputStream(file)
-            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, out)
-            out.flush()
-            out.close()
-            android.net.Uri.fromFile(file)
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    @javax.inject.Inject
-    lateinit var userManager: com.example.gestionturnosapp.data.UserManager
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentMedicamentosBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -94,37 +66,24 @@ class MedicamentosFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerView()
         setupListeners()
-        setupObservers()
-        setupEmptyState()
-    }
-
-    private fun setupEmptyState() {
+        observeUiState()
+        
         binding.layoutEmpty.apply {
             tvEmptyTitle.text = getString(R.string.title_no_meds)
             tvEmptyMessage.text = getString(R.string.msg_no_medication)
-            ivEmptyIcon.setImageResource(R.drawable.ic_medical_logo) // Or a pill icon if exists
+            ivEmptyIcon.setImageResource(R.drawable.ic_medical_logo)
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        viewModel.syncPendingMeds()
-        viewModel.loadMedicamentos()
     }
 
     private fun setupRecyclerView() {
         adapter = MedicamentosAdapter(
-            onItemClick = { med ->
-                showMedicationDetailDialog(med)
-            },
+            onItemClick = { showMedicationDetailDialog(it) },
             onDeleteClick = { med ->
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(getString(R.string.title_delete_medication))
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.title_delete_medication)
                     .setMessage(getString(R.string.msg_confirm_delete_medication, med.nombre))
-                    .setPositiveButton(getString(R.string.btn_delete_confirm)) { _, _ ->
-                        viewModel.eliminarMedicamento(med.id)
-                    }
-                    .setNegativeButton(getString(R.string.btn_cancel_dialog), null)
+                    .setPositiveButton(R.string.btn_delete_confirm) { _, _ -> viewModel.eliminarMedicamento(med.id) }
+                    .setNegativeButton(R.string.btn_cancel_dialog, null)
                     .show()
             }
         )
@@ -132,26 +91,13 @@ class MedicamentosFragment : Fragment() {
         binding.rvMedicamentos.adapter = adapter
     }
 
-    private fun showMedicationDetailDialog(med: Medicamento) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(med.nombre)
-            .setMessage("${getString(R.string.hint_med_dose)}: ${med.dosis}\n" +
-                     "${getString(R.string.hint_med_freq)}: ${med.frecuencia}\n" +
-                     "${getString(R.string.hint_med_next)}: ${med.proximaToma}")
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
-    }
-
     private fun setupListeners() {
-        binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
-        }
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
 
         binding.btnScanMed.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.title_scan_medication)
-                .setMessage(R.string.msg_scan_med_desc)
                 .setPositiveButton(R.string.btn_camera) { _, _ -> cameraLauncher.launch(null) }
                 .setNeutralButton(R.string.btn_gallery) { _, _ -> scanLauncher.launch("image/*") }
                 .show()
@@ -159,104 +105,76 @@ class MedicamentosFragment : Fragment() {
 
         binding.btnSaveMed.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            val nombre = binding.etMedName.text.toString()
-            val dosis = binding.etMedDose.text.toString()
-            val frecuencia = binding.etMedFreq.text.toString()
-            val proxima = binding.etMedNext.text.toString()
+            val name = binding.etMedName.text.toString()
+            val dose = binding.etMedDose.text.toString()
+            val freq = binding.etMedFreq.text.toString()
+            val next = binding.etMedNext.text.toString()
             val stock = binding.etMedStock.text.toString().toIntOrNull() ?: 30
 
-            binding.tilMedName.error = null
-            binding.tilMedDose.error = null
-
-            if (nombre.isBlank()) {
-                binding.tilMedName.error = getString(R.string.msg_complete_fields)
+            if (name.isBlank() || dose.isBlank()) {
+                Snackbar.make(binding.root, R.string.msg_complete_fields, Snackbar.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            if (dosis.isBlank()) {
-                binding.tilMedDose.error = getString(R.string.msg_complete_fields)
-                return@setOnClickListener
-            }
-
-            binding.btnSaveMed.isEnabled = false // Prevenir duplicados
-            viewModel.agregarMedicamento(nombre, dosis, frecuencia, proxima, stock)
+            viewModel.agregarMedicamento(name, dose, freq, next, stock)
         }
 
         binding.etMedNext.setOnClickListener {
             val picker = MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_12H)
-                .setHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
-                .setMinute(Calendar.getInstance().get(Calendar.MINUTE))
-                .setTitleText(R.string.hint_med_next)
+                .setHour(Calendar.getInstance()[Calendar.HOUR_OF_DAY])
+                .setMinute(Calendar.getInstance()[Calendar.MINUTE])
                 .build()
 
             picker.addOnPositiveButtonClickListener {
-                val calendar = Calendar.getInstance()
-                calendar.set(Calendar.HOUR_OF_DAY, picker.hour)
-                calendar.set(Calendar.MINUTE, picker.minute)
-                val sdf = SimpleDateFormat("hh:mm a", Locale.getDefault())
-                binding.etMedNext.setText(sdf.format(calendar.time))
+                val cal = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, picker.hour)
+                    set(Calendar.MINUTE, picker.minute)
+                }
+                binding.etMedNext.setText(SimpleDateFormat("hh:mm a", Locale.getDefault()).format(cal.time))
             }
-            picker.show(parentFragmentManager, "MED_TIME_PICKER")
+            picker.show(parentFragmentManager, "TIME_PICKER")
         }
     }
 
-    private fun setupObservers() {
-        viewModel.medicamentosResource.observe(viewLifecycleOwner) { resource ->
-            when (resource) {
-                is Resource.Success -> {
-                    val list = resource.data
-                    adapter.submitList(list)
-                    binding.progressBar.isVisible = false
-                    binding.layoutEmpty.root.isVisible = list.isEmpty()
-                }
-                is Resource.Error -> {
-                    binding.progressBar.isVisible = false
-                    val msg = resource.message
-                    if (msg.contains("401") || 
-                        msg.contains(other = "token", ignoreCase = true) ||
-                        msg.contains("SESSION_EXPIRED")) {
-                        handleSessionExpired()
-                    } else {
-                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    private fun observeUiState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    adapter.submitList(state.medicamentos)
+                    binding.progressBar.isVisible = state.isLoading
+                    binding.layoutEmpty.root.isVisible = !state.isLoading && state.medicamentos.isEmpty()
+                    binding.btnSaveMed.isEnabled = !state.isLoading
+
+                    if (state.isOperationSuccessful) {
+                        Toast.makeText(context, R.string.msg_medication_saved, Toast.LENGTH_SHORT).show()
+                        clearFields()
+                        viewModel.resetOperationState()
+                    }
+
+                    state.errorMessage?.let {
+                        if (it.contains("401")) handleSessionExpired()
+                        else Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
                     }
                 }
-                is Resource.Loading -> {
-                    binding.progressBar.isVisible = true
-                }
-                else -> {}
-            }
-        }
-
-        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            binding.btnSaveMed.isEnabled = !isLoading
-        }
-
-        viewModel.operationResource.observe(viewLifecycleOwner) { resource ->
-            when (resource) {
-                is Resource.Success -> {
-                    Toast.makeText(context, getString(R.string.msg_medication_saved), Toast.LENGTH_SHORT).show()
-                    // PROGRAMAR ALERTA usando el ReminderManager centralizado
-                    reminderManager.scheduleMedicationReminder(resource.data)
-                    clearFields()
-                    viewModel.resetOperationState()
-                }
-                is Resource.Error -> {
-                    Toast.makeText(context, resource.message, Toast.LENGTH_SHORT).show()
-                    viewModel.resetOperationState()
-                }
-                else -> {}
             }
         }
     }
 
-    private fun handleSessionExpired() {
-        if (userManager.token == null) return
+    private fun analyzeLabel(uri: android.net.Uri) {
+        com.example.gestionturnosapp.util.MedicineScanner.scanLabel(requireContext(), uri) { name, dose ->
+            name?.let {
+                binding.etMedName.setText(it)
+                binding.etMedDose.setText(dose)
+            }
+        }
+    }
 
-        userManager.logout()
-        Toast.makeText(requireContext(), getString(R.string.msg_session_expired), Toast.LENGTH_SHORT).show()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+    private fun showMedicationDetailDialog(med: Medicamento) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(med.nombre)
+            .setMessage("${getString(R.string.hint_med_dose)}: ${med.dosis}\n${getString(R.string.hint_med_freq)}: ${med.frecuencia}")
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun clearFields() {
@@ -264,6 +182,11 @@ class MedicamentosFragment : Fragment() {
         binding.etMedDose.text?.clear()
         binding.etMedFreq.text?.clear()
         binding.etMedNext.text?.clear()
+    }
+
+    private fun handleSessionExpired() {
+        userManager.logout()
+        findNavController().navigate(R.id.loginFragment)
     }
 
     override fun onDestroyView() {
