@@ -100,6 +100,12 @@ class HomeViewModel @Inject constructor(
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
+    private val _healthStreak = MutableLiveData(0)
+    val healthStreak: LiveData<Int> = _healthStreak
+
+    private val _user = MutableLiveData<Usuario?>()
+    val user: LiveData<Usuario?> = _user
+
     private var refreshJob: Job? = null
 
     init {
@@ -140,9 +146,6 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
-
-    private val _healthStreak = MutableLiveData(0)
-    val healthStreak: LiveData<Int> = _healthStreak
 
     private fun calculateDailyHealthScore() {
         viewModelScope.launch {
@@ -212,9 +215,6 @@ class HomeViewModel @Inject constructor(
         }
         _healthInsights.postValue(insight)
     }
-
-    private val _user = MutableLiveData<Usuario?>()
-    val user: LiveData<Usuario?> = _user
 
     fun updateUserData() {
         val currentUser = userManager.getUser()
