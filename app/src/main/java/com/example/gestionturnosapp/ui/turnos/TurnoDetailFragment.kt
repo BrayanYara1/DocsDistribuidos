@@ -53,6 +53,9 @@ class TurnoDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val id = arguments?.getString("TURNO_ID") ?: ""
+        val transitionName = arguments?.getString("TRANSITION_NAME") ?: "appointment_card_transition"
+        binding.cardDetail.transitionName = transitionName
+
         val paciente = arguments?.getString("PACIENTE_NOMBRE") ?: getString(R.string.label_anonymous)
         val fecha = arguments?.getString("TURNO_FECHA") ?: "0000-00-00"
         val hora = arguments?.getString("TURNO_HORA") ?: "00:00"

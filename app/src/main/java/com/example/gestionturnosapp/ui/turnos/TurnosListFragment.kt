@@ -62,12 +62,21 @@ class TurnosListFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = TurnosAdapter(
-            onTurnoClick = { turno, _ ->
+            onTurnoClick = { turno, itemBinding ->
                 view?.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                 val bundle = Bundle().apply {
                     putString("TURNO_ID", turno.id)
+                    putString("PACIENTE_NOMBRE", turno.pacienteNombre)
+                    putString("TURNO_FECHA", turno.fecha)
+                    putString("TURNO_HORA", turno.hora)
+                    putString("TURNO_MOTIVO", turno.motivo)
+                    putString("TURNO_ESTADO", turno.estado)
+                    putString("TRANSITION_NAME", itemBinding.root.transitionName)
                 }
-                findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle)
+                val extras = androidx.navigation.fragment.FragmentNavigatorExtras(
+                    itemBinding.root to itemBinding.root.transitionName
+                )
+                findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle, null, extras)
             },
             onDeleteClick = { turno ->
                 showDeleteConfirmationDialog(turno)
@@ -117,14 +126,24 @@ class TurnosListFragment : Fragment() {
     }
 
     private fun setupObservers() {
+        viewModel.filteredTurnos.observe(viewLifecycleOwner) { list ->
+            adapter.submitList(list)
+            binding.layoutEmpty.root.isVisible = list.isEmpty()
+        }
+
         viewModel.turnosResource.observe(viewLifecycleOwner) { resource ->
-            binding.swipeRefresh.isRefreshing = resource is Resource.Loading
+            val isRefreshing = binding.swipeRefresh.isRefreshing
+            
+            if (resource is Resource.Loading && !isRefreshing) {
+                binding.shimmerViewContainer.isVisible = true
+                binding.shimmerViewContainer.startShimmer()
+            } else {
+                binding.shimmerViewContainer.stopShimmer()
+                binding.shimmerViewContainer.isVisible = false
+                binding.swipeRefresh.isRefreshing = false
+            }
             
             when (resource) {
-                is Resource.Success -> {
-                    adapter.submitList(resource.data)
-                    binding.layoutEmpty.root.isVisible = resource.data.isEmpty()
-                }
                 is Resource.Error -> {
                     if (resource.message == "SESSION_EXPIRED") {
                         handleSessionExpired()

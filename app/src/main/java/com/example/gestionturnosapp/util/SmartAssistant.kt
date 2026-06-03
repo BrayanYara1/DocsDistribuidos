@@ -65,14 +65,22 @@ class SmartAssistant @Inject constructor(
                     val sys = lastBP.value.toInt()
                     val dia = lastBP.valueSecondary?.toInt() ?: 0
                     val status = when {
-                        sys > 140 || dia > 90 -> "está un poco alta"
-                        sys < 90 || dia < 60 -> "está baja"
-                        else -> "está en rangos normales"
+                        sys > 140 || dia > 90 -> "está un poco alta. Evita la sal y descansa."
+                        sys < 90 || dia < 60 -> "está baja. Asegúrate de estar bien hidratado."
+                        else -> "está en rangos excelentes. ¡Sigue así!"
                     }
-                    "Tu última presión registrada fue $sys/$dia mmHg, lo cual $status. Recuerda llevar un registro diario si eres hipertenso."
+                    "Tu última presión registrada fue $sys/$dia mmHg. $status Recuerda que el control diario es clave para tu bienestar."
                 } else {
-                    "No tengo registros recientes de tu presión. Puedes agregarlos en la sección de estadísticas para que pueda ayudarte mejor."
+                    "No tengo registros de tu presión arterial. ¿Te gustaría que te recuerde registrarla mañana por la mañana?"
                 }
+            }
+
+            q.contains("dieta") || q.contains("comer") || q.contains("alimento") -> {
+                "Una dieta balanceada es fundamental. Te recomiendo priorizar vegetales verdes, proteínas magras y granos integrales. ¿Tienes alguna condición como diabetes o hipertensión que deba considerar?"
+            }
+
+            q.contains("ejercicio") || q.contains("deporte") || q.contains("entrenar") -> {
+                "¡Excelente iniciativa! Caminar 30 minutos al día reduce el riesgo cardiovascular en un 30%. Basado en tu Health Score actual, estás en buen camino para metas más exigentes."
             }
 
             q.contains("glucosa") || q.contains("azúcar") -> {

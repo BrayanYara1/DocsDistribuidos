@@ -55,6 +55,9 @@ class HomeFragment : Fragment() {
     lateinit var offlineCacheManager: OfflineCacheManager
 
     @Inject
+    lateinit var preferenceManager: com.example.gestionturnosapp.data.local.PreferenceManager
+
+    @Inject
     lateinit var emergencyManager: com.example.gestionturnosapp.util.EmergencyManager
 
     private val requestEmergencyPermissions = registerForActivityResult(
@@ -87,6 +90,9 @@ class HomeFragment : Fragment() {
             }
             cmd.contains("perfil") -> {
                 findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
+            }
+            cmd.contains("ayuda") || cmd.contains("asistente") || cmd.contains("chat") -> {
+                findNavController().navigate(R.id.action_homeFragment_to_chatFragment)
             }
             cmd.contains("agua") -> {
                 viewModel.addWater(250)
@@ -132,19 +138,33 @@ class HomeFragment : Fragment() {
 
     private fun applyEntranceAnimations() {
         binding.cardNextAppointment.alpha = 0f
-        binding.cardNextAppointment.translationY = 50f
+        binding.cardNextAppointment.translationY = 100f
         binding.cardNextAppointment.animate()
             .alpha(1f)
             .translationY(0f)
-            .setDuration(500)
+            .setDuration(800)
+            .setInterpolator(android.view.animation.OvershootInterpolator())
             .setStartDelay(200)
             .start()
 
         binding.gridActions.alpha = 0f
+        binding.gridActions.translationY = 50f
         binding.gridActions.animate()
             .alpha(1f)
-            .setDuration(600)
+            .translationY(0f)
+            .setDuration(800)
             .setStartDelay(400)
+            .start()
+            
+        // FAB Spring Animation
+        binding.fabVoiceAssistant.scaleX = 0f
+        binding.fabVoiceAssistant.scaleY = 0f
+        binding.fabVoiceAssistant.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(1000)
+            .setInterpolator(android.view.animation.OvershootInterpolator())
+            .setStartDelay(1000)
             .start()
     }
 
@@ -155,23 +175,38 @@ class HomeFragment : Fragment() {
             viewModel.refreshData()
         }
 
-        val navigateTo = { actionId: Int ->
-            view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(actionId)
+        val navigateTo = { actionId: Int, view: View ->
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            view.animate()
+                .scaleX(0.95f)
+                .scaleY(0.95f)
+                .setDuration(100)
+                .withEndAction {
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+                    findNavController().navigate(actionId)
+                }
+                .start()
         }
 
-        binding.cardHomeProfile.setOnClickListener { navigateTo(R.id.action_homeFragment_to_userProfileFragment) }
-        binding.cardSearch.setOnClickListener { navigateTo(R.id.action_homeFragment_to_especialidadesFragment) }
-        binding.cardSolicitarTurno.setOnClickListener { navigateTo(R.id.action_homeFragment_to_solicitarTurnoFragment) }
-        binding.cardMisTurnos.setOnClickListener { navigateTo(R.id.action_homeFragment_to_turnosListFragment) }
-        binding.cardEspecialidades.setOnClickListener { navigateTo(R.id.action_homeFragment_to_especialidadesFragment) }
-        binding.cardMedication.setOnClickListener { navigateTo(R.id.action_homeFragment_to_medicamentosFragment) }
-        binding.btnAddMedHome.setOnClickListener { navigateTo(R.id.action_homeFragment_to_medicamentosFragment) }
-        binding.cardEstudios.setOnClickListener { navigateTo(R.id.action_homeFragment_to_estudiosFragment) }
-        binding.cardChat.setOnClickListener { navigateTo(R.id.action_homeFragment_to_chatFragment) }
+        binding.cardSearch.setOnClickListener { navigateTo(R.id.action_homeFragment_to_especialidadesFragment, it) }
+        binding.cardSolicitarTurno.setOnClickListener { navigateTo(R.id.action_homeFragment_to_solicitarTurnoFragment, it) }
+        binding.cardMisTurnos.setOnClickListener { navigateTo(R.id.action_homeFragment_to_turnosListFragment, it) }
+        binding.cardEspecialidades.setOnClickListener { navigateTo(R.id.action_homeFragment_to_especialidadesFragment, it) }
+        binding.cardMedication.setOnClickListener { navigateTo(R.id.action_homeFragment_to_medicamentosFragment, it) }
+        binding.btnAddMedHome.setOnClickListener { navigateTo(R.id.action_homeFragment_to_medicamentosFragment, it) }
+        binding.cardEstudios.setOnClickListener { navigateTo(R.id.action_homeFragment_to_estudiosFragment, it) }
+        binding.cardChat.setOnClickListener { navigateTo(R.id.action_homeFragment_to_chatFragment, it) }
+        
         binding.cardHealthStatsHome.setOnClickListener {
-            view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(R.id.action_homeFragment_to_healthStatsFragment)
+            navigateTo(R.id.action_homeFragment_to_healthStatsFragment, it)
+        }
+
+        binding.cardHomeProfile.setOnClickListener { 
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            val extras = androidx.navigation.fragment.FragmentNavigatorExtras(
+                binding.cardHomeProfile to "profile_avatar_transition"
+            )
+            findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment, null, null, extras)
         }
 
         binding.cardMedicalId.setOnClickListener {
@@ -180,14 +215,8 @@ class HomeFragment : Fragment() {
         }
 
         binding.btnToggleTheme.setOnClickListener {
-            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            val currentMode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-            val newMode = if (currentMode == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-            } else {
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-            }
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(newMode)
+            view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
         }
 
         binding.btnAddWater.setOnClickListener {
@@ -260,6 +289,7 @@ class HomeFragment : Fragment() {
 
     private fun updateUI() {
         updateAvatar()
+        viewModel.updateUserData()
     }
 
     private fun updateAvatar() {
@@ -273,21 +303,15 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupObservers() {
-        viewModel.userName.observe(viewLifecycleOwner) { cleanName ->
-            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            val greetingRes = when (hour) {
-                in 6..11 -> R.string.greeting_morning
-                in 12..18 -> R.string.greeting_afternoon
-                in 19..23 -> R.string.greeting_evening
-                else -> R.string.welcome
+        viewModel.user.observe(viewLifecycleOwner) { user ->
+            user?.let {
+                binding.tvIdBloodType.text = "${getString(R.string.label_medical_id_blood).split(":")[0]}: ${it.tipoSanguineo ?: "--"}"
+                binding.tvIdAllergies.text = "${getString(R.string.label_medical_id_allergies).split(":")[0]}: ${it.alergias ?: getString(R.string.label_not_specified)}"
             }
-            
-            val nextTurno = viewModel.nextTurno.value
-            if (nextTurno != null && DateUtils.isToday(nextTurno.fecha)) {
-                binding.tvGreeting.text = getString(R.string.msg_today_appointment_greeting, cleanName)
-            } else {
-                binding.tvGreeting.text = getString(greetingRes, cleanName)
-            }
+        }
+
+        viewModel.dynamicGreeting.observe(viewLifecycleOwner) { greeting ->
+            binding.tvGreeting.text = greeting
         }
 
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
@@ -348,7 +372,10 @@ class HomeFragment : Fragment() {
                     val bundle = Bundle().apply {
                         putString("TURNO_ID", turno.id)
                     }
-                    findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
+                    val extras = androidx.navigation.fragment.FragmentNavigatorExtras(
+                        binding.cardNextAppointment to "appointment_card_transition"
+                    )
+                    findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle, null, extras)
                 }
             } else {
                 binding.cardNextAppointment.setCardBackgroundColor(requireContext().getColor(R.color.primary_container))
@@ -410,6 +437,21 @@ class HomeFragment : Fragment() {
             // Animación de pulso si el score es bajo
             if (score < 40) {
                 binding.tvHealthScore.animate().scaleX(1.1f).scaleY(1.1f).setDuration(500).setInterpolator(android.view.animation.CycleInterpolator(1f)).start()
+            }
+        }
+
+        viewModel.healthStreak.observe(viewLifecycleOwner) { streak ->
+            if (streak > 0) {
+                binding.tvHealthStreak.isVisible = true
+                binding.tvHealthStreak.text = "🔥 $streak ${if (streak == 1) "día" else "días"}"
+                // Animación de entrada para la racha
+                binding.tvHealthStreak.scaleX = 0f
+                binding.tvHealthStreak.scaleY = 0f
+                binding.tvHealthStreak.animate().scaleX(1.1f).scaleY(1.1f).setDuration(300).withEndAction {
+                    binding.tvHealthStreak.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+                }.start()
+            } else {
+                binding.tvHealthStreak.isVisible = false
             }
         }
 
@@ -495,13 +537,14 @@ class HomeFragment : Fragment() {
     }
 
     private fun showMedicalIdDialog() {
+        val user = userManager.getUser()
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.title_medical_id))
-            .setMessage("${getString(R.string.hint_name)}: ${userManager.getUser()?.nombre ?: getString(R.string.label_anonymous)}\n" +
-                     "${getString(R.string.label_medical_id_blood)}\n" +
-                     "${getString(R.string.label_medical_id_allergies)}\n" +
-                     "${getString(R.string.label_medical_id_conditions)}\n" +
-                     getString(R.string.label_medical_id_emergency))
+            .setMessage("${getString(R.string.hint_name)}: ${user?.nombre ?: getString(R.string.label_anonymous)}\n" +
+                     "${getString(R.string.label_medical_id_blood).split(":")[0]}: ${user?.tipoSanguineo ?: "--"}\n" +
+                     "${getString(R.string.label_medical_id_allergies).split(":")[0]}: ${user?.alergias ?: getString(R.string.label_not_specified)}\n" +
+                     "${getString(R.string.label_medical_id_conditions).split(":")[0]}: ${user?.condiciones ?: getString(R.string.label_not_specified)}\n" +
+                     "${getString(R.string.title_emergency_contact)}: ${user?.contactoEmergencia ?: preferenceManager.getTrustedContact() ?: getString(R.string.label_not_specified)}")
             .setPositiveButton(getString(R.string.btn_close), null)
             .setNeutralButton(getString(R.string.btn_edit)) { _, _ ->
                 findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)

@@ -33,11 +33,33 @@ class HomeViewModel @Inject constructor(
     private val _userName = MutableLiveData<String>()
     val userName: LiveData<String> = _userName
 
-    private val _turnosCount = MutableLiveData<Int>()
-    val turnosCount: LiveData<Int> = _turnosCount
-
     private val _nextTurno = MutableLiveData<Turno?>()
     val nextTurno: LiveData<Turno?> = _nextTurno
+
+    val dynamicGreeting = androidx.lifecycle.MediatorLiveData<String>().apply {
+        val observer = { _: Any? ->
+            val name = _userName.value ?: ""
+            val next = _nextTurno.value
+            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            val greetingRes = when (hour) {
+                in 6..11 -> R.string.greeting_morning
+                in 12..18 -> R.string.greeting_afternoon
+                in 19..23 -> R.string.greeting_evening
+                else -> R.string.welcome
+            }
+            
+            if (next != null && com.example.gestionturnosapp.util.DateUtils.isToday(next.fecha)) {
+                value = getApplication<Application>().getString(R.string.msg_today_appointment_greeting, name)
+            } else {
+                value = getApplication<Application>().getString(greetingRes, name)
+            }
+        }
+        addSource(_userName, observer)
+        addSource(_nextTurno, observer)
+    }
+
+    private val _turnosCount = MutableLiveData<Int>()
+    val turnosCount: LiveData<Int> = _turnosCount
 
     private val _allTurnos = MutableLiveData<List<Turno>>(emptyList())
     val allTurnos: LiveData<List<Turno>> = _allTurnos
@@ -82,14 +104,13 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadRandomHealthTip()
-        updateUserName()
+        updateUserData()
         refreshLocalData()
         syncAll()
         setupHealthEvaluation()
     }
 
     private fun setupHealthEvaluation() {
-        // En un caso real usaríamos MediatorLiveData, aquí lo simplificamos
         viewModelScope.launch {
             healthRepository.getRecordsByType("GLUCOSE").collect { records ->
                 val latest = records.lastOrNull()?.value ?: return@collect
@@ -103,7 +124,25 @@ class HomeViewModel @Inject constructor(
                 calculateDailyHealthScore()
             }
         }
+
+        viewModelScope.launch {
+            healthRepository.getRecordsByType("WEIGHT").collect { records ->
+                if (records.isNotEmpty()) {
+                    updateInsights(records, "WEIGHT")
+                    calculateDailyHealthScore()
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            healthRepository.getRecordsByType("WATER").collect {
+                calculateDailyHealthScore()
+            }
+        }
     }
+
+    private val _healthStreak = MutableLiveData(0)
+    val healthStreak: LiveData<Int> = _healthStreak
 
     private fun calculateDailyHealthScore() {
         viewModelScope.launch {
@@ -119,11 +158,10 @@ class HomeViewModel @Inject constructor(
             // 2. Medicamentos (hasta 40 pts)
             val meds = _medicamentos.value ?: emptyList()
             if (meds.isNotEmpty()) {
-                // Simulación: si no hay avisos de stock bajo, sumamos puntos
                 val lowStock = meds.count { it.stockActual <= it.stockMinimo }
                 score += (40 - (lowStock * 10)).coerceAtLeast(0)
             } else {
-                score += 40 // Si no toma medicación, tiene este puntaje base
+                score += 40
             }
             
             // 3. Registros de salud (hasta 30 pts)
@@ -133,28 +171,52 @@ class HomeViewModel @Inject constructor(
             if (glucose.isNotEmpty()) score += 15
             
             _healthScore.postValue(score.coerceIn(0, 100))
+            
+            // Simular cálculo de racha (Streak)
+            if (score > 80) {
+                val current = _healthStreak.value ?: 0
+                _healthStreak.postValue(current + 1)
+            }
         }
     }
 
     private fun updateInsights(records: List<HealthRecord>, type: String) {
-        if (records.size < 2) return
+        if (records.size < 2) {
+            if (type == "WEIGHT" && records.isNotEmpty()) {
+                _healthInsights.postValue("Primer registro de peso guardado. ¡Sigue controlándote!")
+            }
+            return
+        }
         
         val latest = records.last()
         val previous = records[records.size - 2]
         
-        val trend = if (latest.value > previous.value) 
-            getApplication<Application>().getString(R.string.label_trend_increasing) 
-        else 
-            getApplication<Application>().getString(R.string.label_trend_decreasing)
-            
         val diff = Math.abs(latest.value - previous.value)
         
         val insight = when(type) {
-            "GLUCOSE" -> getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(java.util.Locale.US, "%.1f", diff))
-            "WEIGHT" -> getApplication<Application>().getString(R.string.msg_insight_weight, trend)
+            "GLUCOSE" -> {
+                val trend = if (latest.value > previous.value) 
+                    getApplication<Application>().getString(R.string.label_trend_increasing) 
+                else 
+                    getApplication<Application>().getString(R.string.label_trend_decreasing)
+                getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(java.util.Locale.US, "%.1f", diff))
+            }
+            "WEIGHT" -> {
+                val trend = if (latest.value > previous.value) "aumentado" else "disminuido"
+                "Tu peso ha $trend ${String.format(java.util.Locale.US, "%.1f", diff)} kg desde el último control."
+            }
             else -> ""
         }
         _healthInsights.postValue(insight)
+    }
+
+    private val _user = MutableLiveData<Usuario?>()
+    val user: LiveData<Usuario?> = _user
+
+    fun updateUserData() {
+        val currentUser = userManager.getUser()
+        _user.postValue(currentUser)
+        updateUserName()
     }
 
     fun updateUserName() {

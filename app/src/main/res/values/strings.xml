@@ -125,9 +125,9 @@
     <string name="subtitle_health_summary">Compartir mis citas y medicinas</string>
 
     <!-- Saludos dinámicos -->
-    <string name="greeting_morning">¡Buenos días, %1$s! ☀️</string>
-    <string name="greeting_afternoon">¡Buenas tardes, %1$s! ⛅</string>
-    <string name="greeting_evening">¡Buenas noches, %1$s! 🌙</string>
+    <string name="greeting_morning">¡Buenos días, %1$s!</string>
+    <string name="greeting_afternoon">¡Buenas tardes, %1$s!</string>
+    <string name="greeting_evening">¡Buenas noches, %1$s!</string>
 
     <string name="title_studies_results">Mis Estudios y Resultados</string>
     <string name="hint_search_studies">Buscar estudio por nombre o tipo…</string>
@@ -203,8 +203,8 @@
 
     <string name="today">Hoy</string>
     <string name="tomorrow">Mañana</string>
-    <string name="label_default_specialty">Consulta</string>
-    <string name="label_default_doctor">Dr. Pendiente</string>
+    <string name="label_default_specialty">General</string>
+    <string name="label_default_doctor">Dr. Asignado</string>
     <string name="label_not_specified">No especificado</string>
 
     <!-- Nuevos strings para localización -->
@@ -413,7 +413,7 @@
     <string name="msg_low_stock">Te quedan solo %1$d dosis. Recuerda comprar más pronto.</string>
     <string name="title_no_stock">🚨 ¡Sin Stock!: %1$s</string>
     <string name="msg_no_stock">Has agotado las existencias de este medicamento.</string>
-    <string name="label_score_format">Score: %1$d/100</string>
+    <string name="label_score_format">Health Score: %1$d/100</string>
     <string name="label_health_score_format">Health Score: %1$d/100</string>
     <string name="msg_today_appointment_greeting">¡Hola %1$s! Tienes una cita hoy.</string>
     <string name="title_medical_id">Ficha Médica Digital</string>

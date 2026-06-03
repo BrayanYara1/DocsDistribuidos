@@ -45,6 +45,7 @@
                     android:id="@+id/cardProfileAvatar"
                     android:layout_width="120dp"
                     android:layout_height="120dp"
+                    android:transitionName="profile_avatar_transition"
                     app:cardCornerRadius="60dp"
                     app:cardElevation="8dp"
                     app:strokeColor="@color/white"

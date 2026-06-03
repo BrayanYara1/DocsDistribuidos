@@ -170,14 +170,21 @@ class UserProfileFragment : Fragment() {
     private fun mostrarDialogoEdicion() {
         val usuario = viewModel.user.value
         val builder = MaterialAlertDialogBuilder(requireContext())
-        builder.setTitle(R.string.btn_edit_data)
 
         val viewInflated = LayoutInflater.from(context).inflate(R.layout.dialog_edit_profile, null)
         val inputNombre = viewInflated.findViewById<EditText>(R.id.etEditName)
         val inputPhone = viewInflated.findViewById<EditText>(R.id.etEditPhone)
+        val inputBlood = viewInflated.findViewById<EditText>(R.id.etEditBloodType)
+        val inputAllergies = viewInflated.findViewById<EditText>(R.id.etEditAllergies)
+        val inputConditions = viewInflated.findViewById<EditText>(R.id.etEditConditions)
+        val inputEmergency = viewInflated.findViewById<EditText>(R.id.etEditEmergencyContact)
 
         inputNombre.setText(usuario?.nombre)
         inputPhone.setText(usuario?.telefono)
+        inputBlood.setText(usuario?.tipoSanguineo)
+        inputAllergies.setText(usuario?.alergias)
+        inputConditions.setText(usuario?.condiciones)
+        inputEmergency.setText(usuario?.contactoEmergencia)
 
         inputPhone.addTextChangedListener(object : android.text.TextWatcher {
             private var isUpdating = false
@@ -201,16 +208,18 @@ class UserProfileFragment : Fragment() {
         builder.setView(viewInflated)
 
         builder.setPositiveButton(android.R.string.ok) { dialog, _ ->
-            val nuevoNombre = inputNombre.text.toString()
-            val nuevoTelefono = inputPhone.text.toString()
-
-            if (nuevoNombre.isNotEmpty()) {
-                val nuevoUsuario = Usuario(
-                    id = usuario?.id ?: "",
-                    nombre = nuevoNombre,
-                    email = usuario?.email ?: "",
-                    telefono = nuevoTelefono
-                )
+            val nuevoUsuario = Usuario(
+                id = usuario?.id ?: "",
+                nombre = inputNombre.text.toString().trim(),
+                email = usuario?.email ?: "",
+                telefono = inputPhone.text.toString().trim(),
+                tipoSanguineo = inputBlood.text.toString().trim(),
+                alergias = inputAllergies.text.toString().trim(),
+                condiciones = inputConditions.text.toString().trim(),
+                contactoEmergencia = inputEmergency.text.toString().trim()
+            )
+            
+            if (nuevoUsuario.nombre.isNotEmpty()) {
                 viewModel.updateProfile(nuevoUsuario)
             }
             dialog.dismiss()

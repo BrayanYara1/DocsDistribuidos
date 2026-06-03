@@ -7,5 +7,9 @@ data class Usuario(
     val id: String,
     val nombre: String,
     val email: String,
-    val telefono: String? = null
+    val telefono: String? = null,
+    val tipoSanguineo: String? = null,
+    val alergias: String? = null,
+    val condiciones: String? = null,
+    val contactoEmergencia: String? = null
 )

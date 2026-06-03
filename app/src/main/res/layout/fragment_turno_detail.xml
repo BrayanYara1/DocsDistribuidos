@@ -125,7 +125,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDetail"
                 style="@style/Widget.App.Card"
-                android:transitionName="card_detail"
+                android:transitionName="appointment_card_transition"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
