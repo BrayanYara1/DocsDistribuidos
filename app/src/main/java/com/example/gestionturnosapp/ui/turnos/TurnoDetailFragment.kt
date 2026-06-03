@@ -13,6 +13,9 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.UserManager
@@ -20,7 +23,9 @@ import com.example.gestionturnosapp.databinding.FragmentTurnoDetailBinding
 import com.example.gestionturnosapp.notifications.ReminderReceiver
 import com.example.gestionturnosapp.util.DateUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -63,7 +68,7 @@ class TurnoDetailFragment : Fragment() {
         val estado = arguments?.getString("TURNO_ESTADO") ?: "Pendiente"
 
         setupUI(id, paciente, fecha, hora, motivo, estado)
-        setupObservers()
+        observeUiState()
     }
 
     private fun setupUI(id: String, paciente: String, fecha: String, hora: String, motivo: String, estado: String) {
@@ -152,34 +157,27 @@ class TurnoDetailFragment : Fragment() {
         }
     }
 
-    private fun setupObservers() {
-        viewModel.turnoEliminadoExitosamente.observe(viewLifecycleOwner) { exito ->
-            if (exito) {
-                com.google.android.material.snackbar.Snackbar.make(
-                    binding.root,
-                    getString(R.string.msg_cancel_success),
-                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                ).show()
-                viewModel.resetNavegacion()
-                findNavController().popBackStack()
-            }
-        }
+    private fun observeUiState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    binding.btnCancelarTurno.isEnabled = !state.isLoading
+                    binding.btnVolver.isEnabled = !state.isLoading
 
-        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
-            binding.btnCancelarTurno.isEnabled = !loading
-            binding.btnVolver.isEnabled = !loading
-        }
+                    if (state.isDeleteSuccessful) {
+                        Snackbar.make(binding.root, R.string.msg_cancel_success, Snackbar.LENGTH_LONG).show()
+                        viewModel.resetState()
+                        findNavController().popBackStack()
+                    }
 
-        viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
-            if (error.isNotEmpty()) {
-                if (error.contains("401") || error.contains("token", true)) {
-                    handleSessionExpired()
-                } else {
-                    com.google.android.material.snackbar.Snackbar.make(
-                        binding.root,
-                        error,
-                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                    ).show()
+                    state.errorMessage?.let { error ->
+                        if (error.contains("401") || error.contains("token", true)) {
+                            handleSessionExpired()
+                        } else {
+                            Snackbar.make(binding.root, error, Snackbar.LENGTH_LONG).show()
+                        }
+                        viewModel.resetState()
+                    }
                 }
             }
         }
@@ -213,11 +211,7 @@ class TurnoDetailFragment : Fragment() {
                 calendar.add(Calendar.HOUR_OF_DAY, -1) // 1 hora antes
 
                 if (calendar.timeInMillis <= System.currentTimeMillis()) {
-                    com.google.android.material.snackbar.Snackbar.make(
-                        binding.root,
-                        getString(R.string.msg_slot_too_soon),
-                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                    ).show()
+                    Snackbar.make(binding.root, R.string.msg_slot_too_soon, Snackbar.LENGTH_LONG).show()
                     return
                 }
 
@@ -238,25 +232,16 @@ class TurnoDetailFragment : Fragment() {
                     if (alarmManager.canScheduleExactAlarms()) {
                         alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
                     } else {
-                        // Fallback a notificación no exacta o pedir permiso (aquí usamos no exacta)
                         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
                     }
                 } else {
                     alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
                 }
 
-                com.google.android.material.snackbar.Snackbar.make(
-                    binding.root,
-                    getString(R.string.msg_reminder_set),
-                    com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
-                ).show()
+                Snackbar.make(binding.root, R.string.msg_reminder_set, Snackbar.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            com.google.android.material.snackbar.Snackbar.make(
-                binding.root,
-                getString(R.string.msg_reminder_error),
-                com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-            ).show()
+            Snackbar.make(binding.root, R.string.msg_reminder_error, Snackbar.LENGTH_LONG).show()
         }
     }
 
@@ -280,11 +265,7 @@ class TurnoDetailFragment : Fragment() {
         val intent = Intent(Intent.ACTION_VIEW, "geo:0,0?q=Clinica+Salud+Activa".toUri())
         intent.setPackage("com.google.android.apps.maps")
         try { startActivity(intent) } catch (e: Exception) { 
-            com.google.android.material.snackbar.Snackbar.make(
-                binding.root,
-                getString(R.string.msg_install_maps),
-                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
-            ).show()
+            Snackbar.make(binding.root, R.string.msg_install_maps, Snackbar.LENGTH_SHORT).show()
         }
     }
 
@@ -310,11 +291,7 @@ class TurnoDetailFragment : Fragment() {
                 try {
                     startActivity(intent)
                 } catch (e: Exception) {
-                    com.google.android.material.snackbar.Snackbar.make(
-                        binding.root,
-                        getString(R.string.msg_no_calendar_app),
-                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                    ).show()
+                    Snackbar.make(binding.root, R.string.msg_no_calendar_app, Snackbar.LENGTH_LONG).show()
                 }
             }
         } catch (e: Exception) {}
