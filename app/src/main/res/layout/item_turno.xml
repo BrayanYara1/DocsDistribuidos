@@ -16,11 +16,13 @@
         <!-- Date Badge -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/dateContainer"
-            android:layout_width="56dp"
-            android:layout_height="64dp"
-            app:cardCornerRadius="14dp"
+            android:layout_width="64dp"
+            android:layout_height="72dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/primary_container"
+            app:strokeColor="@color/white"
+            app:strokeWidth="1.5dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">

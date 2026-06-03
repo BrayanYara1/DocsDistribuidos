@@ -47,24 +47,33 @@ class WelcomeFragment : Fragment() {
 
     private fun applyEntranceAnimations() {
         binding.logoCard.alpha = 0f
-        binding.logoCard.scaleX = 0.8f
-        binding.logoCard.scaleY = 0.8f
+        binding.logoCard.scaleX = 0.5f
+        binding.logoCard.scaleY = 0.5f
         binding.logoCard.animate()
             .alpha(1f)
             .scaleX(1f)
             .scaleY(1f)
-            .setDuration(1000)
-            .setInterpolator(android.view.animation.OvershootInterpolator())
+            .setDuration(1200)
+            .setInterpolator(android.view.animation.OvershootInterpolator(1.2f))
             .withEndAction { startFloatingAnimation() }
             .start()
 
-        binding.buttonContainer.translationY = 200f
+        binding.tvWelcomeTitle.alpha = 0f
+        binding.tvWelcomeTitle.translationY = 30f
+        binding.tvWelcomeTitle.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(800)
+            .setStartDelay(500)
+            .start()
+
+        binding.buttonContainer.translationY = 100f
         binding.buttonContainer.alpha = 0f
         binding.buttonContainer.animate()
             .translationY(0f)
             .alpha(1f)
             .setDuration(800)
-            .setStartDelay(400)
+            .setStartDelay(800)
             .start()
     }
 

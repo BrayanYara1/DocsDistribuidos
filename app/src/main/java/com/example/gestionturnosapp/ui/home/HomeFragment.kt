@@ -146,6 +146,17 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         setupObservers()
         applyEntranceAnimations()
         startEmergencyPulse()
+        startSubtleFloating()
+    }
+
+    private fun startSubtleFloating() {
+        val anim = android.view.animation.TranslateAnimation(0f, 0f, 0f, -10f).apply {
+            duration = 3000
+            repeatMode = android.view.animation.Animation.REVERSE
+            repeatCount = android.view.animation.Animation.INFINITE
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        binding.ivNextAppointIconContainer.startAnimation(anim)
     }
 
     override fun onInit(status: Int) {
@@ -174,24 +185,27 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun applyEntranceAnimations() {
-        binding.cardNextAppointment.alpha = 0f
-        binding.cardNextAppointment.translationY = 100f
-        binding.cardNextAppointment.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setDuration(800)
-            .setInterpolator(android.view.animation.OvershootInterpolator())
-            .setStartDelay(200)
-            .start()
+        val views = listOf(
+            binding.topBar,
+            binding.cardNextAppointment,
+            binding.cardSearch,
+            binding.gridActions,
+            binding.cardMedicalId,
+            binding.cardHealthStatsHome,
+            binding.cardWaterTracker
+        )
 
-        binding.gridActions.alpha = 0f
-        binding.gridActions.translationY = 50f
-        binding.gridActions.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setDuration(800)
-            .setStartDelay(400)
-            .start()
+        views.forEachIndexed { index, view ->
+            view.alpha = 0f
+            view.translationY = 40f
+            view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(600)
+                .setStartDelay(100L * index)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        }
             
         // FAB Spring Animation
         binding.fabVoiceAssistant.scaleX = 0f
@@ -199,9 +213,9 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         binding.fabVoiceAssistant.animate()
             .scaleX(1f)
             .scaleY(1f)
-            .setDuration(1000)
+            .setDuration(800)
             .setInterpolator(android.view.animation.OvershootInterpolator())
-            .setStartDelay(1000)
+            .setStartDelay(800)
             .start()
     }
 

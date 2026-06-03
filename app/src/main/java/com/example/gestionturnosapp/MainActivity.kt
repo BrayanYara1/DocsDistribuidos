@@ -62,6 +62,11 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+        
         // Aplicar Modo Privacidad (Prevenir capturas y ocultar en recientes)
         if (preferenceManager.isPrivacyModeEnabled()) {
             window.setFlags(
