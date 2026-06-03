@@ -1,68 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette "Luminous & Fresh" - Bright, Airy, Modern -->
-    <color name="primary">#0EA5E9</color> <!-- Sky 500 - Bright & Luminous Blue -->
-    <color name="primary_variant">#0284C7</color>
+    <!-- Palette "Premium Health" - Professional, Trustworthy, Modern -->
+    <color name="primary">#0284C7</color> <!-- Deep Medical Blue -->
+    <color name="primary_variant">#0369A1</color>
     <color name="on_primary">#FFFFFF</color>
 
-    <color name="accent">#F43F5E</color> <!-- Rose 500 - Energetic Pop -->
-    <color name="secondary">#6366F1</color> <!-- Indigo 500 - Modern Accent -->
+    <color name="accent">#E11D48</color> <!-- Soft Cherry -->
+    <color name="secondary">#4F46E5</color> <!-- Modern Indigo -->
     <color name="on_secondary">#FFFFFF</color>
 
-    <!-- Backgrounds (Very Light) -->
-    <color name="background">#FFFFFF</color>
-    <color name="surface">#F0F9FF</color> <!-- Lightest Blue Surface -->
+    <!-- Backgrounds & Surfaces (Clean & Airy) -->
+    <color name="background">#F8FAFC</color> <!-- Ice White Background -->
+    <color name="surface">#FFFFFF</color> <!-- Pure White for Cards -->
     <color name="on_background">#0F172A</color>
     <color name="on_surface">#1E293B</color>
 
-    <!-- States -->
+    <!-- States & Feedback -->
     <color name="success">#10B981</color>
     <color name="warning">#F59E0B</color>
     <color name="error">#EF4444</color>
-    <color name="outline">#E0F2FE</color>
+    <color name="outline">#E2E8F0</color>
 
-    <!-- Typography -->
-    <color name="text_primary">#1E293B</color>
-    <color name="text_secondary">#475569</color>
-    <color name="text_tertiary">#94A3B8</color>
+    <!-- Typography (Slate Scale) -->
+    <color name="text_primary">#0F172A</color> <!-- Deep Slate -->
+    <color name="text_secondary">#475569</color> <!-- Muted Slate -->
+    <color name="text_tertiary">#94A3B8</color> <!-- Light Slate -->
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- Containers (Vibrant but soft) -->
-    <color name="primary_container">#E0F2FE</color>
-    <color name="on_primary_container">#0369A1</color>
+    <!-- Containers (Harmonious & Professional) -->
+    <color name="primary_container">#F0F9FF</color>
+    <color name="on_primary_container">#0C4A6E</color>
     <color name="secondary_container">#EEF2FF</color>
-    <color name="on_secondary_container">#4F46E5</color>
+    <color name="on_secondary_container">#3730A3</color>
     <color name="accent_container">#FFF1F2</color>
-    <color name="on_accent_container">#E11D48</color>
+    <color name="on_accent_container">#9F1239</color>
     <color name="on_error">#FFFFFF</color>
 
-    <color name="icon_container_blue">#E0F2FE</color>
-    <color name="icon_container_cyan">#CFFAFE</color>
-    <color name="icon_container_purple">#F5F3FF</color>
-    <color name="icon_container_red">#FFE4E6</color>
+    <!-- Modern Elements -->
+    <color name="glass_white">#E6FFFFFF</color>
+    <color name="glass_stroke">#33FFFFFF</color>
+    <color name="vibrant_blue">#2563EB</color>
+    <color name="vibrant_purple">#7C3AED</color>
 
-    <!-- Chat -->
-    <color name="chat_bubble_me">#0EA5E9</color>
-    <color name="chat_bubble_other">#F1F5F9</color>
-    <color name="chat_text_other">#1E293B</color>
-
-    <!-- Appointment Status -->
+    <!-- Appointment Status Tags -->
     <color name="status_pending_bg">#FEF3C7</color>
     <color name="status_pending_text">#92400E</color>
-    <color name="status_completed_bg">#DCFCE7</color>
-    <color name="status_completed_text">#166534</color>
+    <color name="status_completed_bg">#D1FAE5</color>
+    <color name="status_completed_text">#065F46</color>
     <color name="status_cancelled_bg">#FEE2E2</color>
     <color name="status_cancelled_text">#991B1B</color>
-
-    <!-- Glassmorphism & Modern UI -->
-    <color name="glass_white">#F2FFFFFF</color>
-    <color name="glass_stroke">#E2E8F0</color>
-    <color name="soft_blue">#F0F9FF</color>
-    <color name="vibrant_blue">#3B82F6</color>
-    <color name="vibrant_purple">#8B5CF6</color>
-    <color name="gold_accent">#F59E0B</color>
-    <color name="premium_bronze">#D97706</color>
-    <color name="premium_silver">#94A3B8</color>
 </resources>
