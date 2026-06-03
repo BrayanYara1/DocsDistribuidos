@@ -2,11 +2,15 @@ package com.example.gestionturnosapp.ui.turnos
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.model.Turno
 import com.example.gestionturnosapp.data.repository.TurnoRepository
 import com.example.gestionturnosapp.data.remote.dto.NuevoTurnoRequest
+import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.util.DateUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +31,39 @@ class TurnosListViewModel @Inject constructor(
     val uiState: StateFlow<TurnosUiState> = _uiState.asStateFlow()
 
     private var availabilityJob: Job? = null
+
+    // CAMPOS PARA FORMULARIO (SolicitarTurnoFragment)
+    val formPacienteNombre = MutableLiveData("")
+    val formFecha = MutableLiveData("")
+    val formHora = MutableLiveData("")
+    val formMotivo = MutableLiveData("")
+    
+    private val _isSlotAvailable = MutableLiveData<Boolean?>(null)
+    val isSlotAvailable: LiveData<Boolean?> = _isSlotAvailable
+
+    private val _createTurnoResource = MutableLiveData<Resource<Turno>>(Resource.Idle)
+    val createTurnoResource: LiveData<Resource<Turno>> = _createTurnoResource
+
+    val isFormValid = MediatorLiveData<Boolean>().apply {
+        val observer = { _: Any? ->
+            val nombre = formPacienteNombre.value ?: ""
+            val fecha = formFecha.value ?: ""
+            val hora = formHora.value ?: ""
+            val motivo = formMotivo.value ?: ""
+            val disponible = _isSlotAvailable.value
+            
+            value = (nombre.isNotBlank() && 
+                    fecha.isNotBlank() && 
+                    hora.isNotBlank() && 
+                    motivo.isNotBlank() &&
+                    disponible != false)
+        }
+        addSource(formPacienteNombre, observer)
+        addSource(formFecha, observer)
+        addSource(formHora, observer)
+        addSource(formMotivo, observer)
+        addSource(_isSlotAvailable, observer)
+    }
 
     init {
         fetchTurnos()
@@ -89,36 +126,80 @@ class TurnosListViewModel @Inject constructor(
         }
     }
 
-    fun crearTurno(nombre: String, fecha: String, hora: String, motivo: String, especialidad: String?, doctor: String?) {
+    fun crearNuevoTurno(especialidad: String? = null, doctor: String? = null) {
+        val nombre = formPacienteNombre.value ?: ""
+        val fecha = formFecha.value ?: ""
+        val hora = formHora.value ?: ""
+        val motivo = formMotivo.value ?: ""
+
         viewModelScope.launch {
+            _createTurnoResource.value = Resource.Loading
             _uiState.update { it.copy(isLoading = true) }
-            val req = NuevoTurnoRequest(nombre, fecha.replace("/", "-"), DateUtils.formatTo24h(hora), motivo, especialidad ?: "General", doctor ?: "Dr. Asignado")
+
+            val fechaNormalizada = fecha.replace("/", "-").trim()
+            val horaNormalizada = DateUtils.formatTo24h(hora.trim())
+
+            val request = NuevoTurnoRequest(
+                nombre, 
+                fechaNormalizada, 
+                horaNormalizada, 
+                motivo, 
+                especialidad ?: "General", 
+                doctor ?: "Dr. Asignado",
+            )
             try {
-                if (repository.crearTurno(req) != null) {
-                    achievementManager.onAppointmentCreated()
-                    _uiState.update { it.copy(isCreateSuccessful = true) }
-                    fetchTurnos()
+                val nuevoTurno = repository.crearTurno(request)
+                if (nuevoTurno != null) {
+                    _createTurnoResource.value = Resource.Success(nuevoTurno)
+                } else {
+                    val pendingTurno = Turno("pending", nombre, fechaNormalizada, horaNormalizada, motivo, getApplication<Application>().getString(R.string.status_pending_offline), especialidad, doctor)
+                    _createTurnoResource.value = Resource.Success(pendingTurno)
                 }
+                achievementManager.onAppointmentCreated()
+                _uiState.update { it.copy(isCreateSuccessful = true) }
+                fetchTurnos()
             } catch (e: Exception) {
+                _createTurnoResource.value = Resource.Error(e.localizedMessage ?: "Error")
                 _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
         }
     }
 
-    fun resetState() {
-        _uiState.update { it.copy(isDeleteSuccessful = false, isCreateSuccessful = false, errorMessage = null) }
+    fun resetNavegacion() {
+        _createTurnoResource.value = Resource.Idle
+        _isSlotAvailable.value = null
+        formPacienteNombre.value = ""
+        formFecha.value = ""
+        formHora.value = ""
+        formMotivo.value = ""
+        _uiState.update { it.copy(isDeleteSuccessful = false, isCreateSuccessful = false, errorMessage = null, isSlotAvailable = null) }
     }
+    
+    fun resetState() { resetNavegacion() }
 
-    fun checkAvailability(fecha: String, hora: String) {
-        if (fecha.isEmpty() || hora.isEmpty()) return
+    fun verificarDisponibilidad(fecha: String, hora: String) {
+        val fLimpia = fecha.replace("/", "-").trim()
+        val hLimpia = DateUtils.formatTo24h(hora.trim())
+
+        if (fLimpia.isEmpty() || hLimpia.isEmpty()) {
+            _isSlotAvailable.value = null
+            return
+        }
+        
         availabilityJob?.cancel()
         availabilityJob = viewModelScope.launch {
             try {
-                val available = repository.checkAvailability(fecha.replace("/", "-"), DateUtils.formatTo24h(hora))
-                _uiState.update { it.copy(isSlotAvailable = available) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isSlotAvailable = true) }
+                val disponible = repository.checkAvailability(fLimpia, hLimpia)
+                _isSlotAvailable.value = disponible
+                _uiState.update { it.copy(isSlotAvailable = disponible) }
+            } catch (_: Exception) {
+                if (_isSlotAvailable.value == null) {
+                    _isSlotAvailable.value = true
+                    _uiState.update { it.copy(isSlotAvailable = true) }
+                }
             }
         }
     }
+    
+    fun checkAvailability(f: String, h: String) { verificarDisponibilidad(f, h) }
 }
