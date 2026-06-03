@@ -258,10 +258,13 @@ class TurnoDetailFragment : Fragment() {
     }
 
     private fun shareTurno(paciente: String, fecha: String, hora: String, motivo: String) {
+        val displayDate = DateUtils.formatDisplayDate(requireContext(), fecha)
+        val displayTime = DateUtils.formatDisplayTime(hora)
+
         val message = "${getString(R.string.label_share_appointment_header)}\n" +
                 "${getString(R.string.label_share_patient, paciente)}\n" +
-                "${getString(R.string.label_share_date, fecha)}\n" +
-                "${getString(R.string.label_share_time, hora)}\n" +
+                "${getString(R.string.label_share_date, displayDate)}\n" +
+                "${getString(R.string.label_share_time, displayTime)}\n" +
                 getString(R.string.label_share_reason, motivo)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -306,7 +309,7 @@ class TurnoDetailFragment : Fragment() {
                 } catch (e: Exception) {
                     com.google.android.material.snackbar.Snackbar.make(
                         binding.root,
-                        "No se encontró una aplicación de calendario instalada",
+                        getString(R.string.msg_no_calendar_app),
                         com.google.android.material.snackbar.Snackbar.LENGTH_LONG
                     ).show()
                 }

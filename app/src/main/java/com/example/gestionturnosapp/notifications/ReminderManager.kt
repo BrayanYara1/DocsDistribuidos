@@ -31,14 +31,16 @@ class ReminderManager @Inject constructor(
             }
         }
 
+        val displayTime = DateUtils.formatDisplayTime(med.proximaToma)
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             putExtra("TITLE", context.getString(R.string.title_reminder_medication))
-            putExtra("MESSAGE", context.getString(R.string.msg_reminder_medication, med.nombre, med.dosis))
+            putExtra("MESSAGE", context.getString(R.string.msg_reminder_medication, med.nombre, med.dosis, displayTime))
             putExtra("TYPE", "MEDICAMENTO")
             putExtra("MED_ID", med.id)
             putExtra("MED_NAME", med.nombre)
             putExtra("MED_DOSIS", med.dosis)
             putExtra("MED_FREQ", med.frecuencia)
+            putExtra("MED_TIME", displayTime)
             putExtra("NOTIFICATION_ID", med.id.hashCode())
         }
 
@@ -104,11 +106,13 @@ class ReminderManager @Inject constructor(
 
             if (calendar.before(Calendar.getInstance())) return
 
+            val displayTime = DateUtils.formatDisplayTime(turno.hora)
             val intent = Intent(context, ReminderReceiver::class.java).apply {
                 putExtra("TITLE", context.getString(R.string.title_reminder_appointment))
-                putExtra("MESSAGE", context.getString(R.string.msg_reminder_appointment, turno.doctor ?: context.getString(R.string.label_default_doctor)))
+                putExtra("MESSAGE", context.getString(R.string.msg_reminder_appointment, turno.doctor ?: context.getString(R.string.label_default_doctor), displayTime))
                 putExtra("TYPE", "TURNO")
                 putExtra("TURNO_ID", turno.id)
+                putExtra("TURNO_TIME", displayTime)
                 putExtra("NOTIFICATION_ID", turno.id.hashCode())
             }
 
@@ -131,8 +135,8 @@ class ReminderManager @Inject constructor(
 
     fun scheduleHydrationReminder() {
         val intent = Intent(context, ReminderReceiver::class.java).apply {
-            putExtra("TITLE", "💧 ¡Hora de Hidratarse!")
-            putExtra("MESSAGE", "Beber agua mantiene tu cuerpo sano y tu mente alerta.")
+            putExtra("TITLE", context.getString(R.string.title_hydration_reminder))
+            putExtra("MESSAGE", context.getString(R.string.msg_hydration_reminder))
             putExtra("TYPE", "HIDRATACION")
             putExtra("NOTIFICATION_ID", 9999)
         }

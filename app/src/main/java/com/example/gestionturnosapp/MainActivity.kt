@@ -107,16 +107,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val targetNavVisibility = if (showBottomNav) View.VISIBLE else View.GONE
-                if (binding.bottomNavContainer.visibility != targetNavVisibility) {
-                    if (showBottomNav) {
-                        binding.bottomNavContainer.alpha = 0f
-                        binding.bottomNavContainer.visibility = View.VISIBLE
-                        binding.bottomNavContainer.animate().alpha(1f).setDuration(300).start()
-                    } else {
-                        binding.bottomNavContainer.visibility = View.GONE
-                    }
-                }
-
+                binding.bottomNavigation.visibility = targetNavVisibility
                 binding.toolbar.visibility = if (showToolbar) View.VISIBLE else View.GONE
             }
         }
@@ -176,16 +167,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleIntent(intent: Intent) {
-        val type = intent.getStringExtra("type") ?: return
+        val type = intent.getStringExtra("TYPE") ?: intent.getStringExtra("type") ?: return
+        val navTo = intent.getStringExtra("NAVIGATE_TO")
         
         // Solo navegar si el usuario ya está autenticado
         if (userManager.getUser() == null) return
 
-        when (type) {
+        when (type.lowercase()) {
             "chat" -> navController?.navigate(R.id.chatFragment)
-            "turno" -> navController?.navigate(R.id.turnosListFragment)
+            "turno", "medicamento" -> {
+                if (navTo == "TURNO_DETAIL") {
+                    val turnoId = intent.getStringExtra("TURNO_ID")
+                    val bundle = Bundle().apply { putString("TURNO_ID", turnoId) }
+                    navController?.navigate(R.id.turnoDetailFragment, bundle)
+                } else {
+                    navController?.navigate(R.id.turnosListFragment)
+                }
+            }
             "new_appointment" -> navController?.navigate(R.id.solicitarTurnoFragment)
-            "emergency" -> navController?.navigate(R.id.homeFragment) // En el home verá el botón de pánico
+            "emergency" -> navController?.navigate(R.id.homeFragment)
         }
     }
 

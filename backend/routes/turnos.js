@@ -48,12 +48,23 @@ router.post('/', authenticateToken, async (req, res) => {
         const nuevoTurno = new Turno({ ...req.body, usuarioId: req.userId });
         await nuevoTurno.save();
 
+        // Helper para formato AM/PM
+        const formatAMPM = (time) => {
+            if (!time || !time.includes(':')) return time;
+            let [hours, minutes] = time.split(':');
+            hours = parseInt(hours);
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            return `${hours}:${minutes} ${ampm}`;
+        };
+
         // Enviar notificación Push de confirmación
         if (req.user && req.user.fcmToken) {
             sendPushNotification(
                 req.user.fcmToken,
                 "✅ Turno Confirmado",
-                `Tu cita para el ${fecha} a las ${hora} ha sido agendada con éxito.`,
+                `Tu cita para el ${fecha} a las ${formatAMPM(hora)} ha sido agendada con éxito.`,
                 { turnoId: nuevoTurno._id.toString(), type: "TURNO_CONFIRMADO" }
             ).then(result => {
                 if (result && result.error === 'NotRegistered') {

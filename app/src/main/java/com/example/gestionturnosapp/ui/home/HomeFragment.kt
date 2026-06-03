@@ -90,10 +90,10 @@ class HomeFragment : Fragment() {
             }
             cmd.contains("agua") -> {
                 viewModel.addWater(250)
-                Snackbar.make(binding.root, "Agua agregada por comando de voz", Snackbar.LENGTH_SHORT).show()
+                Snackbar.make(binding.root, getString(R.string.msg_voice_water_added), Snackbar.LENGTH_SHORT).show()
             }
             else -> {
-                Toast.makeText(requireContext(), "Comando no reconocido: $command", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.msg_voice_not_recognized, command), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -249,12 +249,12 @@ class HomeFragment : Fragment() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault())
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Dime una acción (ej: 'Agendar turno', 'Ver medicinas')")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.label_voice_prompt))
         }
         try {
             voiceLauncher.launch(intent)
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Tu dispositivo no soporta reconocimiento de voz", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.msg_voice_not_supported), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -284,7 +284,7 @@ class HomeFragment : Fragment() {
             
             val nextTurno = viewModel.nextTurno.value
             if (nextTurno != null && DateUtils.isToday(nextTurno.fecha)) {
-                binding.tvGreeting.text = "¡Hola $cleanName! Tienes una cita hoy."
+                binding.tvGreeting.text = getString(R.string.msg_today_appointment_greeting, cleanName)
             } else {
                 binding.tvGreeting.text = getString(greetingRes, cleanName)
             }
@@ -397,7 +397,7 @@ class HomeFragment : Fragment() {
         }
 
         viewModel.healthScore.observe(viewLifecycleOwner) { score ->
-            binding.tvHealthScore.text = "Health Score: $score/100"
+            binding.tvHealthScore.text = getString(R.string.label_health_score_format, score)
             binding.cpHealthScore.setProgress(score, true)
             
             val color = when {
@@ -496,14 +496,14 @@ class HomeFragment : Fragment() {
 
     private fun showMedicalIdDialog() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Ficha Médica Digital")
-            .setMessage("Nombre: ${userManager.getUser()?.nombre ?: "Usuario"}\n" +
-                     "Grupo Sanguíneo: O+\n" +
-                     "Alergias: Penicilina, Nueces\n" +
-                     "Condiciones: Asma Leve\n" +
-                     "Contacto de Emergencia: +54 9 11 1234-5678 (Madre)")
-            .setPositiveButton("Cerrar", null)
-            .setNeutralButton("Editar") { _, _ ->
+            .setTitle(getString(R.string.title_medical_id))
+            .setMessage("${getString(R.string.hint_name)}: ${userManager.getUser()?.nombre ?: getString(R.string.label_anonymous)}\n" +
+                     "${getString(R.string.label_medical_id_blood)}\n" +
+                     "${getString(R.string.label_medical_id_allergies)}\n" +
+                     "${getString(R.string.label_medical_id_conditions)}\n" +
+                     getString(R.string.label_medical_id_emergency))
+            .setPositiveButton(getString(R.string.btn_close), null)
+            .setNeutralButton(getString(R.string.btn_edit)) { _, _ ->
                 findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
             }
             .show()
@@ -515,7 +515,7 @@ class HomeFragment : Fragment() {
             .setMessage(R.string.label_share_health_question)
             .setPositiveButton(R.string.label_share_pdf) { _, _ ->
                 viewModel.generateHealthPdf(requireContext())
-                Toast.makeText(context, "Generando reporte PDF...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(R.string.msg_generating_pdf), Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.label_share_text) { _, _ ->
                 shareTextSummary()
@@ -555,7 +555,7 @@ class HomeFragment : Fragment() {
             summary.append("- ").append(getString(R.string.label_share_date, displayDate)).append("\n")
             summary.append("- ").append(getString(R.string.label_share_time, displayTime)).append("\n")
             summary.append("- ").append(getString(R.string.label_share_reason, nextTurno.especialidad ?: getString(R.string.label_default_specialty))).append("\n")
-            summary.append("- Dr. ${nextTurno.doctor ?: getString(R.string.label_default_doctor)}\n\n")
+            summary.append("- ").append(getString(R.string.label_dr_prefix, nextTurno.doctor ?: getString(R.string.label_default_doctor))).append("\n\n")
         }
         
         if (meds.isNotEmpty()) {
@@ -575,7 +575,7 @@ class HomeFragment : Fragment() {
             summary.append("\n").append(getString(R.string.label_health_signs)).append(":\n")
             w?.let { summary.append("- ").append(getString(R.string.label_weight_unit)).append(": ${it.value} kg\n") }
             g?.let { summary.append("- ").append(getString(R.string.label_glucose_unit)).append(": ${it.value.toInt()} mg/dL\n") }
-            p?.let { summary.append("- ").append(getString(R.string.label_pressure_unit)).append(": ${it.value.toInt()}/${it.valueSecondary?.toInt()} mmHg\n") }
+            p?.let { summary.append("- ").append(getString(R.string.label_pressure_unit)).append(": ${it.value.toInt()}/${it.valueSecondary?.toInt()} ").append(getString(R.string.label_unit_mmhg)).append("\n") }
         }
 
         summary.append("\n_").append(getString(R.string.app_name)).append("_")

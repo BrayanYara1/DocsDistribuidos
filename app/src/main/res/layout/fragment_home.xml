@@ -86,7 +86,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="8dp"
-                                    android:text="Score: 75/100"
+                                    android:text="@string/label_score_format"
                                     android:textColor="#CCFFFFFF"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
@@ -126,7 +126,7 @@
                             android:layout_marginStart="8dp"
                             app:icon="@drawable/ic_edit"
                             app:iconTint="@color/white"
-                            android:contentDescription="Cambiar Tema" />
+                            android:contentDescription="@string/label_change_theme" />
                     </LinearLayout>
 
                     <!-- Next Appoint Card Floating -->
@@ -213,7 +213,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginHorizontal="24dp"
-                    android:layout_marginTop="-28dp"
+                    android:layout_marginTop="16dp"
                     app:cardBackgroundColor="@color/glass_white"
                     app:cardCornerRadius="28dp"
                     app:cardElevation="4dp"
@@ -484,7 +484,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="FICHA MÉDICA DIGITAL"
+                            android:text="@string/title_medical_id"
                             android:textColor="@color/white"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -498,7 +498,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:text="Grupo: O+"
+                            android:text="@string/label_medical_id_blood"
                             android:textColor="@color/white"
                             android:textSize="18sp"
                             android:textStyle="bold"
@@ -510,7 +510,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Alergias: Penicilina, Nueces"
+                            android:text="@string/label_medical_id_allergies"
                             android:textColor="#B3FFFFFF"
                             android:textSize="13sp"
                             app:layout_constraintTop_toBottomOf="@id/tvIdBloodType"
@@ -522,7 +522,7 @@
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="VER MÁS"
+                            android:text="@string/btn_view_more"
                             android:textColor="@color/accent"
                             android:textSize="12sp"
                             app:layout_constraintBottom_toBottomOf="parent"
@@ -625,14 +625,14 @@
                                     android:id="@+id/tvHealthStatus"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Estado: Normal"
+                                    android:text="@string/label_status_normal"
                                     android:textStyle="bold"
                                     android:textSize="14sp" />
                                 <TextView
                                     android:id="@+id/tvHealthStatusMsg"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Tus signos vitales están en rango."
+                                    android:text="@string/msg_vitals_normal"
                                     android:textSize="12sp"
                                     android:textColor="@color/text_secondary" />
                             </LinearLayout>
@@ -967,6 +967,6 @@
         app:tint="@color/white"
         app:backgroundTint="@color/primary"
         app:elevation="6dp"
-        android:contentDescription="Asistente de Voz" />
+        android:contentDescription="@string/acc_voice_assistant" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

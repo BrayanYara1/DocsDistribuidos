@@ -15,8 +15,8 @@ android {
         applicationId = "com.example.gestionturnosapp"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.3-PREMIUM"
+        versionCode = 4
+        versionName = "1.0.5-PREMIUM"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

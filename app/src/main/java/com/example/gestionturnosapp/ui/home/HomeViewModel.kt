@@ -101,9 +101,9 @@ class HomeViewModel @Inject constructor(
             healthRepository.getRecordsByType("GLUCOSE").collect { records ->
                 val latest = records.lastOrNull()?.value ?: return@collect
                 val status = when {
-                    latest < 70 -> HealthStatus("Baja", R.color.error, R.drawable.ic_emergency, "Tu glucosa está baja. Consume algo dulce.")
-                    latest > 140 -> HealthStatus("Alta", R.color.error, R.drawable.ic_emergency, "Tu glucosa está elevada. Consulta a tu médico.")
-                    else -> HealthStatus("Normal", R.color.success, R.drawable.ic_nav_calendar, "Tus niveles están óptimos.")
+                    latest < 70 -> HealthStatus(getApplication<Application>().getString(R.string.label_glucose_low), R.color.error, R.drawable.ic_emergency, getApplication<Application>().getString(R.string.msg_glucose_low))
+                    latest > 140 -> HealthStatus(getApplication<Application>().getString(R.string.label_glucose_high), R.color.error, R.drawable.ic_emergency, getApplication<Application>().getString(R.string.msg_glucose_high))
+                    else -> HealthStatus(getApplication<Application>().getString(R.string.label_status_normal), R.color.success, R.drawable.ic_nav_calendar, getApplication<Application>().getString(R.string.msg_glucose_normal))
                 }
                 _healthStatus.postValue(status)
                 updateInsights(records, "GLUCOSE")
@@ -149,12 +149,16 @@ class HomeViewModel @Inject constructor(
         val latest = records.last()
         val previous = records[records.size - 2]
         
-        val trend = if (latest.value > previous.value) "aumentando" else "disminuyendo"
+        val trend = if (latest.value > previous.value) 
+            getApplication<Application>().getString(R.string.label_trend_increasing) 
+        else 
+            getApplication<Application>().getString(R.string.label_trend_decreasing)
+            
         val diff = Math.abs(latest.value - previous.value)
         
         val insight = when(type) {
-            "GLUCOSE" -> "Tu glucosa ha estado $trend. Diferencia de ${String.format("%.1f", diff)} mg/dL."
-            "WEIGHT" -> "Tu peso ha estado $trend. ¡Sigue así!"
+            "GLUCOSE" -> getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format("%.1f", diff))
+            "WEIGHT" -> getApplication<Application>().getString(R.string.msg_insight_weight, trend)
             else -> ""
         }
         _healthInsights.postValue(insight)
@@ -275,7 +279,9 @@ class HomeViewModel @Inject constructor(
                 val sdf = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault())
                 val nuevaProximaToma = sdf.format(calendar.time)
                 
-                val medActualizado = med.copy(proximaToma = nuevaProximaToma)
+                // Reducir stock si es posible
+                val nuevoStock = if (med.stockActual > 0) med.stockActual - 1 else 0
+                val medActualizado = med.copy(proximaToma = nuevaProximaToma, stockActual = nuevoStock)
                 
                 // Actualizar en el servidor
                 medRepository.updateMedicamento(med.id, medActualizado)

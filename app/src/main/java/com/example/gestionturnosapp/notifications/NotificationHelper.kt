@@ -63,6 +63,19 @@ object NotificationHelper {
         }
     }
 
+    private fun formatAllTimesInString(input: String): String {
+        // Busca patrones HH:mm como 02:00, 14:30, etc.
+        val pattern = Regex("([01]?[0-9]|2[0-3]):([0-5][0-9])")
+        return try {
+            pattern.replace(input) { matchResult ->
+                val hora24 = matchResult.value
+                com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(hora24)
+            }
+        } catch (e: Exception) {
+            input
+        }
+    }
+
     fun showNotification(
         context: Context,
         title: String,
@@ -78,6 +91,13 @@ object NotificationHelper {
             return
         }
 
+        // 1. REFORMATEAR TODO EL TEXTO PARA USAR AM/PM (GENERAL)
+        val formattedBody = formatAllTimesInString(body)
+        
+        // 2. Obtener hora actual en formato AM/PM para el título
+        val currentTime = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date())
+        val displayTitle = if (title.contains(currentTime)) title else "$title ($currentTime)"
+
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             data?.forEach { (key, value) -> putExtra(key, value) }
@@ -90,55 +110,79 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // Usar un icono del sistema resiliente como fallback
+        // Definir colores para cada tipo
+        val color = when (channelId) {
+            CHANNEL_MEDICATION -> androidx.core.content.ContextCompat.getColor(context, R.color.accent)
+            CHANNEL_REMINDERS -> androidx.core.content.ContextCompat.getColor(context, R.color.primary)
+            else -> androidx.core.content.ContextCompat.getColor(context, R.color.secondary)
+        }
+
+        // Usar iconos del proyecto si existen, si no, fallback
         val icon = when (channelId) {
-            CHANNEL_MEDICATION -> android.R.drawable.ic_dialog_alert
+            CHANNEL_MEDICATION -> R.drawable.ic_medical_logo
+            CHANNEL_REMINDERS -> R.drawable.ic_nav_calendar
             CHANNEL_CHAT -> android.R.drawable.stat_notify_chat
-            else -> android.R.drawable.ic_dialog_info
+            else -> R.drawable.ic_medical_logo
         }
 
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(icon)
-            .setContentTitle(title)
-            .setContentText(body)
+            .setColor(color)
+            .setContentTitle(displayTitle)
+            .setContentText(formattedBody)
             .setAutoCancel(true)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
             .setContentIntent(pendingIntent)
             .setPriority(
                 if (channelId == CHANNEL_GENERAL) NotificationCompat.PRIORITY_DEFAULT 
                 else NotificationCompat.PRIORITY_HIGH
             )
             .setDefaults(NotificationCompat.DEFAULT_ALL)
-            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(formattedBody))
+            
+        // ... (resto del código igual)
 
-        // Añadir acción de "Marcar como Tomado" para medicamentos
+        // Acciones para medicamentos
         if (channelId == CHANNEL_MEDICATION && data?.get("TYPE") == "MEDICAMENTO") {
             val medId = data["MED_ID"]
+            
+            // Acción: Tomar
             val takeIntent = Intent(context, ReminderReceiver::class.java).apply {
                 action = "ACTION_TAKE_MED"
                 putExtra("MED_ID", medId)
                 putExtra("NOTIFICATION_ID", notificationId)
             }
             val takePendingIntent = PendingIntent.getBroadcast(
-                context,
-                notificationId + 1,
-                takeIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                context, notificationId + 1, takeIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
-            builder.addAction(android.R.drawable.ic_menu_edit, "MARCAR COMO TOMADO", takePendingIntent)
+            builder.addAction(R.drawable.ic_edit, context.getString(R.string.label_take), takePendingIntent)
             
+            // Acción: Posponer
             val snoozeIntent = Intent(context, ReminderReceiver::class.java).apply {
                 action = "ACTION_SNOOZE"
                 putExtra("MED_ID", medId)
                 putExtra("NOTIFICATION_ID", notificationId)
             }
             val snoozePendingIntent = PendingIntent.getBroadcast(
-                context,
-                notificationId + 2,
-                snoozeIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                context, notificationId + 2, snoozeIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
-            builder.addAction(android.R.drawable.ic_lock_idle_alarm, "POSPONER 15 MIN", snoozePendingIntent)
+            builder.addAction(R.drawable.ic_clock, context.getString(R.string.label_snooze), snoozePendingIntent)
+        }
+
+        // Acción para Turnos
+        if (channelId == CHANNEL_REMINDERS && data?.get("TYPE") == "TURNO") {
+            val turnoId = data["TURNO_ID"]
+            val viewIntent = Intent(context, MainActivity::class.java).apply {
+                putExtra("TURNO_ID", turnoId)
+                putExtra("NAVIGATE_TO", "TURNO_DETAIL")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val viewPendingIntent = PendingIntent.getActivity(
+                context, notificationId + 3, viewIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            builder.addAction(R.drawable.ic_nav_search, context.getString(R.string.title_appointment_detail), viewPendingIntent)
         }
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

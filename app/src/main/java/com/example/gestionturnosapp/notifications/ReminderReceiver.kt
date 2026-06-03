@@ -205,16 +205,16 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (nuevoStock <= med.stockMinimo && nuevoStock > 0) {
                     NotificationHelper.showNotification(
                         context,
-                        "Stock Bajo: ${med.nombre}",
-                        "Te quedan solo $nuevoStock dosis. Recuerda comprar más pronto.",
+                        context.getString(R.string.title_low_stock, med.nombre),
+                        context.getString(R.string.msg_low_stock, nuevoStock),
                         NotificationHelper.CHANNEL_GENERAL,
                         notificationId = (medId + "_stock").hashCode()
                     )
                 } else if (nuevoStock == 0) {
                     NotificationHelper.showNotification(
                         context,
-                        "¡Sin Stock!: ${med.nombre}",
-                        "Has agotado las existencias de este medicamento.",
+                        context.getString(R.string.title_no_stock, med.nombre),
+                        context.getString(R.string.msg_no_stock),
                         NotificationHelper.CHANNEL_GENERAL,
                         notificationId = (medId + "_stock").hashCode()
                     )

@@ -5,24 +5,28 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Sombra sutil debajo del logo -->
+    <!-- Sombra de contacto suave (Efecto Elevación) -->
     <path
-        android:fillColor="#20000000"
-        android:pathData="M54,82 C54,82 24,65 24,43 C24,30 35,24 44,30 L54,38 L64,30 C73,24 84,30 84,43 C84,65 54,82 54,82 Z" />
+        android:fillColor="#25000000"
+        android:pathData="M34,44 L74,44 L74,64 L34,64 Z M44,34 L64,34 L64,74 L44,74 Z" />
 
-    <!-- Corazón Blanco (Contraste sobre fondo azul de la base) -->
+    <!-- Cruz Médica Moderna (Minimalista) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,80 C54,80 24,63 24,41 C24,28 35,22 44,28 L54,36 L64,28 C73,22 84,28 84,41 C84,63 54,80 54,80 Z" />
+        android:pathData="M32,42 L76,42 L76,66 L32,66 Z M42,32 L66,32 L66,76 L42,76 Z" />
 
-    <!-- Cruz Médica Azul (Identidad) -->
+    <!-- Línea de Pulso Estilizada (Cuidado de Precisión) -->
     <path
-        android:fillColor="#2563EB"
-        android:pathData="M49,40 L59,40 L59,46 L65,46 L65,56 L59,56 L59,62 L49,62 L49,56 L43,56 L43,46 L49,46 Z" />
+        android:fillAlpha="0.8"
+        android:strokeColor="#0EA5E9"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M35,54 L44,54 L48,46 L54,62 L58,54 L73,54" />
 
-    <!-- Punto Ámbar (Acento Vital) -->
+    <!-- Punto de Vitalidad (Brand Identity) -->
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M52,49 L56,49 L56,53 L52,53 Z" />
+        android:fillColor="#F43F5E"
+        android:pathData="M52,52m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
 
 </vector>

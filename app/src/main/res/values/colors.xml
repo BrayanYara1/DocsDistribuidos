@@ -1,52 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta Modern Medical "Ocean & Mint" -->
-    <color name="primary">#0891B2</color> <!-- Cyan 600 - Confianza y calma -->
-    <color name="primary_variant">#0E7490</color>
+    <!-- Palette "Luminous & Fresh" - Bright, Airy, Modern -->
+    <color name="primary">#0EA5E9</color> <!-- Sky 500 - Bright & Luminous Blue -->
+    <color name="primary_variant">#0284C7</color>
     <color name="on_primary">#FFFFFF</color>
 
-    <color name="accent">#10B981</color> <!-- Emerald 500 - Salud y frescura -->
-    <color name="secondary">#6366F1</color> <!-- Indigo 500 - Tecnología -->
+    <color name="accent">#F43F5E</color> <!-- Rose 500 - Energetic Pop -->
+    <color name="secondary">#6366F1</color> <!-- Indigo 500 - Modern Accent -->
     <color name="on_secondary">#FFFFFF</color>
 
-    <!-- Backgrounds -->
-    <color name="background">#F0FDF4</color> <!-- Mint light - Muy relajante -->
-    <color name="surface">#FFFFFF</color>
+    <!-- Backgrounds (Very Light) -->
+    <color name="background">#FFFFFF</color>
+    <color name="surface">#F0F9FF</color> <!-- Lightest Blue Surface -->
     <color name="on_background">#0F172A</color>
     <color name="on_surface">#1E293B</color>
 
     <!-- States -->
-    <color name="success">#059669</color>
+    <color name="success">#10B981</color>
     <color name="warning">#F59E0B</color>
-    <color name="error">#E11D48</color>
-    <color name="outline">#E2E8F0</color>
+    <color name="error">#EF4444</color>
+    <color name="outline">#E0F2FE</color>
 
     <!-- Typography -->
-    <color name="text_primary">#0F172A</color>
+    <color name="text_primary">#1E293B</color>
     <color name="text_secondary">#475569</color>
     <color name="text_tertiary">#94A3B8</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- Containers -->
-    <color name="primary_container">#CFFAFE</color>
-    <color name="on_primary_container">#083344</color>
+    <!-- Containers (Vibrant but soft) -->
+    <color name="primary_container">#E0F2FE</color>
+    <color name="on_primary_container">#0369A1</color>
     <color name="secondary_container">#EEF2FF</color>
-    <color name="on_secondary_container">#312E81</color>
-    <color name="accent_container">#DCFCE7</color>
-    <color name="on_accent_container">#064E3B</color>
+    <color name="on_secondary_container">#4F46E5</color>
+    <color name="accent_container">#FFF1F2</color>
+    <color name="on_accent_container">#E11D48</color>
     <color name="on_error">#FFFFFF</color>
 
     <color name="icon_container_blue">#E0F2FE</color>
-    <color name="icon_container_cyan">#ECFEFF</color>
+    <color name="icon_container_cyan">#CFFAFE</color>
     <color name="icon_container_purple">#F5F3FF</color>
-    <color name="icon_container_red">#FFF1F2</color>
+    <color name="icon_container_red">#FFE4E6</color>
 
     <!-- Chat -->
-    <color name="chat_bubble_me">#0891B2</color>
+    <color name="chat_bubble_me">#0EA5E9</color>
     <color name="chat_bubble_other">#F1F5F9</color>
-    <color name="chat_text_other">#0F172A</color>
+    <color name="chat_text_other">#1E293B</color>
 
     <!-- Appointment Status -->
     <color name="status_pending_bg">#FEF3C7</color>
@@ -57,12 +57,12 @@
     <color name="status_cancelled_text">#991B1B</color>
 
     <!-- Glassmorphism & Modern UI -->
-    <color name="glass_white">#CCFFFFFF</color>
-    <color name="glass_stroke">#66FFFFFF</color>
-    <color name="soft_blue">#E0F2FE</color>
-    <color name="vibrant_blue">#0EA5E9</color>
+    <color name="glass_white">#F2FFFFFF</color>
+    <color name="glass_stroke">#E2E8F0</color>
+    <color name="soft_blue">#F0F9FF</color>
+    <color name="vibrant_blue">#3B82F6</color>
     <color name="vibrant_purple">#8B5CF6</color>
-    <color name="gold_accent">#FACC15</color>
+    <color name="gold_accent">#F59E0B</color>
     <color name="premium_bronze">#D97706</color>
     <color name="premium_silver">#94A3B8</color>
 </resources>

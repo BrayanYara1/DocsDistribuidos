@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Salud Activa Pro</string>
+    <string name="app_name">Salud Activa Elite</string>
 
     <string name="login_welcome_subtitle">Tu salud, en un solo toque</string>
     <string name="login_card_title">INICIAR SESIÓN</string>
@@ -39,6 +39,8 @@
     <string name="title_medical_recommendation">Recomendación Médica</string>
     <string name="title_today_medication">Medicación de Hoy</string>
     <string name="label_add_short">AGREGAR</string>
+    <string name="label_take">TOMAR</string>
+    <string name="label_snooze">POSPONER</string>
     <string name="label_specialists">Especialistas</string>
     <string name="label_studies_short">Estudios</string>
     <string name="label_help_short">Ayuda</string>
@@ -49,7 +51,7 @@
     <string name="title_quick_actions">Acciones Rápidas</string>
     <string name="label_share_health">Compartir Salud</string>
     <string name="title_my_services">Mis Servicios</string>
-    <string name="menu_request_appointment">Agendar una cita</string>
+    <string name="menu_request_appointment">Cita</string>
     <string name="menu_my_appointments">Turnos</string>
     <string name="menu_home">Inicio</string>
     <string name="menu_profile">Perfil</string>
@@ -113,7 +115,7 @@
     <string name="msg_logout_confirm">¿Estás seguro de que quieres salir?</string>
     <string name="btn_yes">Sí, salir</string>
     <string name="btn_cancel">Cancelar</string>
-    <string name="version_info">Salud Activa v1.0.3 Premium</string>
+    <string name="version_info">Salud Activa v1.0.5 Premium</string>
     <string name="loading_user">Cargando usuario…</string>
     <string name="btn_upload_study">SUBIR ESTUDIO</string>
     <string name="msg_no_studies">No tienes estudios registrados</string>
@@ -136,9 +138,9 @@
     <string name="title_delete_study">Eliminar Estudio</string>
     <string name="title_delete_medication">Eliminar Medicamento</string>
     <string name="title_reminder_medication">Hora de tu Medicación</string>
-    <string name="msg_reminder_medication">Toma ahora: %1$s (%2$s)</string>
+    <string name="msg_reminder_medication">Toma ahora: %1$s (%2$s) programada para las %3$s</string>
     <string name="title_reminder_appointment">Recordatorio de Turno</string>
-    <string name="msg_reminder_appointment">Cita con %1$s en 1 hora.</string>
+    <string name="msg_reminder_appointment">Cita con %1$s hoy a las %2$s.</string>
     <string name="msg_cancel_success">Turno cancelado con éxito</string>
     <string name="msg_invalid_phone">Ingresa un número válido</string>
     <string name="msg_no_mail_app">No hay app de correo instalada</string>
@@ -382,6 +384,8 @@
     <string name="label_height_adjustment">Ajustar altura</string>
     <string name="btn_quick_symptom">¿Te sientes mal? Anótalo aquí</string>
     <string name="label_hydration_reminders">Recordatorios de Hidratación</string>
+    <string name="title_hydration_reminder">💧 ¡Hora de Hidratarse!</string>
+    <string name="msg_hydration_reminder">Beber agua mantiene tu cuerpo sano y tu mente alerta.</string>
     <string name="msg_hydration_on">Recordatorios de agua activados</string>
     <string name="msg_hydration_off">Recordatorios de agua desactivados</string>
     <string name="label_hydration_tracker">Hidratación</string>
@@ -405,4 +409,40 @@
     <string name="premium_vault_title">Bóveda de Estudios Protegida</string>
     <string name="label_adherence_format">Cumplimiento: %1$d%%</string>
     <string name="msg_adherence_tip">Tu adherencia es baja. Te recomendamos activar las notificaciones de posponer (snooze).</string>
+    <string name="title_low_stock">⚠️ Stock Bajo: %1$s</string>
+    <string name="msg_low_stock">Te quedan solo %1$d dosis. Recuerda comprar más pronto.</string>
+    <string name="title_no_stock">🚨 ¡Sin Stock!: %1$s</string>
+    <string name="msg_no_stock">Has agotado las existencias de este medicamento.</string>
+    <string name="label_score_format">Score: %1$d/100</string>
+    <string name="label_health_score_format">Health Score: %1$d/100</string>
+    <string name="msg_today_appointment_greeting">¡Hola %1$s! Tienes una cita hoy.</string>
+    <string name="title_medical_id">Ficha Médica Digital</string>
+    <string name="label_medical_id_blood">Grupo Sanguíneo: O+</string>
+    <string name="label_medical_id_allergies">Alergias: Penicilina, Nueces</string>
+    <string name="label_medical_id_conditions">Condiciones: Asma Leve</string>
+    <string name="label_medical_id_emergency">Contacto de Emergencia: +54 9 11 1234-5678 (Madre)</string>
+    <string name="btn_close">Cerrar</string>
+    <string name="btn_edit">Editar</string>
+    <string name="msg_generating_pdf">Generando reporte PDF...</string>
+    <string name="label_dr_prefix">Dr. %1$s</string>
+    <string name="label_unit_mmhg">mmHg</string>
+    <string name="label_voice_prompt">Dime una acción (ej: \'Agendar turno\', \'Ver medicinas\')</string>
+    <string name="msg_voice_not_supported">Tu dispositivo no soporta reconocimiento de voz</string>
+    <string name="msg_voice_not_recognized">Comando no reconocido: %1$s</string>
+    <string name="msg_voice_water_added">Agua agregada por comando de voz</string>
+    <string name="msg_no_calendar_app">No se encontró una aplicación de calendario instalada</string>
+    <string name="label_change_theme">Cambiar Tema</string>
+    <string name="btn_view_more">VER MÁS</string>
+    <string name="label_status_normal">Estado: Normal</string>
+    <string name="msg_vitals_normal">Tus signos vitales están en rango.</string>
+    <string name="acc_voice_assistant">Asistente de Voz</string>
+    <string name="label_glucose_low">Baja</string>
+    <string name="label_glucose_high">Alta</string>
+    <string name="msg_glucose_low">Tu glucosa está baja. Consume algo dulce.</string>
+    <string name="msg_glucose_high">Tu glucosa está elevada. Consulta a tu médico.</string>
+    <string name="msg_glucose_normal">Tus niveles están óptimos.</string>
+    <string name="label_trend_increasing">aumentando</string>
+    <string name="label_trend_decreasing">disminuyendo</string>
+    <string name="msg_insight_glucose">Tu glucosa ha estado %1$s. Diferencia de %2$s mg/dL.</string>
+    <string name="msg_insight_weight">Tu peso ha estado %1$s. ¡Sigue así!</string>
 </resources>
