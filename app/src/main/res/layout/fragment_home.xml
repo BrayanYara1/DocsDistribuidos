@@ -907,12 +907,15 @@
                         android:orientation="vertical"
                         android:padding="20dp">
 
-                        <RelativeLayout
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content">
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_weight="1"
                                 android:text="@string/title_today_medication"
                                 android:textColor="@color/text_primary"
                                 android:textStyle="bold"
@@ -921,13 +924,18 @@
                                 android:id="@+id/btnAddMedHome"
                                 style="@style/Widget.Material3.Button.TextButton"
                                 android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:layout_alignParentEnd="true"
+                                android:layout_height="wrap_content"
+                                android:minHeight="0dp"
+                                android:paddingVertical="4dp"
+                                android:paddingHorizontal="8dp"
                                 android:text="@string/label_add_short"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
                                 app:icon="@drawable/ic_add_circle"
-                                app:iconSize="14dp" />
-                        </RelativeLayout>
+                                app:iconSize="20dp"
+                                app:iconPadding="4dp"
+                                app:iconTint="@color/primary" />
+                        </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/layoutMedication"
