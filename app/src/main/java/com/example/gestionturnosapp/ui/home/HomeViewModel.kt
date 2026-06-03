@@ -183,7 +183,7 @@ class HomeViewModel @Inject constructor(
     private fun updateInsights(records: List<HealthRecord>, type: String) {
         if (records.size < 2) {
             if (type == "WEIGHT" && records.isNotEmpty()) {
-                _healthInsights.postValue("Primer registro de peso guardado. ¡Sigue controlándote!")
+                _healthInsights.postValue(getApplication<Application>().getString(R.string.msg_first_weight_record))
             }
             return
         }
@@ -203,7 +203,7 @@ class HomeViewModel @Inject constructor(
             }
             "WEIGHT" -> {
                 val trend = if (latest.value > previous.value) "aumentado" else "disminuido"
-                "Tu peso ha $trend ${String.format(java.util.Locale.US, "%.1f", diff)} kg desde el último control."
+                getApplication<Application>().getString(R.string.msg_weight_trend, trend, String.format(java.util.Locale.US, "%.1f", diff))
             }
             else -> ""
         }

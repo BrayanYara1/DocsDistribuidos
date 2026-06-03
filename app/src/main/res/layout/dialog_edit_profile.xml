@@ -61,7 +61,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Grupo Sanguíneo (ej: O+)"
+            android:hint="@string/label_blood_type_hint"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             app:startIconDrawable="@drawable/ic_medical_logo">
 
@@ -75,7 +75,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Alergias"
+            android:hint="@string/label_allergies_hint"
             android:layout_marginTop="12dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             app:startIconDrawable="@android:drawable/ic_dialog_info">
@@ -90,7 +90,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Condiciones Médicas"
+            android:hint="@string/label_conditions_hint"
             android:layout_marginTop="12dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             app:startIconDrawable="@drawable/ic_emergency">
@@ -105,7 +105,7 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Contacto de Emergencia"
+            android:hint="@string/label_emergency_contact_hint"
             android:layout_marginTop="12dp"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             app:startIconDrawable="@android:drawable/ic_menu_myplaces">

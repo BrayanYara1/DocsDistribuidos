@@ -38,12 +38,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 
 @AndroidEntryPoint
-class HomeFragment : Fragment() {
+class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: HomeViewModel by viewModels()
+
+    private var tts: android.speech.tts.TextToSpeech? = null
+    private var isTtsReady = false
 
     @Inject
     lateinit var userManager: UserManager
@@ -59,6 +62,9 @@ class HomeFragment : Fragment() {
 
     @Inject
     lateinit var emergencyManager: com.example.gestionturnosapp.util.EmergencyManager
+
+    @Inject
+    lateinit var smartAssistant: com.example.gestionturnosapp.util.SmartAssistant
 
     private val requestEmergencyPermissions = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
@@ -81,9 +87,24 @@ class HomeFragment : Fragment() {
 
     private fun processVoiceCommand(command: String) {
         val cmd = command.lowercase()
+        
+        // Obtener respuesta contextual de la IA para hablarla
+        val response = smartAssistant.generateResponse(
+            query = cmd,
+            turnos = viewModel.allTurnos.value ?: emptyList(),
+            meds = viewModel.medicamentos.value ?: emptyList(),
+            records = (viewModel.weightRecords.value ?: emptyList()) + (viewModel.glucoseRecords.value ?: emptyList()) + (viewModel.bloodPressureRecords.value ?: emptyList())
+        )
+        
+        speak(response)
+
         when {
             cmd.contains("turno") || cmd.contains("cita") -> {
-                findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+                if (cmd.contains("nuevo") || cmd.contains("agendar") || cmd.contains("solicitar")) {
+                    findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+                } else {
+                    findNavController().navigate(R.id.action_homeFragment_to_turnosListFragment)
+                }
             }
             cmd.contains("medicamento") || cmd.contains("pastilla") -> {
                 findNavController().navigate(R.id.action_homeFragment_to_medicamentosFragment)
@@ -99,7 +120,7 @@ class HomeFragment : Fragment() {
                 Snackbar.make(binding.root, getString(R.string.msg_voice_water_added), Snackbar.LENGTH_SHORT).show()
             }
             else -> {
-                Toast.makeText(requireContext(), getString(R.string.msg_voice_not_recognized, command), Toast.LENGTH_SHORT).show()
+                // Ya se habló la respuesta genérica de la IA arriba
             }
         }
     }
@@ -120,10 +141,26 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        tts = android.speech.tts.TextToSpeech(requireContext(), this)
         setupUI()
         setupObservers()
         applyEntranceAnimations()
         startEmergencyPulse()
+    }
+
+    override fun onInit(status: Int) {
+        if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+            val result = tts?.setLanguage(java.util.Locale.getDefault())
+            if (result != android.speech.tts.TextToSpeech.LANG_MISSING_DATA && result != android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
+                isTtsReady = true
+            }
+        }
+    }
+
+    private fun speak(text: String) {
+        if (isTtsReady) {
+            tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
+        }
     }
 
     private fun startEmergencyPulse() {
@@ -275,6 +312,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun startVoiceRecognition() {
+        speak(getString(R.string.msg_voice_intro))
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault())
@@ -443,7 +481,8 @@ class HomeFragment : Fragment() {
         viewModel.healthStreak.observe(viewLifecycleOwner) { streak ->
             if (streak > 0) {
                 binding.tvHealthStreak.isVisible = true
-                binding.tvHealthStreak.text = "🔥 $streak ${if (streak == 1) "día" else "días"}"
+                val dayLabel = if (streak == 1) getString(R.string.day_singular) else getString(R.string.day_plural)
+                binding.tvHealthStreak.text = getString(R.string.label_streak_format, streak, dayLabel)
                 // Animación de entrada para la racha
                 binding.tvHealthStreak.scaleX = 0f
                 binding.tvHealthStreak.scaleY = 0f
@@ -704,6 +743,8 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        tts?.stop()
+        tts?.shutdown()
         _binding = null
     }
 }

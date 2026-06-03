@@ -35,11 +35,9 @@ class SmartAssistant @Inject constructor(
                     .minByOrNull { "${it.fecha} ${it.hora}" }
 
                 if (next != null) {
-                    context.getString(R.string.ai_next_appointment, 
-                        next.especialidad ?: context.getString(R.string.label_default_specialty), 
-                        next.doctor ?: context.getString(R.string.label_default_doctor), 
-                        next.fecha, 
-                        next.hora)
+                    val displayDate = DateUtils.formatDisplayDate(context, next.fecha)
+                    val displayTime = DateUtils.formatDisplayTime(next.hora)
+                    "Tu próxima cita es de ${next.especialidad ?: "Consulta"} con el ${next.doctor ?: "Doctor"} para el día $displayDate a las $displayTime."
                 } else {
                     context.getString(R.string.ai_no_appointments)
                 }

@@ -454,6 +454,14 @@
     <string name="msg_glucose_normal">Tus niveles están óptimos.</string>
     <string name="label_trend_increasing">aumentando</string>
     <string name="label_trend_decreasing">disminuyendo</string>
-    <string name="msg_insight_glucose">Tu glucosa ha estado %1$s. Diferencia de %2$s mg/dL.</string>
-    <string name="msg_insight_weight">Tu peso ha estado %1$s. ¡Sigue así!</string>
+    <string name="label_blood_type_hint">Grupo Sanguíneo (ej: O+)</string>
+    <string name="label_allergies_hint">Alergias</string>
+    <string name="label_conditions_hint">Condiciones Médicas</string>
+    <string name="label_emergency_contact_hint">Contacto de Emergencia</string>
+    <string name="msg_first_weight_record">Primer registro de peso guardado. ¡Sigue controlándote!</string>
+    <string name="msg_weight_trend">Tu peso ha %1$s %2$s kg desde el último control.</string>
+    <string name="label_streak_format">🔥 %1$d %2$s</string>
+    <string name="day_singular">día</string>
+    <string name="day_plural">días</string>
+    <string name="msg_voice_intro">Soy tu asistente de Salud Activa. ¿En qué te ayudo?</string>
 </resources>
