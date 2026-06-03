@@ -14,7 +14,7 @@
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:layout_width="match_parent"
-            android:layout_height="220dp"
+            android:layout_height="240dp"
             app:contentScrim="@color/primary"
             app:layout_scrollFlags="scroll|exitUntilCollapsed"
             app:titleEnabled="false">
@@ -42,10 +42,10 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/dateContainerDetail"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
                     android:transitionName="date_container_shared"
-                    app:cardCornerRadius="20dp"
+                    app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="@color/glass_white"
                     app:strokeColor="@color/glass_stroke"
@@ -61,8 +61,8 @@
                             android:id="@+id/tvDetailDia"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/white"
-                            android:textSize="20sp"
+                            android:textColor="@color/primary"
+                            android:textSize="22sp"
                             android:textStyle="bold"
                             tools:text="24" />
 
@@ -70,8 +70,8 @@
                             android:id="@+id/tvDetailMes"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/white"
-                            android:textSize="11sp"
+                            android:textColor="@color/primary"
+                            android:textSize="12sp"
                             android:textStyle="bold"
                             android:textAllCaps="true"
                             tools:text="MAY" />
@@ -81,28 +81,28 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="20dp"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/tvDetailTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/title_appointment_detail"
+                        android:text="Detalle de Cita"
                         android:textColor="@color/white"
-                        android:textSize="22sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvDetailStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:background="@drawable/bg_icon_container_white"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="2dp"
-                        android:text="@string/status_pending"
-                        android:textColor="@color/primary"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="4dp"
+                        android:text="PENDIENTE"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -114,6 +114,8 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginTop="-30dp"
+        android:background="@drawable/bg_window_soft"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -124,168 +126,203 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDetail"
-                style="@style/Widget.App.Card"
-                android:transitionName="appointment_card_transition"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="30dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="24dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Patient Info -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/label_patient"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.1"/>
+                        android:gravity="center_vertical">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_nav_profile"
+                            app:tint="@color/primary" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:text="PACIENTE"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1"/>
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvDetailNombre"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:transitionName="patient_name_detail"
-                        android:text="@string/hint_patient_name"
+                        android:layout_marginStart="36dp"
+                        android:layout_marginTop="4dp"
+                        tools:text="Andy B."
                         android:textColor="@color/text_primary"
                         android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="20dp" />
+                        android:textStyle="bold" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:background="@color/outline"
-                        android:layout_marginBottom="20dp"/>
+                        android:layout_marginVertical="20dp"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Date/Time Info -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/label_date_time"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.1"/>
+                        android:gravity="center_vertical">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_clock"
+                            app:tint="@color/secondary" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:text="FECHA Y HORA"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1"/>
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvDetailFechaHora"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        tools:text="20 Octubre, 2023 - 10:30 AM"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp"
+                        android:layout_marginStart="36dp"
                         android:layout_marginTop="4dp"
-                        android:layout_marginBottom="20dp" />
+                        tools:text="20 Octubre, 2023 • 10:30 AM"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:background="@color/outline"
-                        android:layout_marginBottom="20dp"/>
+                        android:layout_marginVertical="20dp"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Reason Info -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/label_reason"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.1"/>
+                        android:gravity="center_vertical">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_medical_logo"
+                            app:tint="@color/accent" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:text="MOTIVO"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1"/>
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvDetailMotivo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        tools:text="Chequeo general preventivo de rutina."
+                        android:layout_marginStart="36dp"
+                        android:layout_marginTop="4dp"
+                        tools:text="Chequeo general preventivo."
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:layout_marginTop="4dp" />
+                        android:textSize="16sp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Acciones Rápidas Modernas -->
+            <!-- Acciones Rápidas Bento Style -->
             <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:columnCount="2"
-                android:alignmentMode="alignMargins">
+                android:columnCount="2">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddToCalendar"
-                    style="@style/Widget.Material3.Button.ElevatedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="60dp"
                     android:layout_columnWeight="1"
-                    android:layout_margin="4dp"
-                    android:text="@string/acc_add_calendar"
+                    android:layout_margin="6dp"
+                    android:text="Calendario"
                     android:textSize="12sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_nav_calendar" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnShareTurno"
-                    style="@style/Widget.Material3.Button.ElevatedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="60dp"
                     android:layout_columnWeight="1"
-                    android:layout_margin="4dp"
-                    android:text="@string/acc_share_details"
+                    android:layout_margin="6dp"
+                    android:text="Compartir"
                     android:textSize="12sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_share" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMap"
-                    style="@style/Widget.Material3.Button.ElevatedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="60dp"
                     android:layout_columnWeight="1"
-                    android:layout_margin="4dp"
-                    android:text="@string/acc_open_map"
+                    android:layout_margin="6dp"
+                    android:text="Ubicación"
                     android:textSize="12sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_map" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSetReminder"
-                    style="@style/Widget.Material3.Button.ElevatedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="60dp"
                     android:layout_columnWeight="1"
-                    android:layout_margin="4dp"
-                    android:text="@string/acc_set_reminder"
+                    android:layout_margin="6dp"
+                    android:text="Recordatorio"
                     android:textSize="12sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_clock" />
             </GridLayout>
 
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVolver"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="60dp"
                 android:layout_marginTop="32dp"
-                android:orientation="vertical">
+                android:text="VOLVER AL LISTADO"
+                android:textStyle="bold"
+                app:cornerRadius="18dp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnVolver"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="@string/btn_back_to_list"
-                    app:cornerRadius="16dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCancelarTurno"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/title_delete_appointment"
-                    android:textColor="@color/error"
-                    app:icon="@drawable/ic_delete"
-                    app:iconTint="@color/error" />
-
-            </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelarTurno"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:text="CANCELAR CITA"
+                android:textColor="@color/error"
+                android:textStyle="bold"
+                app:icon="@drawable/ic_delete"
+                app:iconTint="@color/error" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

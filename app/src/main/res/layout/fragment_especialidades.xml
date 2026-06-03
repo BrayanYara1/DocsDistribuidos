@@ -14,9 +14,10 @@
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:layout_width="match_parent"
-            android:layout_height="220dp"
+            android:layout_height="260dp"
             app:contentScrim="@color/primary"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed">
+            app:layout_scrollFlags="scroll|exitUntilCollapsed"
+            app:titleEnabled="false">
 
             <View
                 android:layout_width="match_parent"
@@ -42,26 +43,27 @@
                     android:id="@+id/tvTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/menu_specialties"
+                    android:text="Nuestros Especialistas"
                     android:textColor="@color/white"
-                    android:textSize="28sp"
+                    android:textSize="30sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/subtitle_specialties"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="14sp" />
+                    android:layout_marginTop="6dp"
+                    android:text="Encuentra el cuidado que necesitas"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="15sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp"
-                    app:strokeWidth="0dp">
+                    android:layout_marginTop="20dp"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="8dp"
+                    app:strokeWidth="0dp"
+                    app:cardBackgroundColor="@color/glass_white">
 
                     <androidx.appcompat.widget.SearchView
                         android:id="@+id/searchViewEspecialidades"
@@ -69,7 +71,8 @@
                         android:layout_height="wrap_content"
                         app:iconifiedByDefault="false"
                         app:queryBackground="@android:color/transparent"
-                        app:queryHint="@string/hint_search_specialty" />
+                        app:queryHint="Buscar especialidad..."
+                        app:searchIcon="@drawable/ic_nav_search" />
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
@@ -81,11 +84,18 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:padding="12dp"
+        android:padding="16dp"
         android:layoutAnimation="@anim/layout_animation_fall_down"
         app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         app:spanCount="2"
         tools:listitem="@layout/item_especialidad" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

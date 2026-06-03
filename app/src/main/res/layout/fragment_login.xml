@@ -9,12 +9,13 @@
     <View
         android:id="@+id/headerBg"
         android:layout_width="match_parent"
-        android:layout_height="320dp"
+        android:layout_height="360dp"
         android:background="@drawable/bg_main_gradient" />
 
     <View
+        android:id="@+id/headerCurve"
         android:layout_width="match_parent"
-        android:layout_height="100dp"
+        android:layout_height="120dp"
         android:background="@drawable/bg_header_curved"
         app:layout_anchor="@id/headerBg"
         app:layout_anchorGravity="bottom" />
@@ -32,68 +33,71 @@
             android:padding="32dp">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:layout_marginTop="48dp"
-                app:cardCornerRadius="50dp"
-                app:cardElevation="12dp"
-                app:strokeWidth="0dp">
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:layout_marginTop="56dp"
+                app:cardCornerRadius="55dp"
+                app:cardElevation="16dp"
+                app:strokeWidth="4dp"
+                app:strokeColor="@color/white">
 
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="20dp"
-                    android:src="@drawable/ic_medical_logo" />
+                    android:padding="24dp"
+                    android:src="@drawable/ic_medical_logo"
+                    app:tint="@color/primary" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/app_name"
+                android:layout_marginTop="20dp"
+                android:text="SaludActiva"
                 android:textColor="@color/white"
-                android:textSize="32sp"
-                android:textStyle="bold" />
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:letterSpacing="-0.02" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="40dp"
-                android:text="@string/login_welcome_subtitle"
-                android:textColor="#B3FFFFFF"
-                android:textSize="@dimen/text_size_subtitle" />
+                android:layout_marginBottom="48dp"
+                android:text="Inicia sesión para continuar"
+                android:textColor="#D9FFFFFF"
+                android:textSize="16sp" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardElevation="8dp">
+                app:cardCornerRadius="32dp"
+                app:cardElevation="10dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="28dp">
+                    android:padding="32dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="28dp"
-                        android:text="@string/login_card_title"
-                        android:textColor="@color/text_primary"
-                        android:textSize="@dimen/text_size_body"
+                        android:layout_marginBottom="24dp"
+                        android:text="BIENVENIDO DE NUEVO"
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="11sp"
                         android:textStyle="bold"
-                        android:letterSpacing="0.1" />
+                        android:letterSpacing="0.15" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilEmail"
                         style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="@string/hint_email"
+                        android:hint="Correo Electrónico"
                         app:startIconDrawable="@android:drawable/ic_dialog_email"
                         app:startIconTint="@color/primary">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etEmail"
                             android:layout_width="match_parent"
@@ -107,12 +111,11 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:hint="@string/hint_password"
+                        android:hint="Contraseña"
                         app:passwordToggleEnabled="true"
                         app:passwordToggleTint="@color/primary"
                         app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
                         app:startIconTint="@color/primary">
-
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPassword"
                             android:layout_width="match_parent"
@@ -122,46 +125,44 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
-                        style="@style/Widget.App.Button"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="60dp"
                         android:layout_marginTop="32dp"
-                        android:text="@string/btn_login" />
+                        android:text="INGRESAR"
+                        android:textStyle="bold"
+                        app:cornerRadius="18dp" />
 
-                    <ImageButton
-                        android:id="@+id/btnBiometricLogin"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_gravity="center"
-                        android:layout_marginTop="16dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_nav_profile"
-                        android:visibility="gone"
-                        app:tint="@color/primary"
-                        tools:visibility="visible" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/tvGoToRegister"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/go_to_register"
-                        android:textColor="@color/primary" />
-
-                    <ProgressBar
-                        android:id="@+id/progressBar"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_gravity="center"
-                        android:layout_marginTop="16dp"
-                        android:visibility="gone" />
+                        android:layout_marginTop="24dp"
+                        android:gravity="center">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="¿No tienes cuenta?"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/tvGoToRegister"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Regístrate"
+                            android:textColor="@color/primary"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="8dp" />
+                    </LinearLayout>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="24dp"
+                android:visibility="gone" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
