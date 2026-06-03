@@ -63,8 +63,6 @@
                                 android:textColor="@color/white"
                                 android:textSize="32sp"
                                 android:textStyle="bold"
-                                android:letterSpacing="-0.04"
-                                android:lineSpacingExtra="-4dp"
                                 tools:text="Hola, Andy" />
 
                             <ImageView
@@ -692,6 +690,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
                                     android:text="@string/label_weight_unit"
                                     android:textSize="11sp"
                                     android:textColor="@color/text_secondary"/>
@@ -719,6 +718,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
                                     android:text="@string/label_glucose_unit"
                                     android:textSize="11sp"
                                     android:textColor="@color/text_secondary"/>
@@ -746,6 +746,7 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
                                     android:text="@string/label_pressure_unit"
                                     android:textSize="11sp"
                                     android:textColor="@color/text_secondary"/>
