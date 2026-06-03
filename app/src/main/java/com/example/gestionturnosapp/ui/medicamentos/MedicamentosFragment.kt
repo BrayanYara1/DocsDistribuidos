@@ -1,8 +1,5 @@
 package com.example.gestionturnosapp.ui.medicamentos
 
-import android.app.AlarmManager
-import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -53,15 +50,18 @@ class MedicamentosFragment : Fragment() {
         }
     }
 
+    @javax.inject.Inject
+    lateinit var reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
+
     private fun analyzeLabel(uri: android.net.Uri) {
-        Toast.makeText(context, "Analizando etiqueta con IA...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, getString(R.string.msg_analyzing_label), Toast.LENGTH_SHORT).show()
         com.example.gestionturnosapp.util.MedicineScanner.scanLabel(requireContext(), uri) { name, dose ->
             if (name != null) {
                 binding.etMedName.setText(name)
                 binding.etMedDose.setText(dose)
-                com.google.android.material.snackbar.Snackbar.make(binding.root, "Información extraída: $name", com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
+                com.google.android.material.snackbar.Snackbar.make(binding.root, getString(R.string.msg_info_extracted, name), com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "No se pudo leer la etiqueta", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, getString(R.string.msg_label_read_error), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -141,10 +141,10 @@ class MedicamentosFragment : Fragment() {
         binding.btnScanMed.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Escanear Medicamento")
-                .setMessage("Selecciona una opción para capturar la etiqueta.")
-                .setPositiveButton("Cámara") { _, _ -> cameraLauncher.launch(null) }
-                .setNeutralButton("Galería") { _, _ -> scanLauncher.launch("image/*") }
+                .setTitle(R.string.title_scan_medication)
+                .setMessage(R.string.msg_scan_med_desc)
+                .setPositiveButton(R.string.btn_camera) { _, _ -> cameraLauncher.launch(null) }
+                .setNeutralButton(R.string.btn_gallery) { _, _ -> scanLauncher.launch("image/*") }
                 .show()
         }
 
@@ -226,8 +226,8 @@ class MedicamentosFragment : Fragment() {
             when (resource) {
                 is Resource.Success -> {
                     Toast.makeText(context, getString(R.string.msg_medication_saved), Toast.LENGTH_SHORT).show()
-                    // PROGRAMAR ALERTA: Programamos una notificación para la próxima toma
-                    scheduleMedicationAlarm(resource.data)
+                    // PROGRAMAR ALERTA usando el ReminderManager centralizado
+                    reminderManager.scheduleMedicationReminder(resource.data)
                     clearFields()
                     viewModel.resetOperationState()
                 }
@@ -237,47 +237,6 @@ class MedicamentosFragment : Fragment() {
                 }
                 else -> {}
             }
-        }
-    }
-
-    private fun scheduleMedicationAlarm(med: Medicamento) {
-        try {
-            val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val timeDate = com.example.gestionturnosapp.util.DateUtils.parseTime(med.proximaToma) ?: return
-
-            val timeCalendar = Calendar.getInstance().apply { time = timeDate }
-            
-            val calendar = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, timeCalendar.get(Calendar.HOUR_OF_DAY))
-                set(Calendar.MINUTE, timeCalendar.get(Calendar.MINUTE))
-                set(Calendar.SECOND, 0)
-                
-                if (timeInMillis <= System.currentTimeMillis()) {
-                    add(Calendar.DAY_OF_YEAR, 1)
-                }
-            }
-
-            val intent = Intent(requireContext(), ReminderReceiver::class.java).apply {
-                putExtra("TITLE", getString(R.string.title_reminder_medication))
-                putExtra("MESSAGE", getString(R.string.msg_reminder_medication, med.nombre, med.dosis))
-                putExtra("TYPE", "MEDICAMENTO")
-                putExtra("NOTIFICATION_ID", med.id.hashCode())
-            }
-
-            val pendingIntent = PendingIntent.getBroadcast(
-                requireContext(),
-                med.id.hashCode(),
-                intent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
-
-            if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) && !alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-            } else {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-            }
-        } catch (e: Exception) {
-            android.util.Log.e("Medicamentos", "Error scheduling alarm", e)
         }
     }
 

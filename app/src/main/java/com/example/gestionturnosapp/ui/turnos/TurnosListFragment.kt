@@ -63,6 +63,7 @@ class TurnosListFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = TurnosAdapter(
             onTurnoClick = { turno, _ ->
+                view?.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                 val bundle = Bundle().apply {
                     putString("TURNO_ID", turno.id)
                 }
@@ -88,10 +89,12 @@ class TurnosListFragment : Fragment() {
 
     private fun setupListeners() {
         binding.fabAddTurno.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
         }
 
         binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             viewModel.fetchTurnos()
         }
 

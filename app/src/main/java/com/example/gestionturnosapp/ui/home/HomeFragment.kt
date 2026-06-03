@@ -609,9 +609,9 @@ class HomeFragment : Fragment() {
                         medView.findViewById<TextView>(R.id.tvMedName).text = getString(R.string.label_medication_format, med.nombre, med.dosis)
                         
                         val scheduleText = if (med.proximaToma.isNotBlank()) {
-                            "${med.frecuencia} • ${getString(R.string.hint_med_next)}: ${med.proximaToma}\nStock: ${med.stockActual}"
+                            "${med.frecuencia} • ${getString(R.string.hint_med_next)}: ${med.proximaToma}\n${getString(R.string.label_stock, med.stockActual)}"
                         } else {
-                            "${med.frecuencia} • Stock: ${med.stockActual}"
+                            "${med.frecuencia} • ${getString(R.string.label_stock, med.stockActual)}"
                         }
                         medView.findViewById<TextView>(R.id.tvMedSchedule).text = scheduleText
                         

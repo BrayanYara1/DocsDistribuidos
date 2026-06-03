@@ -34,9 +34,17 @@ class EspecialidadesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.refreshForLocale()
+        setupToolbar()
         setupRecyclerView()
         setupSearchView()
         setupObservers()
+    }
+
+    private fun setupToolbar() {
+        binding.toolbarEspecialidades.setNavigationOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigateUp()
+        }
     }
 
     private fun setupRecyclerView() {

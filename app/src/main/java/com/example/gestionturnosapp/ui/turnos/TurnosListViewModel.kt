@@ -32,15 +32,15 @@ class TurnosListViewModel @Inject constructor(
     val turnosResource: LiveData<Resource<List<Turno>>> = _turnosResource
     
     private val _searchQuery = MutableLiveData("")
-    val searchQuery: LiveData<String> = _searchQuery
-
     private val _filterStatus = MutableLiveData("TODOS")
-    val filterStatus: LiveData<String> = _filterStatus
 
     val filteredTurnos = MediatorLiveData<List<Turno>>().apply {
-        addSource(_turnos) { value = applyFilters() }
-        addSource(_searchQuery) { value = applyFilters() }
-        addSource(_filterStatus) { value = applyFilters() }
+        val observer = { _: Any? ->
+            value = applyFilters()
+        }
+        addSource(_turnos, observer)
+        addSource(_searchQuery, observer)
+        addSource(_filterStatus, observer)
     }
 
     private val _isLoading = MutableLiveData<Boolean>()
@@ -211,7 +211,7 @@ class TurnosListViewModel @Inject constructor(
         }
     }
 
-    private val _turnoEliminadoExitosamente = MutableLiveData<Boolean>(false)
+    private val _turnoEliminadoExitosamente = MutableLiveData(false)
     val turnoEliminadoExitosamente: LiveData<Boolean> = _turnoEliminadoExitosamente
 
     fun resetNavegacion() {

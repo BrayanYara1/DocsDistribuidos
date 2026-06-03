@@ -59,15 +59,8 @@ class HomeViewModel @Inject constructor(
     private val _healthTipResId = MutableLiveData<Int>()
     val healthTipResId: LiveData<Int> = _healthTipResId
 
-    private val _healthScore = MutableLiveData<Int>(0)
+    private val _healthScore = MutableLiveData(0)
     val healthScore: LiveData<Int> = _healthScore
-
-    private val _isSafetyModeEnabled = MutableLiveData<Boolean>(false)
-    val isSafetyModeEnabled: LiveData<Boolean> = _isSafetyModeEnabled
-
-    fun toggleSafetyMode() {
-        _isSafetyModeEnabled.value = !(_isSafetyModeEnabled.value ?: false)
-    }
 
     private val _healthStatus = MutableLiveData<HealthStatus>()
     val healthStatus: LiveData<HealthStatus> = _healthStatus
@@ -157,7 +150,7 @@ class HomeViewModel @Inject constructor(
         val diff = Math.abs(latest.value - previous.value)
         
         val insight = when(type) {
-            "GLUCOSE" -> getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format("%.1f", diff))
+            "GLUCOSE" -> getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(java.util.Locale.US, "%.1f", diff))
             "WEIGHT" -> getApplication<Application>().getString(R.string.msg_insight_weight, trend)
             else -> ""
         }

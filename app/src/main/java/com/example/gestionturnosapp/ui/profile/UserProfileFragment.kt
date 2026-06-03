@@ -181,15 +181,17 @@ class UserProfileFragment : Fragment() {
 
         inputPhone.addTextChangedListener(object : android.text.TextWatcher {
             private var isUpdating = false
+            private val prefix = getString(R.string.label_phone_prefix) + " "
+            
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: android.text.Editable?) {
                 if (isUpdating) return
                 val text = s.toString()
-                if (text.isNotEmpty() && !text.startsWith("+57 ")) {
+                if (text.isNotEmpty() && !text.startsWith(prefix)) {
                     isUpdating = true
-                    val clean = text.replace("+57", "").trim()
-                    inputPhone.setText("+57 $clean")
+                    val clean = text.replace(getString(R.string.label_phone_prefix), "").trim()
+                    inputPhone.setText("$prefix$clean")
                     inputPhone.setSelection(inputPhone.length())
                     isUpdating = false
                 }
