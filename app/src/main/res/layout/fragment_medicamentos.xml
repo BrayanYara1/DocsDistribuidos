@@ -191,31 +191,13 @@
                 tools:itemCount="3" />
 
             <!-- Empty State Medicamentos -->
-            <LinearLayout
-                android:id="@+id/layoutEmptyMeds"
+            <include
+                android:id="@+id/layoutEmpty"
+                layout="@layout/layout_empty_state"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="32dp"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    android:alpha="0.2"
-                    android:src="@drawable/ic_nav_calendar"
-                    app:tint="@color/primary"
-                    android:contentDescription="@null" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/msg_no_medication"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="14sp" />
-            </LinearLayout>
+                android:layout_marginTop="32dp"
+                android:visibility="gone" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

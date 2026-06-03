@@ -73,6 +73,10 @@
     <string name="subtitle_appointments">Manage your active medical appointments</string>
     <string name="no_appointments">No pending appointments!</string>
     <string name="msg_empty_appointments">Your upcoming appointments will appear here so you don\'t forget any.</string>
+    <string name="title_no_appointments">No appointments</string>
+    <string name="msg_no_appointments_desc">You have no scheduled appointments for now.</string>
+    <string name="title_error_loading">Loading error</string>
+    <string name="msg_error_loading_desc">There was a problem getting the information. Please try again.</string>
     <string name="hint_search_appointments">Search by patient or reason…</string>
     <string name="btn_schedule_appointment">Schedule Appointment</string>
     <string name="msg_appointment_success">Appointment scheduled successfully</string>
@@ -249,6 +253,7 @@
     <string name="hint_med_next">Next dose</string>
     <string name="btn_save_medication">SAVE MEDICATION</string>
     <string name="title_your_medications">Your Medications</string>
+    <string name="title_no_meds">No medications</string>
     <string name="msg_no_medication">You have no active medication configured.</string>
     <string name="hint_date">Date</string>
     <string name="hint_time">Time</string>
@@ -453,6 +458,12 @@
     <string name="msg_glucose_normal">Your levels are optimal.</string>
     <string name="label_trend_increasing">increasing</string>
     <string name="label_trend_decreasing">decreasing</string>
+    <string name="label_trend_increased">increased</string>
+    <string name="label_trend_decreased">decreased</string>
     <string name="msg_insight_glucose">Your glucose has been %1$s. Difference of %2$s mg/dL.</string>
-    <string name="msg_insight_weight">Your weight has been %1$s. Keep it up!</string>
+    <string name="msg_weight_trend">Your weight has %1$s %2$s kg since the last check.</string>
+    <string name="label_streak_format">🔥 %1$d %2$s</string>
+    <string name="day_singular">day</string>
+    <string name="day_plural">days</string>
+    <string name="msg_voice_intro">I am your Salud Activa assistant. How can I help you?</string>
 </resources>

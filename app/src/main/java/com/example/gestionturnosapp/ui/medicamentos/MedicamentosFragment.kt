@@ -95,6 +95,15 @@ class MedicamentosFragment : Fragment() {
         setupRecyclerView()
         setupListeners()
         setupObservers()
+        setupEmptyState()
+    }
+
+    private fun setupEmptyState() {
+        binding.layoutEmpty.apply {
+            tvEmptyTitle.text = getString(R.string.title_no_meds)
+            tvEmptyMessage.text = getString(R.string.msg_no_medication)
+            ivEmptyIcon.setImageResource(R.drawable.ic_medical_logo) // Or a pill icon if exists
+        }
     }
 
     override fun onResume() {
@@ -198,7 +207,7 @@ class MedicamentosFragment : Fragment() {
                     val list = resource.data
                     adapter.submitList(list)
                     binding.progressBar.isVisible = false
-                    binding.layoutEmptyMeds.isVisible = list.isEmpty()
+                    binding.layoutEmpty.root.isVisible = list.isEmpty()
                 }
                 is Resource.Error -> {
                     binding.progressBar.isVisible = false

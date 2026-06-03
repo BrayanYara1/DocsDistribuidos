@@ -202,7 +202,10 @@ class HomeViewModel @Inject constructor(
                 getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(java.util.Locale.US, "%.1f", diff))
             }
             "WEIGHT" -> {
-                val trend = if (latest.value > previous.value) "aumentado" else "disminuido"
+                val trend = if (latest.value > previous.value) 
+                    getApplication<Application>().getString(R.string.label_trend_increased) 
+                else 
+                    getApplication<Application>().getString(R.string.label_trend_decreased)
                 getApplication<Application>().getString(R.string.msg_weight_trend, trend, String.format(java.util.Locale.US, "%.1f", diff))
             }
             else -> ""

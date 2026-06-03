@@ -73,6 +73,10 @@
     <string name="subtitle_appointments">Gestiona tus citas médicas activas</string>
     <string name="no_appointments">¡Sin citas pendientes!</string>
     <string name="msg_empty_appointments">Tus próximos turnos aparecerán aquí para que no olvides ninguno.</string>
+    <string name="title_no_appointments">Sin turnos</string>
+    <string name="msg_no_appointments_desc">No tienes citas programadas por ahora.</string>
+    <string name="title_error_loading">Error de carga</string>
+    <string name="msg_error_loading_desc">Hubo un problema al obtener la información. Por favor, intenta de nuevo.</string>
     <string name="hint_search_appointments">Buscar por paciente o motivo…</string>
     <string name="btn_schedule_appointment">Agendar Cita</string>
     <string name="msg_appointment_success">Turno programado con éxito</string>
@@ -238,6 +242,7 @@
     <string name="hint_med_next">Próxima toma</string>
     <string name="btn_save_medication">GUARDAR MEDICAMENTO</string>
     <string name="title_your_medications">Tus Medicamentos</string>
+    <string name="title_no_meds">Sin medicamentos</string>
     <string name="msg_no_medication">No tienes medicación activa configurada.</string>
     <string name="hint_date">Fecha</string>
     <string name="hint_time">Hora</string>
@@ -452,8 +457,11 @@
     <string name="msg_glucose_low">Tu glucosa está baja. Consume algo dulce.</string>
     <string name="msg_glucose_high">Tu glucosa está elevada. Consulta a tu médico.</string>
     <string name="msg_glucose_normal">Tus niveles están óptimos.</string>
+    <string name="msg_insight_glucose">Tu glucosa está %1$s. Diferencia de %2$s mg/dL.</string>
     <string name="label_trend_increasing">aumentando</string>
     <string name="label_trend_decreasing">disminuyendo</string>
+    <string name="label_trend_increased">aumentado</string>
+    <string name="label_trend_decreased">disminuido</string>
     <string name="label_blood_type_hint">Grupo Sanguíneo (ej: O+)</string>
     <string name="label_allergies_hint">Alergias</string>
     <string name="label_conditions_hint">Condiciones Médicas</string>

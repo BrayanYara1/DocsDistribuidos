@@ -54,9 +54,34 @@ class TurnosListFragment : Fragment() {
         setupRecyclerView()
         setupListeners()
         setupObservers()
+        setupEmptyState()
         
         if (savedInstanceState == null) {
             viewModel.fetchTurnos()
+        }
+    }
+
+    private fun setupEmptyState() {
+        binding.layoutEmpty.apply {
+            tvEmptyTitle.text = getString(R.string.title_no_appointments)
+            tvEmptyMessage.text = getString(R.string.msg_no_appointments_desc)
+            ivEmptyIcon.setImageResource(R.drawable.ic_nav_calendar)
+            btnEmptyAction.isVisible = true
+            btnEmptyAction.text = getString(R.string.btn_schedule_appointment)
+            btnEmptyAction.setOnClickListener {
+                findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
+            }
+        }
+
+        binding.layoutError.apply {
+            tvEmptyTitle.text = getString(R.string.title_error_loading)
+            tvEmptyMessage.text = getString(R.string.msg_error_loading_desc)
+            ivEmptyIcon.setImageResource(android.R.drawable.stat_notify_error)
+            btnEmptyAction.isVisible = true
+            btnEmptyAction.text = getString(R.string.btn_retry)
+            btnEmptyAction.setOnClickListener {
+                viewModel.fetchTurnos()
+            }
         }
     }
 
