@@ -435,6 +435,7 @@
     <string name="btn_view_more">VER MÁS</string>
     <string name="label_status_normal">Estado: Normal</string>
     <string name="msg_vitals_normal">Tus signos vitales están en rango.</string>
+    <string name="acc_voice_assistant">Asistente de Voz</string>
     <string name="title_scan_medication">Escanear Medicamento</string>
     <string name="msg_scan_med_desc">Selecciona una opción para capturar la etiqueta.</string>
     <string name="btn_camera">Cámara</string>
