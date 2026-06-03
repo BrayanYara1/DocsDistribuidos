@@ -14,6 +14,7 @@ import com.example.gestionturnosapp.data.local.*
 import com.example.gestionturnosapp.data.UserManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
@@ -58,7 +59,7 @@ class HomeViewModel @Inject constructor(
         addSource(_nextTurno, observer)
     }
 
-    private val _turnosCount = MutableLiveData<Int>()
+    private val _turnosCount = MutableLiveData(0)
     val turnosCount: LiveData<Int> = _turnosCount
 
     private val _allTurnos = MutableLiveData<List<Turno>>(emptyList())
@@ -153,9 +154,10 @@ class HomeViewModel @Inject constructor(
             
             // 1. Agua (hasta 30 pts)
             val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-            val water = healthRepository.getRecordsByType("WATER").asLiveData().value?.filter {
+            val waterRecordsList = healthRepository.getRecordsByType("WATER").firstOrNull() ?: emptyList()
+            val water = waterRecordsList.filter {
                 java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(it.date)) == today
-            }?.sumOf { it.value.toInt() } ?: 0
+            }.sumOf { it.value.toInt() }
             score += (water / 2000.0 * 30).toInt().coerceAtMost(30)
             
             // 2. Medicamentos (hasta 40 pts)
@@ -168,14 +170,14 @@ class HomeViewModel @Inject constructor(
             }
             
             // 3. Registros de salud (hasta 30 pts)
-            val weight = weightRecords.value ?: emptyList()
-            val glucose = glucoseRecords.value ?: emptyList()
+            val weight = healthRepository.getRecordsByType("WEIGHT").firstOrNull() ?: emptyList()
+            val glucose = healthRepository.getRecordsByType("GLUCOSE").firstOrNull() ?: emptyList()
             if (weight.isNotEmpty()) score += 15
             if (glucose.isNotEmpty()) score += 15
             
             _healthScore.postValue(score.coerceIn(0, 100))
             
-            // Simular cálculo de racha (Streak)
+            // Simular cálculo de racha (Streak) - Solo si el score es alto
             if (score > 80) {
                 val current = _healthStreak.value ?: 0
                 _healthStreak.postValue(current + 1)
@@ -267,6 +269,7 @@ class HomeViewModel @Inject constructor(
             } catch (e: Exception) {
                 if (e !is kotlinx.coroutines.CancellationException) {
                     android.util.Log.e("HomeViewModel", "Refresh Error", e)
+                    _errorMessage.postValue(e.message ?: "Error desconocido")
                 }
             } finally {
                 _isLoading.postValue(false)
