@@ -1,50 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette "Premium Health" - Professional, Trustworthy, Modern -->
-    <color name="primary">#0284C7</color> <!-- Deep Medical Blue -->
+    <!-- Palette "Premium Health 3.0" - Vivid, High Contrast, Modern -->
+    <color name="primary">#0284C7</color> <!-- Strong Medical Blue -->
     <color name="primary_variant">#0369A1</color>
     <color name="on_primary">#FFFFFF</color>
 
-    <color name="accent">#E11D48</color> <!-- Soft Cherry -->
-    <color name="secondary">#4F46E5</color> <!-- Modern Indigo -->
+    <color name="accent">#F43F5E</color> <!-- Vibrant Rose/Cherry -->
+    <color name="secondary">#6366F1</color> <!-- Modern Indigo -->
     <color name="on_secondary">#FFFFFF</color>
 
-    <!-- Backgrounds & Surfaces (Clean & Airy) -->
-    <color name="background">#F8FAFC</color> <!-- Ice White Background -->
-    <color name="surface">#FFFFFF</color> <!-- Pure White for Cards -->
+    <!-- Backgrounds & Surfaces -->
+    <color name="background">#F8FAFC</color> <!-- Clean Ice White -->
+    <color name="surface">#FFFFFF</color> <!-- Pure White Surfaces -->
     <color name="on_background">#0F172A</color>
     <color name="on_surface">#1E293B</color>
 
-    <!-- States & Feedback -->
+    <!-- Feedback States -->
     <color name="success">#10B981</color>
     <color name="warning">#F59E0B</color>
     <color name="error">#EF4444</color>
     <color name="outline">#E2E8F0</color>
 
-    <!-- Typography (Slate Scale) -->
-    <color name="text_primary">#0F172A</color> <!-- Deep Slate -->
-    <color name="text_secondary">#475569</color> <!-- Muted Slate -->
-    <color name="text_tertiary">#94A3B8</color> <!-- Light Slate -->
+    <!-- Typography (High contrast slate) -->
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#334155</color>
+    <color name="text_tertiary">#64748B</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- Containers (Harmonious & Professional) -->
-    <color name="primary_container">#F0F9FF</color>
-    <color name="on_primary_container">#0C4A6E</color>
+    <!-- Containers (Distinct & Purposeful) -->
+    <color name="primary_container">#E0F2FE</color>
+    <color name="on_primary_container">#0369A1</color>
     <color name="secondary_container">#EEF2FF</color>
-    <color name="on_secondary_container">#3730A3</color>
+    <color name="on_secondary_container">#4F46E5</color>
     <color name="accent_container">#FFF1F2</color>
-    <color name="on_accent_container">#9F1239</color>
+    <color name="on_accent_container">#E11D48</color>
     <color name="on_error">#FFFFFF</color>
 
-    <!-- Modern Elements -->
-    <color name="glass_white">#E6FFFFFF</color>
-    <color name="glass_stroke">#33FFFFFF</color>
+    <!-- Navigation & Interactive -->
+    <color name="nav_item_selected">#0284C7</color>
+    <color name="nav_item_unselected">#94A3B8</color>
+    <color name="glass_white">#F2FFFFFF</color> <!-- 95% White for better reading -->
     <color name="vibrant_blue">#2563EB</color>
     <color name="vibrant_purple">#7C3AED</color>
 
-    <!-- Appointment Status Tags -->
+    <!-- Status Tags -->
     <color name="status_pending_bg">#FEF3C7</color>
     <color name="status_pending_text">#92400E</color>
     <color name="status_completed_bg">#D1FAE5</color>

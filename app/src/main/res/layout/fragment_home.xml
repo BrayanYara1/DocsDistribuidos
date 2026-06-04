@@ -255,6 +255,7 @@
                         android:layout_height="150dp"
                         android:layout_columnWeight="1"
                         android:layout_margin="10dp"
+                        app:cardBackgroundColor="@color/secondary_container"
                         app:cardCornerRadius="30dp"
                         app:cardElevation="6dp">
                         <LinearLayout
@@ -543,18 +544,17 @@
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabVoiceAssistant"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="24dp"
-        android:text="Asistente"
-        android:textColor="@color/white"
-        app:icon="@android:drawable/ic_btn_speak_now"
-        app:iconTint="@color/white"
-        app:backgroundTint="@color/primary"
-        app:elevation="8dp" />
+        android:src="@android:drawable/ic_btn_speak_now"
+        app:tint="@color/white"
+        app:backgroundTint="@color/accent"
+        app:elevation="12dp"
+        android:contentDescription="Asistente de Voz" />
 
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmerHome"

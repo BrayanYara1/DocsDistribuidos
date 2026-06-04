@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/glass_white" />
+    <solid android:color="@color/white" /> <!-- Solid white for clear separation -->
     <corners android:radius="44dp" />
     <stroke
         android:width="1.5dp"
-        android:color="@color/white" />
+        android:color="@color/outline" />
 </shape>
