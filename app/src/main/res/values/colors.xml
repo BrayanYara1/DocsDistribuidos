@@ -38,4 +38,15 @@
     <!-- Elementos UI -->
     <color name="glass_white">#FFFFFF</color> <!-- Ahora es sólido -->
     <color name="vibrant_blue">#007BFF</color>
+    <color name="vibrant_purple">#6F42C1</color>
+    <color name="nav_item_selected">#0056B3</color>
+    <color name="nav_item_unselected">#6C757D</color>
+
+    <!-- Appointment Status Tags -->
+    <color name="status_pending_bg">#FFF3CD</color>
+    <color name="status_pending_text">#856404</color>
+    <color name="status_completed_bg">#D4EDDA</color>
+    <color name="status_completed_text">#155724</color>
+    <color name="status_cancelled_bg">#F8D7DA</color>
+    <color name="status_cancelled_text">#721C24</color>
 </resources>
