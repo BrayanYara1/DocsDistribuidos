@@ -1,55 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette "Premium Health 3.0" - Vivid, High Contrast, Modern -->
-    <color name="primary">#0284C7</color> <!-- Strong Medical Blue -->
-    <color name="primary_variant">#0369A1</color>
+    <!-- Paleta Profesional de Alto Contraste -->
+    <color name="primary">#0056B3</color> <!-- Azul Médico Clásico -->
+    <color name="primary_variant">#003D7A</color>
     <color name="on_primary">#FFFFFF</color>
 
-    <color name="accent">#F43F5E</color> <!-- Vibrant Rose/Cherry -->
-    <color name="secondary">#6366F1</color> <!-- Modern Indigo -->
+    <color name="accent">#DC3545</color> <!-- Rojo Alerta Claro -->
+    <color name="secondary">#6F42C1</color> <!-- Púrpura Discreto -->
     <color name="on_secondary">#FFFFFF</color>
 
-    <!-- Backgrounds & Surfaces -->
-    <color name="background">#F8FAFC</color> <!-- Clean Ice White -->
-    <color name="surface">#FFFFFF</color> <!-- Pure White Surfaces -->
-    <color name="on_background">#0F172A</color>
-    <color name="on_surface">#1E293B</color>
+    <!-- Fondos Sólidos para evitar "remontados" -->
+    <color name="background">#F4F7F6</color> <!-- Gris muy claro médico -->
+    <color name="surface">#FFFFFF</color>
+    <color name="on_background">#212529</color>
+    <color name="on_surface">#212529</color>
 
-    <!-- Feedback States -->
-    <color name="success">#10B981</color>
-    <color name="warning">#F59E0B</color>
-    <color name="error">#EF4444</color>
-    <color name="outline">#E2E8F0</color>
+    <!-- Estados -->
+    <color name="success">#28A745</color>
+    <color name="warning">#FFC107</color>
+    <color name="error">#DC3545</color>
+    <color name="outline">#DEE2E6</color>
 
-    <!-- Typography (High contrast slate) -->
-    <color name="text_primary">#0F172A</color>
-    <color name="text_secondary">#334155</color>
-    <color name="text_tertiary">#64748B</color>
+    <!-- Tipografía de Alta Visibilidad -->
+    <color name="text_primary">#1A1D23</color>
+    <color name="text_secondary">#495057</color>
+    <color name="text_tertiary">#6C757D</color>
 
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 
-    <!-- Containers (Distinct & Purposeful) -->
-    <color name="primary_container">#E0F2FE</color>
-    <color name="on_primary_container">#0369A1</color>
-    <color name="secondary_container">#EEF2FF</color>
-    <color name="on_secondary_container">#4F46E5</color>
-    <color name="accent_container">#FFF1F2</color>
-    <color name="on_accent_container">#E11D48</color>
-    <color name="on_error">#FFFFFF</color>
+    <!-- Contenedores -->
+    <color name="primary_container">#E7F1FF</color>
+    <color name="on_primary_container">#004085</color>
+    <color name="secondary_container">#EBE2F8</color>
+    <color name="accent_container">#F8D7DA</color>
 
-    <!-- Navigation & Interactive -->
-    <color name="nav_item_selected">#0284C7</color>
-    <color name="nav_item_unselected">#94A3B8</color>
-    <color name="glass_white">#F2FFFFFF</color> <!-- 95% White for better reading -->
-    <color name="vibrant_blue">#2563EB</color>
-    <color name="vibrant_purple">#7C3AED</color>
-
-    <!-- Status Tags -->
-    <color name="status_pending_bg">#FEF3C7</color>
-    <color name="status_pending_text">#92400E</color>
-    <color name="status_completed_bg">#D1FAE5</color>
-    <color name="status_completed_text">#065F46</color>
-    <color name="status_cancelled_bg">#FEE2E2</color>
-    <color name="status_cancelled_text">#991B1B</color>
+    <!-- Elementos UI -->
+    <color name="glass_white">#FFFFFF</color> <!-- Ahora es sólido -->
+    <color name="vibrant_blue">#007BFF</color>
 </resources>
