@@ -6,27 +6,33 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
-import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
 import com.example.gestionturnosapp.R
-import com.example.gestionturnosapp.util.Resource
-import com.example.gestionturnosapp.data.model.EstudioMedico
+import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.data.local.ImageStorageManager
+import com.example.gestionturnosapp.data.local.PreferenceManager
+import com.example.gestionturnosapp.data.model.EstudioMedico
 import com.example.gestionturnosapp.databinding.FragmentEstudiosBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class EstudiosFragment : Fragment() {
@@ -37,35 +43,22 @@ class EstudiosFragment : Fragment() {
     private val viewModel: EstudiosViewModel by viewModels()
     private lateinit var adapter: EstudiosAdapter
 
-    @javax.inject.Inject
-    lateinit var userManager: com.example.gestionturnosapp.data.UserManager
-
-    @javax.inject.Inject
-    lateinit var imageStorageManager: com.example.gestionturnosapp.data.local.ImageStorageManager
-
-    @javax.inject.Inject
-    lateinit var preferenceManager: com.example.gestionturnosapp.data.local.PreferenceManager
+    @Inject lateinit var userManager: UserManager
+    @Inject lateinit var imageStorageManager: ImageStorageManager
+    @Inject lateinit var preferenceManager: PreferenceManager
 
     private var selectedImageUri: Uri? = null
-    private var dialogImageView: ImageView? = null
-
-    private var filterStart: String? = null
-    private var filterEnd: String? = null
+    private var dialogPreview: ImageView? = null
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            selectedImageUri = uri
-            dialogImageView?.let {
-                it.isVisible = true
-                it.load(uri)
-            }
+        uri?.let {
+            selectedImageUri = it
+            dialogPreview?.load(it)
+            dialogPreview?.parent?.let { parent -> (parent as View).isVisible = true }
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentEstudiosBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -74,13 +67,7 @@ class EstudiosFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerView()
         setupListeners()
-        setupObservers()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        viewModel.syncPendingEstudios()
-        viewModel.loadEstudios()
+        observeUiState()
     }
 
     private fun setupRecyclerView() {
@@ -88,24 +75,18 @@ class EstudiosFragment : Fragment() {
             onItemClick = { estudio ->
                 if (preferenceManager.isBiometricEnabled()) {
                     com.example.gestionturnosapp.util.BiometricHelper.showBiometricPrompt(
-                        this,
-                        "Acceso a Bóveda Médica",
-                        "Autentícate para ver este estudio sensible",
+                        this, "Bóveda Médica", "Confirma tu identidad",
                         onSuccess = { showEstudioDetailDialog(estudio) },
-                        onError = { Toast.makeText(context, "Error de autenticación", Toast.LENGTH_SHORT).show() }
+                        onError = { Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show() }
                     )
-                } else {
-                    showEstudioDetailDialog(estudio)
-                }
+                } else showEstudioDetailDialog(estudio)
             },
             onDeleteClick = { estudio ->
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(getString(R.string.title_delete_study))
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.title_delete_study)
                     .setMessage(getString(R.string.msg_confirm_delete_study, estudio.titulo))
-                    .setPositiveButton(getString(R.string.btn_delete_confirm)) { _, _ ->
-                        viewModel.eliminarEstudio(estudio.id)
-                    }
-                    .setNegativeButton(getString(R.string.btn_cancel_dialog), null)
+                    .setPositiveButton(R.string.btn_delete_confirm) { _, _ -> viewModel.eliminarEstudio(estudio.id) }
+                    .setNegativeButton(R.string.btn_cancel_dialog, null)
                     .show()
             }
         )
@@ -113,210 +94,99 @@ class EstudiosFragment : Fragment() {
         binding.rvEstudios.adapter = adapter
     }
 
-    private fun showEstudioDetailDialog(estudio: EstudioMedico) {
-        val detailLayout = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_estudio_detail, null)
-        val ivDetail = detailLayout.findViewById<ImageView>(R.id.ivEstudioDetail)
-        val tvTitulo = detailLayout.findViewById<android.widget.TextView>(R.id.tvDetailTitulo)
-        val tvInfo = detailLayout.findViewById<android.widget.TextView>(R.id.tvDetailInfo)
-        val tvResultado = detailLayout.findViewById<android.widget.TextView>(R.id.tvDetailResultado)
-
-        tvTitulo.text = estudio.titulo
-        tvInfo.text = "${estudio.tipo.uppercase()} • ${estudio.fecha}"
-        tvResultado.text = estudio.resultadoBreve
-
-        if (!estudio.urlDocumento.isNullOrEmpty()) {
-            ivDetail.isVisible = true
-            ivDetail.load(estudio.urlDocumento)
-        } else {
-            ivDetail.isVisible = false
-        }
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setView(detailLayout)
-            .setPositiveButton(getString(android.R.string.ok), null)
-            .show()
-    }
-
     private fun setupListeners() {
-        binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
-        }
-
-        binding.etSearchEstudios.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) {
-                viewModel.setSearchQuery(s?.toString() ?: "")
-            }
+        binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
+        
+        binding.searchViewEstudios.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(q: String?): Boolean = false
+            override fun onQueryTextChange(q: String?): Boolean { viewModel.setSearchQuery(q ?: ""); return true }
         })
 
-        binding.swipeRefresh.setOnRefreshListener {
-            viewModel.loadEstudios()
-        }
-
-        binding.fabAddEstudio.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            showAddEstudioDialog()
-        }
+        binding.swipeRefresh.setOnRefreshListener { viewModel.loadEstudios() }
+        binding.fabAddEstudio.setOnClickListener { showAddEstudioDialog() }
 
         binding.chipDateStart.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             showDatePicker { date ->
-                filterStart = date
+                viewModel.setDateFilter(date, viewModel.uiState.value.filterEnd)
                 binding.chipDateStart.text = getString(R.string.filter_from_date, date)
-                applyFilters()
             }
         }
 
         binding.chipDateEnd.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             showDatePicker { date ->
-                filterEnd = date
+                viewModel.setDateFilter(viewModel.uiState.value.filterStart, date)
                 binding.chipDateEnd.text = getString(R.string.filter_to_date, date)
-                applyFilters()
             }
         }
 
         binding.btnClearFilters.setOnClickListener {
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            filterStart = null
-            filterEnd = null
-            binding.chipDateStart.text = getString(R.string.filter_from_date, getString(R.string.all_dates))
-            binding.chipDateEnd.text = getString(R.string.filter_to_date, getString(R.string.all_dates))
-            applyFilters()
+            viewModel.setDateFilter(null, null)
+            binding.chipDateStart.text = "Desde"
+            binding.chipDateEnd.text = "Hasta"
         }
     }
 
-    private fun applyFilters() {
-        binding.btnClearFilters.isVisible = filterStart != null || filterEnd != null
-        viewModel.setDateFilter(filterStart, filterEnd)
-    }
+    private fun observeUiState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    adapter.submitList(state.filteredEstudios)
+                    binding.progressBar.isVisible = state.isLoading
+                    binding.swipeRefresh.isRefreshing = false
+                    binding.layoutEmpty.isVisible = !state.isLoading && state.filteredEstudios.isEmpty()
+                    binding.btnClearFilters.isVisible = state.filterStart != null || state.filterEnd != null
 
-    private fun showDatePicker(onDateSelected: (String) -> Unit) {
-        val c = Calendar.getInstance()
-        DatePickerDialog(requireContext(), { _, year, month, day ->
-            val formatted = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)
-            onDateSelected(formatted)
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
-    }
-
-    private fun setupObservers() {
-        viewModel.estudios.observe(viewLifecycleOwner) { resource ->
-            binding.swipeRefresh.isRefreshing = resource is Resource.Loading
-            
-            when (resource) {
-                is Resource.Success -> {
-                    val list = resource.data
-                    adapter.submitList(list)
-                    binding.layoutEmpty.isVisible = list.isEmpty()
-                }
-                is Resource.Error -> {
-                    val msg = resource.message
-                    if (msg.contains("401") || 
-                        msg.contains("token", true) ||
-                        msg.contains("SESSION_EXPIRED")) {
-                        handleSessionExpired()
-                    } else {
-                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    if (state.isOperationSuccessful) {
+                        Toast.makeText(context, R.string.msg_study_saved, Toast.LENGTH_SHORT).show()
+                        viewModel.resetOperationState()
                     }
                 }
-                else -> {}
             }
         }
-
-        viewModel.createResource.observe(viewLifecycleOwner) { resource ->
-            when (resource) {
-                is Resource.Success -> {
-                    Toast.makeText(context, getString(R.string.msg_study_saved), Toast.LENGTH_SHORT).show()
-                    viewModel.resetCreateState()
-                }
-                is Resource.Error -> {
-                    Toast.makeText(context, resource.message, Toast.LENGTH_LONG).show()
-                    viewModel.resetCreateState()
-                }
-                else -> {}
-            }
-        }
-    }
-
-    private fun handleSessionExpired() {
-        if (userManager.token == null) return
-
-        userManager.logout()
-        Toast.makeText(requireContext(), getString(R.string.msg_session_expired), Toast.LENGTH_SHORT).show()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
     }
 
     private fun showAddEstudioDialog() {
         selectedImageUri = null
-        
-        val layout = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(60, 20, 60, 0)
-        }
+        val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_add_estudio, null)
+        val etTitulo = dialogView.findViewById<EditText>(R.id.etEditTitulo)
+        val etTipo = dialogView.findViewById<EditText>(R.id.etEditTipo)
+        val etRes = dialogView.findViewById<EditText>(R.id.etEditResultado)
+        val etFecha = dialogView.findViewById<EditText>(R.id.etEditFecha)
+        dialogPreview = dialogView.findViewById(R.id.ivPreview)
 
-        val etTitulo = EditText(requireContext()).apply { hint = getString(R.string.hint_study_title) }
-        val etTipo = EditText(requireContext()).apply { hint = getString(R.string.label_studies_type) }
-        val etResultado = EditText(requireContext()).apply { hint = getString(R.string.label_brief_result) }
-        val etFecha = EditText(requireContext()).apply {
-            hint = getString(R.string.label_study_date)
-            isFocusable = false
-            setText(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Calendar.getInstance().time))
-            setOnClickListener {
-                val c = java.util.Calendar.getInstance()
-                android.app.DatePickerDialog(requireContext(), { _, y, m, d ->
-                    setText(String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m + 1, d))
-                }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
-            }
-        }
-        
-        val btnPick = Button(requireContext()).apply {
-            text = getString(R.string.btn_attach_photo)
-            setOnClickListener { pickImageLauncher.launch("image/*") }
-        }
-
-        dialogImageView = ImageView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                400
-            ).apply { topMargin = 20 }
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            isVisible = false
-        }
-
-        layout.addView(etTitulo)
-        layout.addView(etTipo)
-        layout.addView(etResultado)
-        layout.addView(etFecha)
-        layout.addView(btnPick)
-        layout.addView(dialogImageView)
+        etFecha.setOnClickListener { showDatePicker { etFecha.setText(it) } }
+        dialogView.findViewById<View>(R.id.btnPickPhoto).setOnClickListener { pickImageLauncher.launch("image/*") }
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.btn_upload_study))
-            .setView(layout)
-            .setPositiveButton(getString(R.string.btn_save)) { dialog, _ ->
+            .setView(dialogView)
+            .setPositiveButton(R.string.btn_save) { _, _ ->
                 val titulo = etTitulo.text.toString().trim()
-                val tipo = etTipo.text.toString().trim()
-                val resultado = etResultado.text.toString().trim()
-                val fecha = etFecha.text.toString().trim()
-                
-                if (titulo.isEmpty()) {
-                    Toast.makeText(requireContext(), R.string.msg_complete_fields, Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                
-                // PERSISTENCIA DE IMAGEN: Copiar a almacenamiento interno antes de guardar
-                var finalPhotoPath: String? = null
-                selectedImageUri?.let { uri ->
-                    finalPhotoPath = imageStorageManager.saveStudyImage(uri)
-                }
-                
-                viewModel.agregarEstudio(titulo, fecha, tipo, resultado, finalPhotoPath)
+                if (titulo.isEmpty()) return@setPositiveButton
+                val path = selectedImageUri?.let { imageStorageManager.saveStudyImage(it) }
+                viewModel.agregarEstudio(titulo, etFecha.text.toString(), etTipo.text.toString(), etRes.text.toString(), path)
             }
-            .setNegativeButton(getString(R.string.btn_cancel_dialog), null)
+            .setNegativeButton(R.string.btn_cancel, null)
             .show()
+    }
+
+    private fun showEstudioDetailDialog(estudio: EstudioMedico) {
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_estudio_detail, null)
+        view.findViewById<TextView>(R.id.tvDetailTitulo).text = estudio.titulo
+        view.findViewById<TextView>(R.id.tvDetailInfo).text = "${estudio.tipo.uppercase()} • ${estudio.fecha}"
+        view.findViewById<TextView>(R.id.tvDetailResultado).text = estudio.resultadoBreve
+        estudio.urlDocumento?.let { 
+            val iv = view.findViewById<ImageView>(R.id.ivEstudioDetail)
+            iv.isVisible = true
+            iv.load(it)
+        }
+        MaterialAlertDialogBuilder(requireContext()).setView(view).setPositiveButton("Cerrar", null).show()
+    }
+
+    private fun showDatePicker(onDate: (String) -> Unit) {
+        val c = Calendar.getInstance()
+        DatePickerDialog(requireContext(), { _, y, m, d ->
+            onDate(String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d))
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
     }
 
     override fun onDestroyView() {

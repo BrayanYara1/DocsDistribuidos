@@ -6,206 +6,163 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <!-- Header Decorativo Moderno -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/header_height_compact"
-        android:background="@drawable/bg_main_gradient" />
-
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
         app:elevation="0dp">
-
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_back"
-            app:navigationIconTint="@color/white"
-            app:title="" />
-
+            app:navigationIconTint="@color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingBottom="@dimen/spacing_xlarge">
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_large">
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_medium"
-                android:layout_marginBottom="@dimen/spacing_tiny"
-                android:text="@string/title_request_appointment"
-                android:textColor="@color/white"
-                android:textSize="@dimen/text_size_headline"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvSubtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_xlarge"
-                android:text="@string/subtitle_solicitar_turno"
-                android:textColor="#B3FFFFFF"
-                android:textSize="@dimen/text_size_body" />
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:background="@drawable/bg_main_gradient"
+                    app:layout_constraintTop_toTopOf="parent" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    app:layout_constraintBottom_toBottomOf="parent">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Agendar Cita"
+                        android:textColor="@color/white"
+                        android:textSize="30sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Reserva tu espacio médico en segundos"
+                        android:textColor="#D9FFFFFF"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="-20dp"
+                app:cardCornerRadius="32dp"
                 app:cardElevation="12dp"
-                app:cardCornerRadius="20dp">
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="28dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:letterSpacing="0.05"
-                        android:text="@string/label_appointment_info"
-                        android:textColor="@color/primary"
-                        android:textSize="@dimen/text_size_micro"
-                        android:textStyle="bold" />
-
-                    <!-- Nombre -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPacienteNombre"
                         style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="@string/hint_patient_name"
-                        app:startIconDrawable="@android:drawable/ic_menu_edit"
-                        app:startIconTint="@color/primary">
-
+                        android:hint="Nombre del Paciente"
+                        app:startIconDrawable="@drawable/ic_nav_profile">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPacienteNombre"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textPersonName"
-                            android:textColor="@color/text_primary"
-                            android:textSize="@dimen/text_size_body" />
+                            android:inputType="textPersonName" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:baselineAligned="false"
+                        android:layout_marginTop="16dp"
                         android:orientation="horizontal">
-
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilFecha"
                             style="@style/Widget.App.TextInputLayout"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
                             android:layout_weight="1"
-                            android:hint="@string/hint_date"
-                            app:startIconDrawable="@android:drawable/ic_menu_myplaces"
-                            app:startIconTint="@color/primary"
-                            app:startIconMinSize="32dp">
-
+                            android:layout_marginEnd="6dp"
+                            android:hint="Fecha">
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etFecha"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:focusable="false"
-                                android:clickable="true"
-                                android:inputType="text"
-                                android:paddingStart="4dp"
-                                android:paddingEnd="4dp"
-                                android:textSize="@dimen/text_size_body" />
+                                android:clickable="true" />
                         </com.google.android.material.textfield.TextInputLayout>
-
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilHora"
                             style="@style/Widget.App.TextInputLayout"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:hint="@string/hint_time"
-                            app:startIconDrawable="@android:drawable/ic_menu_recent_history"
-                            app:startIconTint="@color/primary"
-                            app:startIconMinSize="32dp">
-
+                            android:layout_marginStart="6dp"
+                            android:hint="Hora">
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etHora"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:focusable="false"
-                                android:clickable="true"
-                                android:inputType="text"
-                                android:paddingStart="4dp"
-                                android:paddingEnd="4dp"
-                                android:textSize="@dimen/text_size_body" />
+                                android:clickable="true" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
 
-                    <!-- Motivo -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilMotivo"
                         style="@style/Widget.App.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="20dp"
-                        android:hint="@string/hint_reason"
-                        app:startIconDrawable="@android:drawable/ic_menu_info_details"
-                        app:startIconTint="@color/primary">
-
+                        android:layout_marginTop="16dp"
+                        android:hint="Motivo de la consulta">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etMotivo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="top"
                             android:inputType="textMultiLine"
-                            android:lines="3"
-                            android:textColor="@color/text_primary"
-                            android:textSize="@dimen/text_size_body" />
+                            android:lines="3" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnConfirmarTurno"
-                        style="@style/Widget.App.Button"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/button_height_standard"
-                        android:text="@string/btn_confirm_appointment"
-                        android:textSize="@dimen/text_size_button"
-                        app:cornerRadius="16dp"
-                        app:elevation="4dp"
-                        app:icon="@android:drawable/ic_menu_send"
-                        app:iconGravity="textStart"
-                        app:iconPadding="12dp" />
+                        android:layout_height="64dp"
+                        android:layout_marginTop="32dp"
+                        android:text="CONFIRMAR CITA"
+                        android:textStyle="bold"
+                        app:cornerRadius="18dp"
+                        app:icon="@drawable/ic_clock"
+                        app:iconGravity="textStart" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:gravity="center"
-                        android:text="@string/msg_disclaimer_availability"
+                        android:text="Sujeto a disponibilidad del consultorio"
                         android:textColor="@color/text_tertiary"
-                        android:textSize="@dimen/text_size_micro" />
+                        android:textSize="11sp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
