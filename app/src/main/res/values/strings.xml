@@ -472,4 +472,7 @@
     <string name="day_singular">día</string>
     <string name="day_plural">días</string>
     <string name="msg_voice_intro">Soy tu asistente de Salud Activa. ¿En qué te ayudo?</string>
+    <string name="navigating_to_appointments">Navegando a tus turnos</string>
+    <string name="navigating_to_profile">Abriendo tu perfil</string>
+    <string name="navigating_to_stats">Mostrando tus estadísticas de salud</string>
 </resources>

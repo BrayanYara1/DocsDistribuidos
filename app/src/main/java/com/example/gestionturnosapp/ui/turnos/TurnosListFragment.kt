@@ -62,8 +62,15 @@ class TurnosListFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = TurnosAdapter(
-            onTurnoClick = { turno, _ ->
-                val bundle = Bundle().apply { putString("TURNO_ID", turno.id) }
+            onTurnoClick = { turno, view ->
+                val bundle = Bundle().apply {
+                    putString("TURNO_ID", turno.id)
+                    putString("PACIENTE_NOMBRE", turno.pacienteNombre)
+                    putString("TURNO_FECHA", turno.fecha)
+                    putString("TURNO_HORA", turno.hora)
+                    putString("TURNO_MOTIVO", turno.motivo)
+                    putString("TURNO_ESTADO", turno.estado)
+                }
                 findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle)
             },
             onDeleteClick = { turno ->

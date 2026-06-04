@@ -66,9 +66,10 @@ class ReminderReceiver : BroadcastReceiver() {
             val calendar = java.util.Calendar.getInstance()
             calendar.add(java.util.Calendar.MINUTE, 15)
             
+            // IMPORTANTE: Limpiar la acción para que cuando se dispare de nuevo no vuelva a entrar en ACTION_SNOOZE
             val snoozeIntent = Intent(context, ReminderReceiver::class.java).apply {
                 putExtras(intent)
-                setAction(null) // Usar setAction instead of assignment
+                setAction(null) 
             }
             
             val pendingIntent = android.app.PendingIntent.getBroadcast(
@@ -91,6 +92,7 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
+        // Mostrar la notificación
         val title = intent.getStringExtra("TITLE") ?: context.getString(R.string.welcome)
         val message = intent.getStringExtra("MESSAGE") ?: context.getString(R.string.no_upcoming_appointments)
         val notificationId = intent.getIntExtra("NOTIFICATION_ID", 1001)
@@ -119,23 +121,16 @@ class ReminderReceiver : BroadcastReceiver() {
             notificationId = notificationId,
             data = data
         )
-
-        // Si es un medicamento, reprogramar la siguiente toma si tiene frecuencia
-        if (type == "MEDICAMENTO") {
-            rescheduleNextDose(intent)
-        }
     }
 
     private fun restoreAlarms() {
         scope.launch {
             try {
-                // Restaurar recordatorios de medicamentos
                 val medicamentos = medRepository.getMedicamentos()
                 medicamentos.forEach { med ->
                     reminderManager.scheduleMedicationReminder(med)
                 }
                 
-                // Restaurar recordatorios de turnos próximos
                 val turnos = turnoRepository.getTurnos()
                 turnos.forEach { turno ->
                     if (!com.example.gestionturnosapp.util.DateUtils.isPastDateTime(turno.fecha, turno.hora)) {
@@ -149,36 +144,13 @@ class ReminderReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun rescheduleNextDose(intent: Intent) {
-        val id = intent.getStringExtra("MED_ID") ?: return
-        val name = intent.getStringExtra("MED_NAME") ?: return
-        val dosis = intent.getStringExtra("MED_DOSIS") ?: ""
-        val freq = intent.getStringExtra("MED_FREQ") ?: return
-
-        // Ejemplo: "Cada 8 horas" -> extraer el número 8
-        val hours = freq.filter { it.isDigit() }.toIntOrNull() ?: return
-        
-        val calendar = java.util.Calendar.getInstance()
-        calendar.add(java.util.Calendar.HOUR_OF_DAY, hours)
-        
-        val nextTomaStr = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US).format(calendar.time)
-        
-        val med = Medicamento(
-            id = id,
-            nombre = name,
-            dosis = dosis,
-            frecuencia = freq,
-            proximaToma = nextTomaStr
-        )
-        
-        reminderManager.scheduleMedicationReminder(med)
-        Log.d("ReminderReceiver", "Reprogramada toma de $name para las $nextTomaStr")
-    }
-
     private fun markAsTakenFromNotification(context: Context, medId: String) {
         scope.launch {
             try {
-                val med = medRepository.getMedicamentos().find { it.id == medId } ?: return@launch
+                // Buscamos el medicamento real para no perder datos como stock o notas
+                val meds = medRepository.getMedicamentos()
+                val med = meds.find { it.id == medId } ?: return@launch
+                
                 val hoursToAdd = med.frecuencia.filter { it.isDigit() }.toIntOrNull() ?: 8
                 val calendar = java.util.Calendar.getInstance()
                 calendar.add(java.util.Calendar.HOUR_OF_DAY, hoursToAdd)
@@ -190,6 +162,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 val nuevoStock = if (med.stockActual > 0) med.stockActual - 1 else 0
                 
                 val updatedMed = med.copy(proximaToma = nuevaProximaToma, stockActual = nuevoStock)
+                
+                // Persistir en el repositorio (esto actualiza tanto remoto como local cache)
                 medRepository.updateMedicamento(medId, updatedMed)
                 
                 // Guardar log de toma
@@ -220,15 +194,15 @@ class ReminderReceiver : BroadcastReceiver() {
                     )
                 }
                 
-                // Reprogramar la siguiente alarma
+                // Programar la siguiente alarma con el objeto actualizado
                 reminderManager.scheduleMedicationReminder(updatedMed)
                 
-                // Logro
+                // Actualizar logros
                 achievementManager.onMedicationTaken()
                 
-                Log.d("ReminderReceiver", "Medicamento $medId marcado como tomado desde notificación")
+                Log.d("ReminderReceiver", "Medicamento $medId marcado como tomado exitosamente")
             } catch (e: Exception) {
-                Log.e("ReminderReceiver", "Error marking as taken from notif", e)
+                Log.e("ReminderReceiver", "Error marking as taken from notification", e)
             }
         }
     }

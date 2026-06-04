@@ -64,7 +64,6 @@ object NotificationHelper {
     }
 
     private fun formatAllTimesInString(input: String): String {
-        // Busca patrones HH:mm como 02:00, 14:30, etc.
         val pattern = Regex("([01]?[0-9]|2[0-3]):([0-5][0-9])")
         return try {
             pattern.replace(input) { matchResult ->
@@ -91,12 +90,10 @@ object NotificationHelper {
             return
         }
 
-        // 1. REFORMATEAR TODO EL TEXTO PARA USAR AM/PM (GENERAL)
         val formattedBody = formatAllTimesInString(body)
         
-        // 2. Obtener hora actual en formato AM/PM para el título
-        val currentTime = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date())
-        val displayTitle = if (title.contains(currentTime)) title else "$title ($currentTime)"
+        // Eliminado el apendizaje de hora actual al título para evitar confusión y títulos duplicados
+        val displayTitle = title
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -110,18 +107,16 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // Definir colores para cada tipo
         val color = when (channelId) {
             CHANNEL_MEDICATION -> androidx.core.content.ContextCompat.getColor(context, R.color.accent)
             CHANNEL_REMINDERS -> androidx.core.content.ContextCompat.getColor(context, R.color.primary)
             else -> androidx.core.content.ContextCompat.getColor(context, R.color.secondary)
         }
 
-        // Usar iconos del proyecto si existen, si no, fallback
         val icon = when (channelId) {
             CHANNEL_MEDICATION -> R.drawable.ic_medical_logo
             CHANNEL_REMINDERS -> R.drawable.ic_nav_calendar
-            CHANNEL_CHAT -> android.R.drawable.stat_notify_chat
+            CHANNEL_CHAT -> R.drawable.ic_medical_logo
             else -> R.drawable.ic_medical_logo
         }
 
@@ -141,14 +136,11 @@ object NotificationHelper {
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setStyle(NotificationCompat.BigTextStyle().bigText(formattedBody))
-            
-        // ... (resto del código igual)
 
         // Acciones para medicamentos
         if (channelId == CHANNEL_MEDICATION && data?.get("TYPE") == "MEDICAMENTO") {
             val medId = data["MED_ID"]
             
-            // Acción: Tomar
             val takeIntent = Intent(context, ReminderReceiver::class.java).apply {
                 action = "ACTION_TAKE_MED"
                 putExtra("MED_ID", medId)
@@ -157,9 +149,8 @@ object NotificationHelper {
             val takePendingIntent = PendingIntent.getBroadcast(
                 context, notificationId + 1, takeIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
-            builder.addAction(R.drawable.ic_edit, context.getString(R.string.label_take), takePendingIntent)
+            builder.addAction(R.drawable.ic_medical_logo, context.getString(R.string.label_take), takePendingIntent)
             
-            // Acción: Posponer
             val snoozeIntent = Intent(context, ReminderReceiver::class.java).apply {
                 action = "ACTION_SNOOZE"
                 putExtra("MED_ID", medId)
@@ -177,6 +168,7 @@ object NotificationHelper {
             val viewIntent = Intent(context, MainActivity::class.java).apply {
                 putExtra("TURNO_ID", turnoId)
                 putExtra("NAVIGATE_TO", "TURNO_DETAIL")
+                putExtra("TYPE", "TURNO") // Corregido: Faltaba el TYPE para que handleIntent funcione
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
             val viewPendingIntent = PendingIntent.getActivity(
@@ -187,11 +179,9 @@ object NotificationHelper {
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         
-        // Verificar permiso en runtime (Opcional aquí, pero ayuda al diagnóstico)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 Log.e(TAG, "No hay permiso POST_NOTIFICATIONS concedido")
-                // No podemos hacer mucho aquí más que loguear
             }
         }
 

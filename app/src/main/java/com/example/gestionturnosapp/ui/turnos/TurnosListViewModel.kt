@@ -13,6 +13,7 @@ import com.example.gestionturnosapp.data.remote.dto.NuevoTurnoRequest
 import com.example.gestionturnosapp.util.Resource
 import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.util.DateUtils
+import com.example.gestionturnosapp.notifications.ReminderManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -24,6 +25,7 @@ class TurnosListViewModel @Inject constructor(
     application: Application,
     private val repository: TurnoRepository,
     private val achievementManager: com.example.gestionturnosapp.util.AchievementManager,
+    private val reminderManager: ReminderManager,
     private val offlineCacheManager: OfflineCacheManager
 ) : AndroidViewModel(application) {
 
@@ -117,6 +119,8 @@ class TurnosListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             try {
+                // CANCELAR RECORDATORIO
+                reminderManager.cancelAppointmentReminder(id)
                 repository.eliminarTurno(id)
                 _uiState.update { it.copy(isDeleteSuccessful = true) }
                 fetchTurnos()
@@ -151,6 +155,8 @@ class TurnosListViewModel @Inject constructor(
                 val nuevoTurno = repository.crearTurno(request)
                 if (nuevoTurno != null) {
                     _createTurnoResource.value = Resource.Success(nuevoTurno)
+                    // PROGRAMAR RECORDATORIO
+                    reminderManager.scheduleAppointmentReminder(nuevoTurno)
                 } else {
                     val pendingTurno = Turno("pending", nombre, fechaNormalizada, horaNormalizada, motivo, getApplication<Application>().getString(R.string.status_pending_offline), especialidad, doctor)
                     _createTurnoResource.value = Resource.Success(pendingTurno)
@@ -200,6 +206,4 @@ class TurnosListViewModel @Inject constructor(
             }
         }
     }
-    
-    fun checkAvailability(f: String, h: String) { verificarDisponibilidad(f, h) }
 }

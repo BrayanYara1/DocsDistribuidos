@@ -11,6 +11,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -132,12 +133,12 @@ class HealthStatsFragment : Fragment() {
 
     private fun observeViewModel() {
         viewModel.weightRecords.observe(viewLifecycleOwner) { records ->
-            updateChart(binding.chartWeight, records, getString(R.string.label_weight), resources.getColor(R.color.primary, null))
+            updateChart(binding.chartWeight, records, getString(R.string.label_weight), ContextCompat.getColor(requireContext(), R.color.primary))
             calculateBmi()
         }
 
         viewModel.glucoseRecords.observe(viewLifecycleOwner) { records ->
-            updateChart(binding.chartGlucose, records, getString(R.string.label_glucose), resources.getColor(R.color.accent, null))
+            updateChart(binding.chartGlucose, records, getString(R.string.label_glucose), ContextCompat.getColor(requireContext(), R.color.accent))
         }
 
         viewModel.bloodPressureRecords.observe(viewLifecycleOwner) { records ->
@@ -218,7 +219,7 @@ class HealthStatsFragment : Fragment() {
         }
 
         val setSys = LineDataSet(entriesSystolic, "Sistólica").apply {
-            color = resources.getColor(R.color.error, null)
+            color = ContextCompat.getColor(requireContext(), R.color.error)
             setCircleColor(color)
             lineWidth = 2f
             circleRadius = 4f
@@ -226,7 +227,7 @@ class HealthStatsFragment : Fragment() {
         }
         
         val setDia = LineDataSet(entriesDiastolic, "Diastólica").apply {
-            color = resources.getColor(R.color.primary, null)
+            color = ContextCompat.getColor(requireContext(), R.color.primary)
             setCircleColor(color)
             lineWidth = 2f
             circleRadius = 4f
@@ -260,7 +261,7 @@ class HealthStatsFragment : Fragment() {
         }
 
         val dataSet = com.github.mikephil.charting.data.BarDataSet(entries, "Agua (ml)").apply {
-            color = resources.getColor(R.color.primary, null)
+            color = ContextCompat.getColor(requireContext(), R.color.primary)
             valueTextSize = 10f
         }
 
@@ -290,7 +291,10 @@ class HealthStatsFragment : Fragment() {
         )
 
         val dataSet = com.github.mikephil.charting.data.PieDataSet(entries, "").apply {
-            colors = listOf(resources.getColor(R.color.success, null), resources.getColor(R.color.outline, null))
+            colors = listOf(
+                ContextCompat.getColor(requireContext(), R.color.success),
+                ContextCompat.getColor(requireContext(), R.color.outline)
+            )
             valueTextSize = 12f
             setDrawValues(true)
         }
@@ -351,7 +355,7 @@ class HealthStatsFragment : Fragment() {
                 else -> getString(R.string.label_bmi_obese) to R.color.error
             }
             binding.tvBmiStatus.text = status
-            binding.tvBmiStatus.setTextColor(resources.getColor(color, null))
+            binding.tvBmiStatus.setTextColor(ContextCompat.getColor(requireContext(), color))
         } else {
             binding.tvBmiValue.text = "--"
             binding.tvBmiStatus.text = getString(R.string.label_missing_data)

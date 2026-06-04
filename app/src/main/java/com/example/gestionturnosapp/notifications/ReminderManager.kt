@@ -93,6 +93,19 @@ class ReminderManager @Inject constructor(
         }
     }
 
+    fun cancelAppointmentReminder(turnoId: String) {
+        val intent = Intent(context, ReminderReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            turnoId.hashCode(),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE
+        )
+        if (pendingIntent != null) {
+            alarmManager.cancel(pendingIntent)
+        }
+    }
+
     fun scheduleAppointmentReminder(turno: Turno) {
         val timeStr = "${turno.fecha} ${DateUtils.formatTo24h(turno.hora)}"
         val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)

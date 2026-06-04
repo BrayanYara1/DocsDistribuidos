@@ -6,6 +6,9 @@ import androidx.core.content.edit
 import com.example.gestionturnosapp.data.model.Usuario
 import com.google.gson.Gson
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,8 +21,14 @@ class UserManager @Inject constructor(
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 
+    private val _userState = MutableStateFlow<Usuario?>(null)
+    val userState: StateFlow<Usuario?> = _userState.asStateFlow()
+
     var usuarioActual: Usuario? = null
-        private set
+        private set(value) {
+            field = value
+            _userState.value = value
+        }
     
     var token: String? = null
         get() {

@@ -466,4 +466,7 @@
     <string name="day_singular">day</string>
     <string name="day_plural">days</string>
     <string name="msg_voice_intro">I am your Salud Activa assistant. How can I help you?</string>
+    <string name="navigating_to_appointments">Navigating to your appointments</string>
+    <string name="navigating_to_profile">Opening your profile</string>
+    <string name="navigating_to_stats">Showing your health statistics</string>
 </resources>

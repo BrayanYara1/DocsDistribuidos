@@ -146,7 +146,14 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
             binding.tvNextAppointName.text = "${next.especialidad} - ${next.doctor}"
             binding.tvNextAppointDate.text = "${DateUtils.formatDisplayDate(requireContext(), next.fecha)} • ${DateUtils.formatDisplayTime(next.hora)}"
             binding.cardNextAppointment.setOnClickListener {
-                val bundle = Bundle().apply { putString("TURNO_ID", next.id) }
+                val bundle = Bundle().apply {
+                    putString("TURNO_ID", next.id)
+                    putString("PACIENTE_NOMBRE", next.pacienteNombre)
+                    putString("TURNO_FECHA", next.fecha)
+                    putString("TURNO_HORA", next.hora)
+                    putString("TURNO_MOTIVO", next.motivo)
+                    putString("TURNO_ESTADO", next.estado)
+                }
                 findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
             }
         } else {
@@ -217,8 +224,24 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         val cmd = command.lowercase()
         // Implementación rápida de navegación por voz
         when {
-            cmd.contains("turno") -> findNavController().navigate(R.id.action_homeFragment_to_turnosListFragment)
-            cmd.contains("perfil") -> findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
+            cmd.contains("turno") -> {
+                speak(getString(R.string.navigating_to_appointments))
+                findNavController().navigate(R.id.action_homeFragment_to_turnosListFragment)
+            }
+            cmd.contains("perfil") -> {
+                speak(getString(R.string.navigating_to_profile))
+                findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
+            }
+            cmd.contains("salud") || cmd.contains("estadística") -> {
+                speak(getString(R.string.navigating_to_stats))
+                findNavController().navigate(R.id.action_homeFragment_to_healthStatsFragment)
+            }
+        }
+    }
+
+    private fun speak(text: String) {
+        if (isTtsReady) {
+            tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, null)
         }
     }
 

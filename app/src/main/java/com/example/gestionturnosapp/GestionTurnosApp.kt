@@ -1,7 +1,6 @@
 package com.example.gestionturnosapp
 
 import android.app.Application
-import androidx.work.Configuration
 import com.example.gestionturnosapp.data.local.PreferenceManager
 import com.google.android.material.color.DynamicColors
 import dagger.hilt.EntryPoint
@@ -13,15 +12,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
-class GestionTurnosApp : Application(), Configuration.Provider {
+class GestionTurnosApp : Application(), androidx.work.Configuration.Provider {
 
-    @javax.inject.Inject
+    @Inject
     lateinit var workerFactory: androidx.hilt.work.HiltWorkerFactory
 
-    override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
+    override val workManagerConfiguration: androidx.work.Configuration
+        get() = androidx.work.Configuration.Builder()
             .setWorkerFactory(workerFactory)
             .build()
 
@@ -40,45 +40,15 @@ class GestionTurnosApp : Application(), Configuration.Provider {
     }
 
     override fun onCreate() {
-        instance = this
         super.onCreate()
+        instance = this
         
-        // Aplicar Colores Dinámicos de Material 3
-        DynamicColors.applyToActivitiesIfAvailable(this)
-
-        // Aplicar tema guardado inmediatamente
         try {
-            val entryPoint = EntryPointAccessors.fromApplication(this, GestionTurnosAppEntryPoint::class.java)
-            val preferenceManager = entryPoint.preferenceManager()
-            val isDark = preferenceManager.isDarkMode()
-            preferenceManager.applyTheme(isDark)
-        } catch (e: Exception) {
-            android.util.Log.e("GestionTurnosApp", "Error applying theme", e)
-        }
+            DynamicColors.applyToActivitiesIfAvailable(this)
+        } catch (_: Exception) {}
 
-        // Inicializar SQLCipher libs lo antes posible
-        try {
-            System.loadLibrary("sqlcipher")
-        } catch (t: Throwable) {
-            android.util.Log.e("GestionTurnosApp", "Error loading SQLCipher native library.", t)
-        }
-
-        // Crear canales de notificación
         try {
             com.example.gestionturnosapp.notifications.NotificationHelper.createNotificationChannels(this)
-        } catch (e: Exception) {
-            android.util.Log.e("GestionTurnosApp", "Error creating notification channels", e)
-        }
-
-        // Inicializar Logros
-        try {
-            val entryPoint = EntryPointAccessors.fromApplication(this, GestionTurnosAppEntryPoint::class.java)
-            val achievementManager = entryPoint.achievementManager()
-            applicationScope.launch {
-                achievementManager.initAchievements()
-            }
-        } catch (e: Exception) {
-            android.util.Log.e("GestionTurnosApp", "Error initializing achievements", e)
-        }
+        } catch (_: Exception) {}
     }
 }
