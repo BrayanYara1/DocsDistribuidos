@@ -23,6 +23,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Habilitar diseño de borde a borde para un estilo moderno
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+
         // Inicializar el Splash Screen antes de super.onCreate()
         try {
             installSplashScreen()

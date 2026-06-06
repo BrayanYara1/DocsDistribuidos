@@ -77,8 +77,6 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enterTransition = MaterialFadeThrough()
-        exitTransition = MaterialFadeThrough()
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -89,15 +87,12 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         try {
-            // Aplicar Insets de forma segura
-            binding.topBar.post {
-                if (_binding != null && isAdded) {
-                    ViewCompat.setOnApplyWindowInsetsListener(binding.topBar) { v, insets ->
-                        val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                        v.updatePadding(top = systemBars.top + resources.getDimensionPixelSize(R.dimen.spacing_medium))
-                        insets
-                    }
-                }
+            // Aplicar Insets de forma segura para diseño Edge-to-Edge
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                binding.topBar.updatePadding(top = systemBars.top)
+                binding.root.updatePadding(bottom = systemBars.bottom)
+                insets
             }
             
             // TTS diferido

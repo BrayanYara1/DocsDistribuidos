@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -36,8 +37,6 @@ class TurnosListFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enterTransition = MaterialFadeThrough()
-        exitTransition = MaterialFadeThrough()
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -47,6 +46,14 @@ class TurnosListFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        
+        // Manejar insets para diseño Edge-to-Edge
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            binding.toolbar.updatePadding(top = systemBars.top)
+            insets
+        }
+
         setupRecyclerView()
         setupListeners()
         observeUiState()
@@ -67,29 +74,23 @@ class TurnosListFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = TurnosAdapter(
-            onTurnoClick = { turno, itemBinding ->
-                if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
-                    viewModel.resetState()
-                    val bundle = Bundle().apply {
-                        putString("TURNO_ID", turno.id)
-                        putString("PACIENTE_NOMBRE", turno.pacienteNombre)
-                        putString("TURNO_FECHA", turno.fecha)
-                        putString("TURNO_HORA", turno.hora)
-                        putString("TURNO_MOTIVO", turno.motivo)
-                        putString("TURNO_ESTADO", turno.estado)
-                        putString("TRANSITION_NAME", "card_${turno.id}")
+            onTurnoClick = { turno, _ ->
+                try {
+                    if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
+                        viewModel.resetState()
+                        val bundle = Bundle().apply {
+                            putString("TURNO_ID", turno.id)
+                            putString("PACIENTE_NOMBRE", turno.pacienteNombre)
+                            putString("TURNO_FECHA", turno.fecha)
+                            putString("TURNO_HORA", turno.hora)
+                            putString("TURNO_MOTIVO", turno.motivo)
+                            putString("TURNO_ESTADO", turno.estado)
+                        }
+                        findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle)
                     }
-                    
-                    val extras = androidx.navigation.fragment.FragmentNavigatorExtras(
-                        itemBinding.root to "card_${turno.id}"
-                    )
-                    
-                    findNavController().navigate(
-                        R.id.action_turnosListFragment_to_turnoDetailFragment,
-                        bundle,
-                        null,
-                        extras
-                    )
+                } catch (e: Exception) {
+                    android.util.Log.e("TurnosList", "Navigation error", e)
+                    Toast.makeText(requireContext(), "Error al abrir detalle", Toast.LENGTH_SHORT).show()
                 }
             },
             onDeleteClick = { turno ->
