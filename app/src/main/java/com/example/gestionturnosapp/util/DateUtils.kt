@@ -79,12 +79,20 @@ object DateUtils {
                 when (sdfDay.format(date)) {
                     sdfDay.format(today) -> context.getString(com.example.gestionturnosapp.R.string.today)
                     sdfDay.format(tomorrow) -> context.getString(com.example.gestionturnosapp.R.string.tomorrow)
-                    else -> SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(date).replaceFirstChar { it.uppercase() }
+                    else -> {
+                        val pattern = if (Locale.getDefault().language == "es") "EEEE d 'de' MMMM 'de' yyyy" else "EEEE, MMMM d, yyyy"
+                        SimpleDateFormat(pattern, Locale.getDefault()).format(date).replaceFirstChar { it.uppercase() }
+                    }
                 }
             } else dateStr
         } catch (e: Exception) {
             dateStr
         }
+    }
+
+    fun getTodayLongDisplay(): String {
+        val pattern = if (Locale.getDefault().language == "es") "EEEE d 'de' MMMM 'de' yyyy" else "EEEE, MMMM d, yyyy"
+        return SimpleDateFormat(pattern, Locale.getDefault()).format(Date()).replaceFirstChar { it.uppercase() }
     }
 
     fun isPastDateTime(fecha: String, hora: String): Boolean {

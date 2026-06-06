@@ -25,7 +25,18 @@ class TurnosAdapter(
     }
 
     override fun onBindViewHolder(holder: TurnoViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        val turno = getItem(position)
+        holder.bind(turno)
+        
+        // Animación de entrada escalonada
+        holder.itemView.alpha = 0f
+        holder.itemView.translationY = 50f
+        holder.itemView.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(400)
+            .setStartDelay(position * 50L)
+            .start()
     }
 
     class TurnoViewHolder(

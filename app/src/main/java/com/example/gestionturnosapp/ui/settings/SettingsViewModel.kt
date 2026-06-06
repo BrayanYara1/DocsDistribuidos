@@ -28,7 +28,8 @@ class SettingsViewModel @Inject constructor(
             isDarkMode = preferenceManager.isDarkMode(),
             isBiometricEnabled = preferenceManager.isBiometricEnabled(),
             isNotificationsEnabled = preferenceManager.areNotificationsEnabled(),
-            isPrivacyModeEnabled = preferenceManager.isPrivacyModeEnabled()
+            isPrivacyModeEnabled = preferenceManager.isPrivacyModeEnabled(),
+            isHydrationEnabled = preferenceManager.isHydrationReminderEnabled()
         ) }
     }
 
@@ -45,5 +46,10 @@ class SettingsViewModel @Inject constructor(
     fun toggleNotifications(enabled: Boolean) {
         preferenceManager.setNotificationsEnabled(enabled)
         _uiState.update { it.copy(isNotificationsEnabled = enabled) }
+    }
+
+    fun toggleHydration(enabled: Boolean) {
+        preferenceManager.setHydrationReminderEnabled(enabled)
+        _uiState.update { it.copy(isHydrationEnabled = enabled) }
     }
 }

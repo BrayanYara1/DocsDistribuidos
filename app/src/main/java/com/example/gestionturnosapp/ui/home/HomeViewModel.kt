@@ -13,6 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
@@ -25,6 +26,7 @@ class HomeViewModel @Inject constructor(
     private val healthRepository: HealthRepository,
     private val achievementManager: com.example.gestionturnosapp.util.AchievementManager,
     private val userManager: UserManager,
+    private val preferenceManager: com.example.gestionturnosapp.data.local.PreferenceManager,
     private val offlineCacheManager: OfflineCacheManager,
     private val reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
 ) : AndroidViewModel(application) {
@@ -35,9 +37,12 @@ class HomeViewModel @Inject constructor(
     private var refreshJob: Job? = null
 
     init {
-        loadInitialData()
-        observeHealthData()
-        syncAll()
+        viewModelScope.launch {
+            achievementManager.initAchievements()
+            loadInitialData()
+            observeHealthData()
+            syncAll()
+        }
     }
 
     private fun loadInitialData() {
@@ -53,7 +58,8 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.copy(
             userName = cleanName,
             user = user,
-            healthTipResId = tipResId
+            healthTipResId = tipResId,
+            healthStreak = preferenceManager.getHealthStreak()
         ) }
         
         refreshLocalData()
@@ -61,37 +67,47 @@ class HomeViewModel @Inject constructor(
 
     private fun observeHealthData() {
         viewModelScope.launch {
-            combine(
-                healthRepository.getRecordsByType("WEIGHT"),
-                healthRepository.getRecordsByType("GLUCOSE"),
-                healthRepository.getRecordsByType("BLOOD_PRESSURE"),
-                healthRepository.getRecordsByType("WATER")
-            ) { weight, glucose, pressure, water ->
-                val today = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
-                val waterToday = water.filter {
-                    java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date(it.date)) == today
-                }.sumOf { it.value.toInt() }
+            try {
+                combine(
+                    healthRepository.getRecordsByType("WEIGHT"),
+                    healthRepository.getRecordsByType("GLUCOSE"),
+                    healthRepository.getRecordsByType("BLOOD_PRESSURE"),
+                    healthRepository.getRecordsByType("WATER")
+                ) { weight, glucose, pressure, water ->
+                    try {
+                        val today = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
+                        val waterToday = water.filter {
+                            try {
+                                java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date(it.date)) == today
+                            } catch (e: Exception) { false }
+                        }.sumOf { it.value.toInt() }
 
-                val latestGlucose = glucose.lastOrNull()?.value
-                val status = when {
-                    latestGlucose == null -> null
-                    latestGlucose < 70 -> HealthStatus(getApplication<Application>().getString(R.string.label_glucose_low), R.color.error, R.drawable.ic_emergency, getApplication<Application>().getString(R.string.msg_glucose_low))
-                    latestGlucose > 140 -> HealthStatus(getApplication<Application>().getString(R.string.label_glucose_high), R.color.error, R.drawable.ic_emergency, getApplication<Application>().getString(R.string.msg_glucose_high))
-                    else -> HealthStatus(getApplication<Application>().getString(R.string.label_status_normal), R.color.success, R.drawable.ic_nav_calendar, getApplication<Application>().getString(R.string.msg_glucose_normal))
-                }
+                        val latestGlucose = glucose.lastOrNull()?.value
+                        val status = when {
+                            latestGlucose == null -> null
+                            latestGlucose < 70 -> HealthStatus(getApplication<Application>().getString(R.string.label_glucose_low), R.color.error, R.drawable.ic_medical_logo, getApplication<Application>().getString(R.string.msg_glucose_low))
+                            latestGlucose > 140 -> HealthStatus(getApplication<Application>().getString(R.string.label_glucose_high), R.color.error, R.drawable.ic_medical_logo, getApplication<Application>().getString(R.string.msg_glucose_high))
+                            else -> HealthStatus(getApplication<Application>().getString(R.string.label_status_normal), R.color.success, R.drawable.ic_nav_calendar, getApplication<Application>().getString(R.string.msg_glucose_normal))
+                        }
 
-                _uiState.update { it.copy(
-                    weightRecords = weight,
-                    glucoseRecords = glucose,
-                    pressureRecords = pressure,
-                    waterIntakeToday = waterToday,
-                    healthStatus = status
-                ) }
-                
-                calculateHealthScore()
-                updateInsights(glucose, "GLUCOSE")
-                updateInsights(weight, "WEIGHT")
-            }.collect()
+                        _uiState.update { it.copy(
+                            weightRecords = weight,
+                            glucoseRecords = glucose,
+                            pressureRecords = pressure,
+                            waterIntakeToday = waterToday,
+                            healthStatus = status
+                        ) }
+                        
+                        calculateHealthScore()
+                        updateInsights(glucose, "GLUCOSE")
+                        updateInsights(weight, "WEIGHT")
+                    } catch (e: Exception) {
+                        android.util.Log.e("HomeViewModel", "Error procesando registros de salud", e)
+                    }
+                }.collect()
+            } catch (e: Exception) {
+                android.util.Log.e("HomeViewModel", "Error en el flujo de salud", e)
+            }
         }
     }
 
@@ -113,29 +129,36 @@ class HomeViewModel @Inject constructor(
         if (state.glucoseRecords.isNotEmpty()) score += 15
         
         val finalScore = score.coerceIn(0, 100)
-        val streak = if (finalScore > 80) state.healthStreak + 1 else state.healthStreak
+        preferenceManager.updateHealthStreak(finalScore)
         
-        _uiState.update { it.copy(healthScore = finalScore, healthStreak = streak) }
+        _uiState.update { it.copy(
+            healthScore = finalScore, 
+            healthStreak = preferenceManager.getHealthStreak()
+        ) }
     }
 
     private fun updateInsights(records: List<HealthRecord>, type: String) {
         if (records.size < 2) return
-        val latest = records.last()
-        val previous = records[records.size - 2]
-        val diff = Math.abs(latest.value - previous.value)
-        
-        val insight = when(type) {
-            "GLUCOSE" -> {
-                val trend = if (latest.value > previous.value) getApplication<Application>().getString(R.string.label_trend_increasing) else getApplication<Application>().getString(R.string.label_trend_decreasing)
-                getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(Locale.US, "%.1f", diff))
+        try {
+            val latest = records.last()
+            val previous = records[records.size - 2]
+            val diff = Math.abs(latest.value - previous.value)
+            
+            val insight = when(type) {
+                "GLUCOSE" -> {
+                    val trend = if (latest.value > previous.value) getApplication<Application>().getString(R.string.label_trend_increasing) else getApplication<Application>().getString(R.string.label_trend_decreasing)
+                    getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(Locale.US, "%.1f", diff))
+                }
+                "WEIGHT" -> {
+                    val trend = if (latest.value > previous.value) getApplication<Application>().getString(R.string.label_trend_increased) else getApplication<Application>().getString(R.string.label_trend_decreased)
+                    getApplication<Application>().getString(R.string.msg_weight_trend, trend, String.format(Locale.US, "%.1f", diff))
+                }
+                else -> ""
             }
-            "WEIGHT" -> {
-                val trend = if (latest.value > previous.value) getApplication<Application>().getString(R.string.label_trend_increased) else getApplication<Application>().getString(R.string.label_trend_decreased)
-                getApplication<Application>().getString(R.string.msg_weight_trend, trend, String.format(Locale.US, "%.1f", diff))
-            }
-            else -> ""
+            _uiState.update { it.copy(healthInsights = insight) }
+        } catch (e: Exception) {
+            android.util.Log.e("HomeViewModel", "Error en updateInsights", e)
         }
-        _uiState.update { it.copy(healthInsights = insight) }
     }
 
     fun refreshData() {
@@ -179,19 +202,25 @@ class HomeViewModel @Inject constructor(
     }
 
     fun syncAll() {
-        viewModelScope.launch {
-            val pending = offlineCacheManager.getPendingMeds()
-            if (pending.isNotEmpty()) {
-                val synced = mutableListOf<Medicamento>()
-                for (m in pending) {
-                    try {
-                        val req = NuevoMedicamentoRequest(m.nombre, m.dosis, m.frecuencia, m.proximaToma, m.stockActual, m.stockMinimo, m.notas)
-                        if (medRepository.agregarMedicamento(req) != null) synced.add(m)
-                    } catch (e: Exception) { break }
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val pending = offlineCacheManager.getPendingMeds()
+                if (pending.isNotEmpty()) {
+                    val synced = mutableListOf<Medicamento>()
+                    for (m in pending) {
+                        try {
+                            val req = NuevoMedicamentoRequest(m.nombre, m.dosis, m.frecuencia, m.proximaToma, m.stockActual, m.stockMinimo, m.notas)
+                            if (medRepository.agregarMedicamento(req) != null) synced.add(m)
+                        } catch (e: Exception) { continue }
+                    }
+                    if (synced.isNotEmpty()) offlineCacheManager.removePendingMeds(synced)
                 }
-                if (synced.isNotEmpty()) offlineCacheManager.removePendingMeds(synced)
+                withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    refreshData()
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("HomeViewModel", "Error in syncAll", e)
             }
-            refreshData()
         }
     }
 
@@ -211,6 +240,7 @@ class HomeViewModel @Inject constructor(
                 
                 medRepository.updateMedicamento(med.id, updated)
                 medRepository.addMedicationLog(MedicationLog(medId = med.id, medName = med.nombre, dose = med.dosis))
+                reminderManager.scheduleMedicationReminder(updated)
                 achievementManager.onMedicationTaken()
                 refreshData()
             } catch (e: Exception) { }

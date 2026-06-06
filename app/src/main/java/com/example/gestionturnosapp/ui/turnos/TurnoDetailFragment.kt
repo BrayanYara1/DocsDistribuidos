@@ -20,8 +20,10 @@ import androidx.navigation.fragment.findNavController
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.databinding.FragmentTurnoDetailBinding
+import com.example.gestionturnosapp.notifications.ReminderManager
 import com.example.gestionturnosapp.notifications.ReminderReceiver
 import com.example.gestionturnosapp.util.DateUtils
+import com.example.gestionturnosapp.data.model.Turno
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
@@ -39,6 +41,9 @@ class TurnoDetailFragment : Fragment() {
 
     @Inject
     lateinit var userManager: UserManager
+
+    @Inject
+    lateinit var reminderManager: ReminderManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,13 +66,26 @@ class TurnoDetailFragment : Fragment() {
         val transitionName = arguments?.getString("TRANSITION_NAME") ?: "appointment_card_transition"
         binding.cardDetail.transitionName = transitionName
 
-        val paciente = arguments?.getString("PACIENTE_NOMBRE") ?: getString(R.string.label_anonymous)
-        val fecha = arguments?.getString("TURNO_FECHA") ?: "0000-00-00"
-        val hora = arguments?.getString("TURNO_HORA") ?: "00:00"
-        val motivo = arguments?.getString("TURNO_MOTIVO") ?: getString(R.string.no_appointments)
-        val estado = arguments?.getString("TURNO_ESTADO") ?: "Pendiente"
+        val fromNotification = arguments?.getBoolean("FROM_NOTIFICATION") ?: false
 
-        setupUI(id, paciente, fecha, hora, motivo, estado)
+        if (fromNotification) {
+            // Intentar encontrar el turno en el estado del ViewModel
+            val turno = viewModel.uiState.value.allTurnos.find { it.id == id }
+            if (turno != null) {
+                setupUI(id, turno.pacienteNombre, turno.fecha, turno.hora, turno.motivo, turno.estado)
+            } else {
+                // Si no está, mostrar cargando y esperar (o podrías disparar un fetch específico)
+                setupUI(id, getString(R.string.label_anonymous), "0000-00-00", "00:00", "...", "...")
+            }
+        } else {
+            val paciente = arguments?.getString("PACIENTE_NOMBRE") ?: getString(R.string.label_anonymous)
+            val fecha = arguments?.getString("TURNO_FECHA") ?: "0000-00-00"
+            val hora = arguments?.getString("TURNO_HORA") ?: "00:00"
+            val motivo = arguments?.getString("TURNO_MOTIVO") ?: getString(R.string.no_appointments)
+            val estado = arguments?.getString("TURNO_ESTADO") ?: "Pendiente"
+            setupUI(id, paciente, fecha, hora, motivo, estado)
+        }
+
         observeUiState()
     }
 
@@ -140,7 +158,9 @@ class TurnoDetailFragment : Fragment() {
 
             btnSetReminder.setOnClickListener {
                 it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                setReminder(paciente, fecha, hora)
+                val turno = Turno(id, paciente, fecha, hora, motivo, estado)
+                reminderManager.scheduleAppointmentReminder(turno)
+                Snackbar.make(binding.root, R.string.msg_reminder_set, Snackbar.LENGTH_SHORT).show()
             }
 
             btnCancelarTurno.setOnClickListener {
@@ -189,60 +209,6 @@ class TurnoDetailFragment : Fragment() {
         findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
             .setPopUpTo(R.id.nav_graph, true)
             .build())
-    }
-
-    private fun setReminder(paciente: String, fecha: String, hora: String) {
-        val calendar = Calendar.getInstance()
-        try {
-            val dateParts = fecha.split("-")
-            val timeDate = DateUtils.parseTime(hora)
-
-            if (dateParts.size == 3 && timeDate != null) {
-                val timeCalendar = Calendar.getInstance()
-                timeCalendar.time = timeDate
-
-                calendar.set(Calendar.YEAR, dateParts[0].toInt())
-                calendar.set(Calendar.MONTH, dateParts[1].toInt() - 1)
-                calendar.set(Calendar.DAY_OF_MONTH, dateParts[2].toInt())
-                calendar.set(Calendar.HOUR_OF_DAY, timeCalendar.get(Calendar.HOUR_OF_DAY))
-                calendar.set(Calendar.MINUTE, timeCalendar.get(Calendar.MINUTE))
-                calendar.set(Calendar.SECOND, 0)
-
-                calendar.add(Calendar.HOUR_OF_DAY, -1) // 1 hora antes
-
-                if (calendar.timeInMillis <= System.currentTimeMillis()) {
-                    Snackbar.make(binding.root, R.string.msg_slot_too_soon, Snackbar.LENGTH_LONG).show()
-                    return
-                }
-
-                val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                val notificationId = (paciente + fecha + hora).hashCode()
-                val intent = Intent(requireContext(), ReminderReceiver::class.java).apply {
-                    putExtra("TITLE", getString(R.string.title_reminder_appointment))
-                    putExtra("MESSAGE", getString(R.string.msg_reminder_appointment, paciente))
-                    putExtra("NOTIFICATION_ID", notificationId)
-                }
-
-                val pendingIntent = PendingIntent.getBroadcast(
-                    requireContext(), notificationId, intent,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                )
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    if (alarmManager.canScheduleExactAlarms()) {
-                        alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-                    } else {
-                        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-                    }
-                } else {
-                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
-                }
-
-                Snackbar.make(binding.root, R.string.msg_reminder_set, Snackbar.LENGTH_SHORT).show()
-            }
-        } catch (e: Exception) {
-            Snackbar.make(binding.root, R.string.msg_reminder_error, Snackbar.LENGTH_LONG).show()
-        }
     }
 
     private fun shareTurno(paciente: String, fecha: String, hora: String, motivo: String) {

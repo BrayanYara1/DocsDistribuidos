@@ -59,6 +59,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Todos"
+                    android:textSize="@dimen/text_size_caption"
                     android:checked="true" />
 
                 <com.google.android.material.chip.Chip
@@ -66,14 +67,16 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pendientes" />
+                    android:text="Pendientes"
+                    android:textSize="@dimen/text_size_caption" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCompleted"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Completados" />
+                    android:text="Completados"
+                    android:textSize="@dimen/text_size_caption" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
     </com.google.android.material.appbar.AppBarLayout>

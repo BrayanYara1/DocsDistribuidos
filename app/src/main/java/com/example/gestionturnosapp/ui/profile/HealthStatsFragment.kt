@@ -83,7 +83,17 @@ class HealthStatsFragment : Fragment() {
     }
 
     private fun setupSymptomsList() {
-        symptomsAdapter = SymptomsAdapter()
+        symptomsAdapter = SymptomsAdapter { symptom ->
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.title_delete_record)
+                .setMessage(R.string.msg_delete_record_confirm)
+                .setPositiveButton(R.string.btn_delete_confirm) { _, _ ->
+                    binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    viewModel.deleteSymptom(symptom.id)
+                }
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show()
+        }
         binding.rvSymptoms.layoutManager = LinearLayoutManager(context)
         binding.rvSymptoms.adapter = symptomsAdapter
     }
@@ -282,12 +292,10 @@ class HealthStatsFragment : Fragment() {
             return
         }
 
-        val takenCount = logs.size
-        val missedCount = if (takenCount > 2) 2 else 0 // Simulado
-
+        val percentage = viewModel.adherencePercentage.value ?: 0
         val entries = listOf(
-            com.github.mikephil.charting.data.PieEntry(takenCount.toFloat(), "Completado"),
-            com.github.mikephil.charting.data.PieEntry(missedCount.toFloat(), "Pendiente")
+            com.github.mikephil.charting.data.PieEntry(percentage.toFloat(), "Cumplido"),
+            com.github.mikephil.charting.data.PieEntry((100 - percentage).toFloat(), "Pendiente")
         )
 
         val dataSet = com.github.mikephil.charting.data.PieDataSet(entries, "").apply {
@@ -300,19 +308,35 @@ class HealthStatsFragment : Fragment() {
         }
 
         binding.chartAdherence.data = com.github.mikephil.charting.data.PieData(dataSet)
-        binding.chartAdherence.centerText = "Adherencia"
+        binding.chartAdherence.centerText = "Adherencia\n$percentage%"
         binding.chartAdherence.invalidate()
     }
 
     private fun setupListeners() {
-        binding.btnAddWeight.setOnClickListener { showAddDialog("WEIGHT") }
-        binding.btnAddGlucose.setOnClickListener { showAddDialog("GLUCOSE") }
-        binding.btnAddPressure.setOnClickListener { showPressureDialog() }
-        binding.btnAddSymptom.setOnClickListener { showSymptomDialog() }
+        binding.btnAddWeight.setOnClickListener { 
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            showAddDialog("WEIGHT") 
+        }
+        binding.btnAddGlucose.setOnClickListener { 
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            showAddDialog("GLUCOSE") 
+        }
+        binding.btnAddPressure.setOnClickListener { 
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            showPressureDialog() 
+        }
+        binding.btnAddSymptom.setOnClickListener { 
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            showSymptomDialog() 
+        }
         
-        binding.btnUpdateHeight.setOnClickListener { showHeightDialog() }
+        binding.btnUpdateHeight.setOnClickListener { 
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            showHeightDialog() 
+        }
 
         binding.btnExportPdf.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             viewModel.generatePdf(requireContext())
             Toast.makeText(context, "Generando PDF...", Toast.LENGTH_SHORT).show()
         }

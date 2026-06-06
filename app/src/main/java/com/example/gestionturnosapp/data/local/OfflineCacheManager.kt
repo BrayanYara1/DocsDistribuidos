@@ -142,6 +142,7 @@ class OfflineCacheManager @Inject constructor(
         database.medicamentoDao().deleteAllMedicamentos()
         database.estudioDao().deleteAllEstudios()
         database.mensajeDao().deleteAllMensajes()
+        prefs.edit { clear() }
     }
 
     fun isNetworkError(e: Exception): Boolean {

@@ -89,6 +89,23 @@ class PreferenceManager @Inject constructor(
         prefs.edit { putBoolean(KEY_HYDRATION_REMINDERS, enabled) }
     }
 
+    fun getHealthStreak(): Int {
+        return prefs.getInt(KEY_HEALTH_STREAK, 0)
+    }
+
+    fun updateHealthStreak(newScore: Int) {
+        val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+        val lastUpdate = prefs.getString(KEY_STREAK_LAST_UPDATE, "")
+        
+        if (lastUpdate != today && newScore > 80) {
+            val currentStreak = getHealthStreak()
+            prefs.edit {
+                putInt(KEY_HEALTH_STREAK, currentStreak + 1)
+                putString(KEY_STREAK_LAST_UPDATE, today)
+            }
+        }
+    }
+
     companion object {
         private const val PREF_NAME = "app_settings_prefs"
         private const val KEY_DARK_MODE = "dark_mode"
@@ -99,6 +116,8 @@ class PreferenceManager @Inject constructor(
         private const val KEY_PRIVACY_MODE = "privacy_mode"
         private const val KEY_HEIGHT = "user_height"
         private const val KEY_HYDRATION_REMINDERS = "hydration_reminders_enabled"
+        private const val KEY_HEALTH_STREAK = "health_streak"
+        private const val KEY_STREAK_LAST_UPDATE = "streak_last_update"
 
         fun areNotificationsEnabled(context: Context): Boolean {
             return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)

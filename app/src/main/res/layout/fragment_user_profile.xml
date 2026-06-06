@@ -35,10 +35,10 @@
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardProfileAvatar"
-                    android:layout_width="140dp"
-                    android:layout_height="140dp"
+                    android:layout_width="@dimen/avatar_size_profile"
+                    android:layout_height="@dimen/avatar_size_profile"
                     android:transitionName="profile_avatar_transition"
-                    app:cardCornerRadius="70dp"
+                    app:cardCornerRadius="60dp"
                     app:cardElevation="12dp"
                     app:strokeColor="@color/white"
                     app:strokeWidth="4dp">
@@ -56,10 +56,10 @@
                     android:id="@+id/tvProfileName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="16dp"
                     android:text="Cargando..."
                     android:textColor="@color/white"
-                    android:textSize="26sp"
+                    android:textSize="@dimen/text_size_headline"
                     android:textStyle="bold" />
 
                 <TextView
@@ -69,7 +69,7 @@
                     android:layout_marginTop="4dp"
                     tools:text="usuario@ejemplo.com"
                     android:textColor="#CCFFFFFF"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/text_size_body" />
 
             </LinearLayout>
 

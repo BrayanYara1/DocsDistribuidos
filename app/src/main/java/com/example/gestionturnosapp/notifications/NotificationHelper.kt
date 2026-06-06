@@ -64,11 +64,12 @@ object NotificationHelper {
     }
 
     private fun formatAllTimesInString(input: String): String {
-        val pattern = Regex("([01]?[0-9]|2[0-3]):([0-5][0-9])")
+        // Regex mejorada para detectar horas (HH:mm) y marcadores AM/PM opcionales (incluyendo variantes con puntos)
+        val pattern = Regex("([01]?[0-9]|2[0-3]):([0-5][0-9])(\\s*(?i:AM|PM|A\\.\\s*M\\.|P\\.\\s*M\\.))?")
         return try {
             pattern.replace(input) { matchResult ->
-                val hora24 = matchResult.value
-                com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(hora24)
+                val fullMatch = matchResult.value
+                com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(fullMatch)
             }
         } catch (e: Exception) {
             input

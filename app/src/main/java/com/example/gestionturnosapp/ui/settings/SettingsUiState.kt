@@ -4,5 +4,6 @@ data class SettingsUiState(
     val isDarkMode: Boolean = false,
     val isBiometricEnabled: Boolean = false,
     val isNotificationsEnabled: Boolean = true,
-    val isPrivacyModeEnabled: Boolean = false
+    val isPrivacyModeEnabled: Boolean = false,
+    val isHydrationEnabled: Boolean = false
 )

@@ -37,6 +37,7 @@ class SettingsFragment : Fragment() {
     @Inject lateinit var preferenceManager: PreferenceManager
     @Inject lateinit var userManager: UserManager
     @Inject lateinit var offlineCacheManager: OfflineCacheManager
+    @Inject lateinit var reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
@@ -55,6 +56,17 @@ class SettingsFragment : Fragment() {
     private fun setupListeners() {
         binding.switchDarkMode.setOnCheckedChangeListener { _, isChecked -> viewModel.toggleDarkMode(isChecked) }
         binding.switchBiometric.setOnCheckedChangeListener { _, isChecked -> viewModel.toggleBiometric(isChecked) }
+        
+        binding.switchHydration.setOnCheckedChangeListener { _, isChecked -> 
+            viewModel.toggleHydration(isChecked)
+            if (isChecked) {
+                reminderManager.scheduleHydrationReminder()
+                Toast.makeText(context, R.string.msg_hydration_on, Toast.LENGTH_SHORT).show()
+            } else {
+                reminderManager.cancelHydrationReminder()
+                Toast.makeText(context, R.string.msg_hydration_off, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         binding.btnLogout.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
@@ -64,7 +76,9 @@ class SettingsFragment : Fragment() {
                     viewLifecycleOwner.lifecycleScope.launch {
                         offlineCacheManager.clearCache()
                         userManager.logout()
-                        findNavController().navigate(R.id.loginFragment)
+                        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                            .setPopUpTo(R.id.nav_graph, true)
+                            .build())
                     }
                 }
                 .setNegativeButton(R.string.btn_cancel, null)
@@ -78,6 +92,7 @@ class SettingsFragment : Fragment() {
                 viewModel.uiState.collect { state ->
                     binding.switchDarkMode.isChecked = state.isDarkMode
                     binding.switchBiometric.isChecked = state.isBiometricEnabled
+                    binding.switchHydration.isChecked = state.isHydrationEnabled
                 }
             }
         }

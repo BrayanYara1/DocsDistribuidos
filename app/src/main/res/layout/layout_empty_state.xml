@@ -7,31 +7,41 @@
     android:orientation="vertical"
     android:padding="32dp">
 
-    <ImageView
-        android:id="@+id/ivEmptyIcon"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:src="@drawable/ic_medical_logo"
-        app:tint="@color/primary_container"
-        android:alpha="0.5" />
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        app:cardCornerRadius="50dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="@color/primary_container">
+        <ImageView
+            android:id="@+id/ivEmptyIcon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_medical_logo"
+            app:tint="@color/primary"
+            android:alpha="0.6" />
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/tvEmptyTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="24dp"
         android:textAlignment="center"
-        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_size_h3"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvEmptyMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:alpha="0.7"
         android:textAlignment="center"
-        android:textAppearance="?attr/textAppearanceBodyMedium" />
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/text_size_body" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnEmptyAction"

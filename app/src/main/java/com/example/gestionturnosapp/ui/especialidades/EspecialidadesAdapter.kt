@@ -27,8 +27,22 @@ class EspecialidadesAdapter(
             tvEspecialidadNombre.text = root.context.getString(item.nombreRes)
             tvEspecialidadDesc.text = root.context.getString(item.descripcionRes)
             ivEspecialidadIcon.setImageResource(item.iconoResId)
-            root.setOnClickListener { onItemClick(item) }
+            root.setOnClickListener { 
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                onItemClick(item) 
+            }
         }
+        
+        holder.itemView.alpha = 0f
+        holder.itemView.scaleX = 0.8f
+        holder.itemView.scaleY = 0.8f
+        holder.itemView.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(400)
+            .setStartDelay(position * 30L)
+            .start()
     }
 
     class EspecialidadDiffCallback : DiffUtil.ItemCallback<Especialidad>() {

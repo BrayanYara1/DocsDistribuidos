@@ -4,9 +4,9 @@ import com.google.gson.annotations.SerializedName
 
 data class Usuario(
     @SerializedName("_id", alternate = ["id"])
-    val id: String,
-    val nombre: String,
-    val email: String,
+    val id: String = "",
+    val nombre: String = "Usuario",
+    val email: String = "",
     val telefono: String? = null,
     val tipoSanguineo: String? = null,
     val alergias: String? = null,

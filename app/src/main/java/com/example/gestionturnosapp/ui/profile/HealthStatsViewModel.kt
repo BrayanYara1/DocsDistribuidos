@@ -47,8 +47,13 @@ class HealthStatsViewModel @Inject constructor(
                     _adherencePercentage.postValue(0)
                     return@collect
                 }
-                // Simulación de cálculo: 100% si hay registros recientes
-                _adherencePercentage.postValue(85) // Valor mockeado premium
+                // Cálculo simplificado: tomas en los últimos 7 días
+                val weekAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000)
+                val recentLogs = logs.filter { it.takenAt > weekAgo }.size
+                val expectedLogs = 21 // Suponiendo 3 tomas al día de media
+                
+                val percentage = ((recentLogs.toFloat() / expectedLogs) * 100).toInt().coerceIn(0, 100)
+                _adherencePercentage.postValue(percentage)
             }
         }
     }
@@ -71,6 +76,12 @@ class HealthStatsViewModel @Inject constructor(
     fun deleteRecord(id: Long) {
         viewModelScope.launch {
             repository.deleteRecord(id)
+        }
+    }
+
+    fun deleteSymptom(id: Long) {
+        viewModelScope.launch {
+            repository.deleteSymptom(id)
         }
     }
 

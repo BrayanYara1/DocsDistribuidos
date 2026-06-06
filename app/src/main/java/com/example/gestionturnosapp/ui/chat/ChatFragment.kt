@@ -120,7 +120,9 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
 
     private fun handleSessionExpired() {
         userManager.logout()
-        findNavController().navigate(R.id.loginFragment)
+        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+            .setPopUpTo(R.id.nav_graph, true)
+            .build())
     }
 
     override fun onDestroyView() {

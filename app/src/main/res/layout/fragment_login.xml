@@ -126,10 +126,11 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
-                        android:layout_height="60dp"
+                        android:layout_height="@dimen/button_height_large"
                         android:layout_marginTop="32dp"
                         android:text="INGRESAR"
                         android:textStyle="bold"
+                        android:textSize="@dimen/text_size_button"
                         app:cornerRadius="18dp" />
 
                     <ImageButton

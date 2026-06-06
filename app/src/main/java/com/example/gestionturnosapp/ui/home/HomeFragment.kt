@@ -20,6 +20,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import java.util.Calendar
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.example.gestionturnosapp.R
@@ -46,9 +50,20 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     @Inject lateinit var userManager: UserManager
     @Inject lateinit var imageStorageManager: ImageStorageManager
     @Inject lateinit var smartAssistant: com.example.gestionturnosapp.util.SmartAssistant
+    @Inject lateinit var emergencyManager: com.example.gestionturnosapp.util.EmergencyManager
 
     private var tts: android.speech.tts.TextToSpeech? = null
     private var isTtsReady = false
+
+    private val emergencyPermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions.values.all { it }) {
+            triggerEmergency()
+        } else {
+            Toast.makeText(requireContext(), "Se requieren permisos para enviar la alerta", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private val voiceLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
@@ -72,10 +87,33 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        tts = android.speech.tts.TextToSpeech(requireContext(), this)
-        setupUI()
-        observeUiState()
-        applyEntranceAnimations()
+        try {
+            // Aplicar Insets de forma segura
+            binding.topBar.post {
+                if (_binding != null && isAdded) {
+                    ViewCompat.setOnApplyWindowInsetsListener(binding.topBar) { v, insets ->
+                        val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                        v.updatePadding(top = systemBars.top + resources.getDimensionPixelSize(R.dimen.spacing_medium))
+                        insets
+                    }
+                }
+            }
+            
+            // TTS diferido
+            binding.root.postDelayed({
+                if (_binding != null && isAdded) {
+                    try {
+                        tts = android.speech.tts.TextToSpeech(requireContext(), this)
+                    } catch (_: Exception) {}
+                }
+            }, 1000)
+
+            setupUI()
+            observeUiState()
+            applyEntranceAnimations()
+        } catch (e: Exception) {
+            android.util.Log.e("HomeFragment", "Error fatal en inicio de Home", e)
+        }
     }
 
     private fun setupUI() {
@@ -104,22 +142,72 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
             it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             startVoiceRecognition()
         }
+
+        binding.fabEmergency.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            checkEmergencyPermissions()
+        }
+    }
+
+    private fun checkEmergencyPermissions() {
+        val permissions = arrayOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.SEND_SMS,
+            android.Manifest.permission.CALL_PHONE
+        )
+        if (permissions.all { androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), it) == android.content.pm.PackageManager.PERMISSION_GRANTED }) {
+            showEmergencyConfirmDialog()
+        } else {
+            emergencyPermissionLauncher.launch(permissions)
+        }
+    }
+
+    private fun showEmergencyConfirmDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.msg_emergency_mode_title)
+            .setMessage(R.string.msg_emergency_mode_body)
+            .setPositiveButton(R.string.btn_send_alert) { _, _ -> triggerEmergency() }
+            .setNeutralButton(R.string.btn_only_call) { _, _ -> makeEmergencyCall() }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
+    }
+
+    private fun triggerEmergency() {
+        emergencyManager.sendEmergencyAlert { success, msg ->
+            if (isAdded) Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+            if (success) makeEmergencyCall()
+        }
+    }
+
+    private fun makeEmergencyCall() {
+        val intent = Intent(Intent.ACTION_CALL, android.net.Uri.parse("tel:${getString(R.string.emergency_phone_number)}"))
+        try { startActivity(intent) } catch (_: Exception) { }
     }
 
     private fun observeUiState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
+                    if (!isAdded || isRemoving) return@collect
+                    
                     updateHeader(state)
                     updateNextAppointment(state)
                     updateHealthStats(state)
                     updateMedication(state)
                     
-                    binding.swipeRefresh.isRefreshing = false
-                    binding.shimmerHome.isVisible = state.isLoading
+                    if (state.healthTipResId != null && state.healthTipResId != 0) {
+                        binding.tvHealthTip.setText(state.healthTipResId)
+                    }
+                    // Desactivar Shimmer por estabilidad
+                    binding.shimmerHome.visibility = View.GONE
+                    binding.shimmerHome.stopShimmer()
                     
                     state.errorMessage?.let {
-                        Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
+                        if (it == "SESSION_EXPIRED") {
+                            handleSessionExpired()
+                        } else {
+                            if (isAdded) android.widget.Toast.makeText(requireContext(), it, android.widget.Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }
@@ -127,34 +215,79 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun updateHeader(state: HomeUiState) {
-        binding.tvGreeting.text = getString(R.string.greeting_morning, state.userName)
-        binding.tvHealthScore.text = "${state.healthScore}% Salud"
-        binding.cpHealthScore.setProgress(state.healthScore, true)
-        binding.tvHealthStreak.text = "🔥 ${state.healthStreak} días"
-        binding.tvHealthStreak.isVisible = state.healthStreak > 0
-        
-        val avatar = imageStorageManager.getProfileImageUri()
-        binding.ivUserAvatar.load(avatar) {
-            transformations(CircleCropTransformation())
-            placeholder(R.drawable.ic_nav_profile)
+        try {
+            val calendar = Calendar.getInstance()
+            val hour = calendar.get(Calendar.HOUR_OF_DAY)
+            
+            val greeting = when (hour) {
+                in 6..12 -> getString(R.string.greeting_morning, state.userName)
+                in 13..19 -> getString(R.string.greeting_afternoon, state.userName)
+                else -> getString(R.string.greeting_evening, state.userName)
+            }
+            
+            binding.tvGreeting.text = greeting
+            binding.tvCurrentDate.text = com.example.gestionturnosapp.util.DateUtils.getTodayLongDisplay()
+            binding.tvHealthScore.text = "${state.healthScore}% Salud"
+            
+            // Animación suave del progreso
+            val animator = android.animation.ValueAnimator.ofInt(binding.cpHealthScore.progress, state.healthScore)
+            animator.duration = 800
+            animator.addUpdateListener { 
+                binding.cpHealthScore.progress = it.animatedValue as Int
+            }
+            animator.start()
+            
+            binding.tvHealthStreak.text = "🔥 ${state.healthStreak} días"
+            binding.tvHealthStreak.visibility = if (state.healthStreak > 0) View.VISIBLE else View.GONE
+            
+            try {
+                val avatar = imageStorageManager.getProfileImageUri()
+                binding.ivUserAvatar.load(avatar) {
+                    transformations(CircleCropTransformation())
+                    placeholder(R.drawable.ic_nav_profile)
+                    error(R.drawable.ic_nav_profile)
+                }
+            } catch (e: Exception) {
+                binding.ivUserAvatar.setImageResource(R.drawable.ic_nav_profile)
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("HomeFragment", "Error en updateHeader", e)
         }
     }
 
     private fun updateNextAppointment(state: HomeUiState) {
+        // Actualizar el badge de turnos
+        binding.tvBadgeTurnos.apply {
+            isVisible = state.turnosCount > 0
+            text = if (state.turnosCount > 9) "9+" else state.turnosCount.toString()
+        }
+
         val next = state.nextTurno
         if (next != null) {
-            binding.tvNextAppointName.text = "${next.especialidad} - ${next.doctor}"
-            binding.tvNextAppointDate.text = "${DateUtils.formatDisplayDate(requireContext(), next.fecha)} • ${DateUtils.formatDisplayTime(next.hora)}"
-            binding.cardNextAppointment.setOnClickListener {
-                val bundle = Bundle().apply {
-                    putString("TURNO_ID", next.id)
-                    putString("PACIENTE_NOMBRE", next.pacienteNombre)
-                    putString("TURNO_FECHA", next.fecha)
-                    putString("TURNO_HORA", next.hora)
-                    putString("TURNO_MOTIVO", next.motivo)
-                    putString("TURNO_ESTADO", next.estado)
+            try {
+                val especialidad = next.especialidad ?: "Consulta"
+                val doctor = next.doctor ?: "Médico"
+                binding.tvNextAppointName.text = "$especialidad - $doctor"
+                
+                val dateStr = next.fecha?.let { com.example.gestionturnosapp.util.DateUtils.formatDisplayDate(requireContext(), it) } ?: "Próximamente"
+                val timeStr = next.hora?.let { com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(it) } ?: ""
+                binding.tvNextAppointDate.text = "$dateStr $timeStr".trim()
+                
+                binding.cardNextAppointment.setOnClickListener {
+                    val bundle = Bundle().apply {
+                        putString("TURNO_ID", next.id)
+                        putString("PACIENTE_NOMBRE", next.pacienteNombre)
+                        putString("TURNO_FECHA", next.fecha)
+                        putString("TURNO_HORA", next.hora)
+                        putString("TURNO_MOTIVO", next.motivo)
+                        putString("TURNO_ESTADO", next.estado)
+                    }
+                    findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
                 }
-                findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
+            } catch (e: Exception) {
+                android.util.Log.e("HomeFragment", "Error al actualizar cita", e)
+                binding.tvNextAppointName.text = "Cita programada"
+                binding.tvNextAppointDate.text = "Toca para ver detalles"
             }
         } else {
             binding.tvNextAppointName.text = getString(R.string.no_upcoming_appointments)
@@ -166,50 +299,84 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun updateHealthStats(state: HomeUiState) {
-        binding.tvHomeWeight.text = state.weightRecords.lastOrNull()?.value?.toString() ?: "--"
-        binding.tvHomeGlucose.text = state.glucoseRecords.lastOrNull()?.value?.toInt()?.toString() ?: "--"
-        binding.tvHomePressure.text = state.pressureRecords.lastOrNull()?.let { "${it.value.toInt()}/${it.valueSecondary?.toInt()}" } ?: "--"
-        
-        state.healthStatus?.let {
-            binding.tvHealthStatus.text = it.status
-            binding.tvHealthStatus.setTextColor(requireContext().getColor(it.colorRes))
-            binding.ivHealthStatus.setImageResource(it.iconRes)
-            binding.ivHealthStatus.imageTintList = ColorStateList.valueOf(requireContext().getColor(it.colorRes))
-            binding.tvHealthStatusMsg.text = it.message
-        }
-        
-        if (state.healthInsights.isNotEmpty()) {
-            binding.cardInsight.isVisible = true
-            binding.tvHealthInsight.text = state.healthInsights
-        } else {
-            binding.cardInsight.isVisible = false
+        try {
+            binding.tvHomeWeight.text = state.weightRecords.lastOrNull()?.value?.toString() ?: "--"
+            binding.tvHomeGlucose.text = state.glucoseRecords.lastOrNull()?.value?.toInt()?.toString() ?: "--"
+            binding.tvHomePressure.text = state.pressureRecords.lastOrNull()?.let { 
+                "${it.value.toInt()}/${it.valueSecondary?.toInt() ?: ""}" 
+            } ?: "--"
+            
+            state.healthStatus?.let {
+                binding.tvHealthStatus.text = it.status
+                binding.tvHealthStatus.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), it.colorRes))
+                binding.ivHealthStatus.setImageResource(it.iconRes)
+                binding.ivHealthStatus.imageTintList = android.content.res.ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(requireContext(), it.colorRes))
+                binding.tvHealthStatusMsg.text = it.message
+            }
+            
+            if (state.healthInsights.isNotEmpty()) {
+                binding.cardInsight.visibility = View.VISIBLE
+                binding.tvHealthInsight.text = state.healthInsights
+            } else {
+                binding.cardInsight.visibility = View.GONE
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("HomeFragment", "Error en updateHealthStats", e)
         }
     }
 
     private fun updateMedication(state: HomeUiState) {
-        binding.tvNoMeds.isVisible = state.medicamentos.isEmpty()
-        binding.layoutMedication.apply {
-            // Limpiar solo los items de medicación, no el título ni botón
+        if (!isAdded) return
+        try {
+            binding.tvNoMeds.visibility = if (state.medicamentos.isEmpty()) View.VISIBLE else View.GONE
+            val container = binding.layoutMedication
+            
+            // Eliminar solo los items dinámicos
             val viewsToRemove = mutableListOf<View>()
-            for (i in 0 until childCount) {
-                val child = getChildAt(i)
+            for (i in 0 until container.childCount) {
+                val child = container.getChildAt(i)
                 if (child.id != R.id.tvNoMeds) viewsToRemove.add(child)
             }
-            viewsToRemove.forEach { removeView(it) }
+            viewsToRemove.forEach { container.removeView(it) }
 
-            state.medicamentos.take(3).forEach { med ->
-                val medView = LayoutInflater.from(context).inflate(R.layout.item_medication_home, this, false)
-                medView.findViewById<TextView>(R.id.tvMedName).text = med.nombre
-                medView.findViewById<TextView>(R.id.tvMedSchedule).text = "${med.frecuencia} • Próxima: ${med.proximaToma}"
+            state.medicamentos.take(3).forEachIndexed { index, med ->
+                val medBinding = com.example.gestionturnosapp.databinding.ItemMedicationHomeBinding.inflate(
+                    LayoutInflater.from(requireContext()), container, false
+                )
                 
-                val btnTomar = medView.findViewById<ImageView>(R.id.ivMedInfo)
-                btnTomar.setOnClickListener {
-                    it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                medBinding.tvMedName.text = med.nombre
+                medBinding.tvMedSchedule.text = "${med.frecuencia} • Próxima: ${med.proximaToma}"
+                
+                medBinding.ivMedInfo.setOnClickListener {
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    // Animación de check
+                    it.animate().scaleX(1.2f).scaleY(1.2f).setDuration(150).withEndAction {
+                        it.animate().scaleX(1.0f).scaleY(1.0f).setDuration(150).start()
+                    }.start()
                     viewModel.marcarComoTomado(med)
                 }
-                addView(medView)
+                
+                // Animación de entrada escalonada
+                medBinding.root.alpha = 0f
+                medBinding.root.translationX = 50f
+                container.addView(medBinding.root)
+                medBinding.root.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(400)
+                    .setStartDelay(index * 100L)
+                    .start()
             }
+        } catch (e: Exception) {
+            android.util.Log.e("HomeFragment", "Error en updateMedication", e)
         }
+    }
+
+    private fun handleSessionExpired() {
+        userManager.logout()
+        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+            .setPopUpTo(R.id.nav_graph, true)
+            .build())
     }
 
     private fun startVoiceRecognition() {
@@ -221,20 +388,33 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun processVoiceCommand(command: String) {
+        val state = viewModel.uiState.value
+        val response = smartAssistant.generateResponse(
+            query = command,
+            turnos = state.allTurnos,
+            meds = state.medicamentos,
+            records = state.weightRecords + state.glucoseRecords + state.pressureRecords
+        )
+        
+        speak(response)
+        
         val cmd = command.lowercase()
-        // Implementación rápida de navegación por voz
+        // Navegación inteligente basada en palabras clave
         when {
-            cmd.contains("turno") -> {
-                speak(getString(R.string.navigating_to_appointments))
+            cmd.contains("turno") || cmd.contains("cita") || cmd.contains("agenda") -> {
                 findNavController().navigate(R.id.action_homeFragment_to_turnosListFragment)
             }
-            cmd.contains("perfil") -> {
-                speak(getString(R.string.navigating_to_profile))
+            cmd.contains("perfil") || cmd.contains("mi cuenta") -> {
                 findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment)
             }
-            cmd.contains("salud") || cmd.contains("estadística") -> {
-                speak(getString(R.string.navigating_to_stats))
+            cmd.contains("salud") || cmd.contains("estadística") || cmd.contains("presión") || cmd.contains("peso") || cmd.contains("glucosa") -> {
                 findNavController().navigate(R.id.action_homeFragment_to_healthStatsFragment)
+            }
+            cmd.contains("medica") || cmd.contains("pastilla") || cmd.contains("remedio") -> {
+                findNavController().navigate(R.id.action_homeFragment_to_medicamentosFragment)
+            }
+            cmd.contains("estudio") || cmd.contains("examen") || cmd.contains("resultado") -> {
+                findNavController().navigate(R.id.action_homeFragment_to_estudiosFragment)
             }
         }
     }
@@ -246,12 +426,16 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun applyEntranceAnimations() {
-        val views = listOf(binding.topBar, binding.cardNextAppointment, binding.gridActions, binding.cardHealthStatsHome, binding.cardMedication)
-        views.forEachIndexed { index, view ->
-            view.alpha = 0f
-            view.translationY = 50f
-            view.animate().alpha(1f).translationY(0f).setDuration(700).setStartDelay(100L * index).start()
-        }
+        binding.cardNextAppointment.alpha = 0f
+        binding.cardNextAppointment.translationY = 100f
+        binding.gridActions.alpha = 0f
+        binding.gridActions.translationY = 100f
+        binding.cardHealthStatsHome.alpha = 0f
+        binding.cardHealthStatsHome.translationY = 100f
+
+        binding.cardNextAppointment.animate().alpha(1f).translationY(0f).setDuration(500).setStartDelay(200).start()
+        binding.gridActions.animate().alpha(1f).translationY(0f).setDuration(500).setStartDelay(400).start()
+        binding.cardHealthStatsHome.animate().alpha(1f).translationY(0f).setDuration(500).setStartDelay(600).start()
     }
 
     override fun onInit(status: Int) {

@@ -71,7 +71,11 @@ router.post('/login', authLimiter, async (req, res) => {
                 id: user._id,
                 nombre: user.nombre,
                 email: user.email,
-                telefono: user.telefono
+                telefono: user.telefono,
+                tipoSanguineo: user.tipoSanguineo,
+                alergias: user.alergias,
+                condiciones: user.condiciones,
+                contactoEmergencia: user.contactoEmergencia
             },
             token
         });
@@ -84,10 +88,23 @@ router.post('/login', authLimiter, async (req, res) => {
 // PERFIL
 router.put('/profile', authenticateToken, async (req, res) => {
     try {
-        const { nombre, telefono } = req.body;
-        const user = await User.findByIdAndUpdate(req.userId, { nombre, telefono }, { new: true });
+        const { nombre, telefono, tipoSanguineo, alergias, condiciones, contactoEmergencia } = req.body;
+        const user = await User.findByIdAndUpdate(
+            req.userId,
+            { nombre, telefono, tipoSanguineo, alergias, condiciones, contactoEmergencia },
+            { new: true }
+        );
         if (!user) return res.status(404).json({ mensaje: "Usuario no encontrado" });
-        res.json({ id: user._id, nombre: user.nombre, email: user.email, telefono: user.telefono });
+        res.json({
+            id: user._id,
+            nombre: user.nombre,
+            email: user.email,
+            telefono: user.telefono,
+            tipoSanguineo: user.tipoSanguineo,
+            alergias: user.alergias,
+            condiciones: user.condiciones,
+            contactoEmergencia: user.contactoEmergencia
+        });
     } catch (error) {
         res.status(500).json({ mensaje: "Error al actualizar perfil" });
     }

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Text Sizes Standard -->
-    <dimen name="text_size_h1">32sp</dimen>
-    <dimen name="text_size_h2">24sp</dimen>
-    <dimen name="text_size_h3">20sp</dimen>
-    <dimen name="text_size_headline">28sp</dimen>
-    <dimen name="text_size_large_title">22sp</dimen>
-    <dimen name="text_size_title">18sp</dimen>
-    <dimen name="text_size_subtitle">16sp</dimen>
+    <!-- Text Sizes Standard Elite -->
+    <dimen name="text_size_h1">28sp</dimen>
+    <dimen name="text_size_h2">22sp</dimen>
+    <dimen name="text_size_h3">18sp</dimen>
+    <dimen name="text_size_headline">24sp</dimen>
+    <dimen name="text_size_large_title">20sp</dimen>
+    <dimen name="text_size_title">17sp</dimen>
+    <dimen name="text_size_subtitle">15sp</dimen>
     <dimen name="text_size_body">14sp</dimen>
     <dimen name="text_size_caption">12sp</dimen>
-    <dimen name="text_size_button">15sp</dimen>
+    <dimen name="text_size_button">14sp</dimen>
     <dimen name="text_size_micro">10sp</dimen>
 
     <!-- Spacing / Margins -->
@@ -22,8 +22,15 @@
 
     <!-- Screen Specifics -->
     <dimen name="screen_padding">20dp</dimen>
-    <dimen name="card_corner_radius">20dp</dimen>
+    <dimen name="card_corner_radius">24dp</dimen>
+    <dimen name="card_corner_radius_large">28dp</dimen>
     <dimen name="button_height_standard">56dp</dimen>
-    <dimen name="header_height_home">220dp</dimen>
-    <dimen name="header_height_compact">180dp</dimen>
+    <dimen name="button_height_large">60dp</dimen>
+
+    <!-- Component Sizes -->
+    <dimen name="avatar_size_home">52dp</dimen>
+    <dimen name="avatar_size_profile">120dp</dimen>
+    <dimen name="icon_size_standard">24dp</dimen>
+    <dimen name="icon_size_medium">32dp</dimen>
+    <dimen name="icon_container_size">48dp</dimen>
 </resources>

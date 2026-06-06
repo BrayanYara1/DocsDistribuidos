@@ -67,9 +67,29 @@ class MedicamentoRepository @Inject constructor(
     }
 
     suspend fun updateMedicamento(id: String, med: Medicamento): Medicamento? {
-        val response = apiService.updateMedicamento(id, med)
+        val response = try {
+            apiService.updateMedicamento(id, med)
+        } catch (e: Exception) {
+            // Si falla la red, guardamos en cache local al menos
+            val currentMeds = offlineCacheManager.getCachedMedicamentos().toMutableList()
+            val index = currentMeds.indexOfFirst { it.id == id }
+            if (index != -1) {
+                currentMeds[index] = med
+                offlineCacheManager.saveMedicamentos(currentMeds)
+            }
+            return med
+        }
+
         if (response.isSuccessful) {
-            return response.body()
+            val updated = response.body() ?: med
+            // Actualizar cache local
+            val currentMeds = offlineCacheManager.getCachedMedicamentos().toMutableList()
+            val index = currentMeds.indexOfFirst { it.id == id }
+            if (index != -1) {
+                currentMeds[index] = updated
+                offlineCacheManager.saveMedicamentos(currentMeds)
+            }
+            return updated
         } else {
             if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")

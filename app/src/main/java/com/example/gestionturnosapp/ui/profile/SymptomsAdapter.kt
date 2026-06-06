@@ -10,24 +10,34 @@ import com.example.gestionturnosapp.databinding.ItemSymptomBinding
 import java.text.SimpleDateFormat
 import java.util.*
 
-class SymptomsAdapter : ListAdapter<SymptomRecord, SymptomsAdapter.ViewHolder>(DiffCallback()) {
+class SymptomsAdapter(
+    private val onDeleteClick: (SymptomRecord) -> Unit
+) : ListAdapter<SymptomRecord, SymptomsAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemSymptomBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding)
+        return ViewHolder(binding, onDeleteClick)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
 
-    class ViewHolder(private val binding: ItemSymptomBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ViewHolder(
+        private val binding: ItemSymptomBinding,
+        private val onDeleteClick: (SymptomRecord) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(record: SymptomRecord) {
             binding.tvSymptomName.text = record.description
             binding.tvSymptomIntensity.text = "Intensidad: ${record.intensity}/10"
             
             val sdf = SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault())
             binding.tvSymptomDate.text = sdf.format(Date(record.date))
+
+            binding.root.setOnLongClickListener {
+                onDeleteClick(record)
+                true
+            }
         }
     }
 

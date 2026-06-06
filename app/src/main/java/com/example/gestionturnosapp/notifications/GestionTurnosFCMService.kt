@@ -23,6 +23,10 @@ class GestionTurnosFCMService : FirebaseMessagingService() {
     private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
 
+    override fun onCreate() {
+        super.onCreate()
+    }
+
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         userManager.saveFcmToken(token)
@@ -48,21 +52,27 @@ class GestionTurnosFCMService : FirebaseMessagingService() {
         
         val title = remoteMessage.notification?.title ?: remoteMessage.data["title"] ?: "Salud Activa"
         val body = remoteMessage.notification?.body ?: remoteMessage.data["body"] ?: "Tienes una nueva actualización"
-        val type = remoteMessage.data["type"] ?: "general"
+        
+        // Normalizar el tipo a mayúsculas para compatibilidad con NotificationHelper
+        val type = (remoteMessage.data["type"] ?: remoteMessage.data["TYPE"] ?: "general").uppercase()
         
         val channelId = when (type) {
-            "chat" -> NotificationHelper.CHANNEL_CHAT
-            "turno" -> NotificationHelper.CHANNEL_REMINDERS
-            "medicamento" -> NotificationHelper.CHANNEL_MEDICATION
+            "CHAT" -> NotificationHelper.CHANNEL_CHAT
+            "TURNO" -> NotificationHelper.CHANNEL_REMINDERS
+            "MEDICAMENTO" -> NotificationHelper.CHANNEL_MEDICATION
             else -> NotificationHelper.CHANNEL_GENERAL
         }
+
+        // Asegurarnos que el map de data tenga el campo TYPE en mayúsculas para los checks de NotificationHelper
+        val updatedData = remoteMessage.data.toMutableMap()
+        updatedData["TYPE"] = type
 
         NotificationHelper.showNotification(
             context = applicationContext,
             title = title,
             body = body,
             channelId = channelId,
-            data = remoteMessage.data,
+            data = updatedData,
         )
     }
 

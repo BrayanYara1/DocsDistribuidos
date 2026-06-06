@@ -53,12 +53,12 @@ class MedicamentosViewModel @Inject constructor(
         }
     }
 
-    fun agregarMedicamento(nombre: String, dosis: String, frecuencia: String, proximaToma: String, stock: Int = 30) {
+    fun agregarMedicamento(nombre: String, dosis: String, frecuencia: String, proximaToma: String, stock: Int = 30, minStock: Int = 5) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             
             try {
-                val request = NuevoMedicamentoRequest(nombre, dosis, frecuencia, proximaToma, stockActual = stock)
+                val request = NuevoMedicamentoRequest(nombre, dosis, frecuencia, proximaToma, stockActual = stock, stockMinimo = minStock)
                 val result = repository.agregarMedicamento(request)
                 if (result != null) {
                     reminderManager.scheduleMedicationReminder(result)
@@ -113,6 +113,29 @@ class MedicamentosViewModel @Inject constructor(
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = e.localizedMessage) }
             }
+        }
+    }
+
+    fun marcarComoTomado(med: Medicamento) {
+        viewModelScope.launch {
+            try {
+                val hours = med.frecuencia.filter { it.isDigit() }.toIntOrNull() ?: 8
+                val calendar = java.util.Calendar.getInstance()
+                com.example.gestionturnosapp.util.DateUtils.parseTime(med.proximaToma)?.let {
+                    val pCal = java.util.Calendar.getInstance().apply { time = it }
+                    calendar.set(java.util.Calendar.HOUR_OF_DAY, pCal.get(java.util.Calendar.HOUR_OF_DAY))
+                    calendar.set(java.util.Calendar.MINUTE, pCal.get(java.util.Calendar.MINUTE))
+                }
+                calendar.add(java.util.Calendar.HOUR_OF_DAY, hours)
+                val nuevaProxima = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US).format(calendar.time)
+                val updated = med.copy(proximaToma = nuevaProxima, stockActual = (med.stockActual - 1).coerceAtLeast(0))
+                
+                repository.updateMedicamento(med.id, updated)
+                repository.addMedicationLog(com.example.gestionturnosapp.data.model.MedicationLog(medId = med.id, medName = med.nombre, dose = med.dosis))
+                reminderManager.scheduleMedicationReminder(updated)
+                
+                loadMedicamentos()
+            } catch (_: Exception) { }
         }
     }
 }

@@ -33,6 +33,8 @@ class LoginFragment : Fragment() {
     @Inject
     lateinit var userManager: UserManager
 
+    private var biometricPrompt: BiometricPrompt? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -43,42 +45,57 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupObservers()
-        setupListeners()
-        checkBiometricAvailability()
+        try {
+            setupObservers()
+            setupListeners()
+            
+            // Ejecutar verificación de biométricos de forma más segura
+            binding.root.post {
+                if (isAdded && !isDetached) checkBiometricAvailability()
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("LoginFragment", "Error en onViewCreated", e)
+        }
     }
 
     private fun checkBiometricAvailability() {
-        val hasToken = userManager.token != null
-        val isBiometricEnabled = PreferenceManager.isBiometricEnabled(requireContext())
+        val context = context ?: return
+        val hasToken = !userManager.token.isNullOrBlank()
+        val isBiometricEnabled = PreferenceManager.isBiometricEnabled(context)
         
-        val biometricManager = BiometricManager.from(requireContext())
+        val biometricManager = BiometricManager.from(context)
         val canAuthenticate = biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         
         if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS && hasToken && isBiometricEnabled) {
             binding.btnBiometricLogin.visibility = View.VISIBLE
-            showBiometricPrompt()
+            // Pequeño delay para que la transición de fragmentos termine antes del prompt
+            binding.root.postDelayed({
+                if (isAdded && !isRemoving && !isDetached) {
+                    showBiometricPrompt()
+                }
+            }, 600)
         } else {
             binding.btnBiometricLogin.visibility = View.GONE
         }
     }
 
     private fun showBiometricPrompt() {
+        if (!isAdded) return
+        
         val executor = ContextCompat.getMainExecutor(requireContext())
-        val biometricPrompt = BiometricPrompt(this, executor,
+        biometricPrompt = BiometricPrompt(this, executor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    super.onAuthenticationError(errorCode, errString)
-                    // No hacemos nada, el usuario puede loguearse manualmente
+                    // El usuario puede loguearse manualmente si falla
                 }
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    super.onAuthenticationSucceeded(result)
-                    findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
-                }
-
-                override fun onAuthenticationFailed() {
-                    super.onAuthenticationFailed()
+                    if (isAdded && !isRemoving) {
+                        val controller = findNavController()
+                        if (controller.currentDestination?.id == R.id.loginFragment) {
+                            controller.navigate(R.id.action_loginFragment_to_homeFragment)
+                        }
+                    }
                 }
             })
 
@@ -86,23 +103,42 @@ class LoginFragment : Fragment() {
             .setTitle(getString(R.string.title_biometric_login))
             .setSubtitle(getString(R.string.subtitle_biometric_login))
             .setNegativeButtonText(getString(R.string.btn_use_password))
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
 
-        biometricPrompt.authenticate(promptInfo)
+        try {
+            biometricPrompt?.authenticate(promptInfo)
+        } catch (e: Exception) {
+            android.util.Log.e("LoginFragment", "Biometric authentication failed to start", e)
+        }
     }
 
     private fun setupListeners() {
+        // Inicializar campos con valores del ViewModel para evitar pérdida de datos en recreación
+        binding.etEmail.setText(viewModel.loginEmail.value)
+        binding.etPassword.setText(viewModel.loginPassword.value)
+
         binding.btnBiometricLogin.setOnClickListener {
             showBiometricPrompt()
         }
         // Enlace bidireccional manual (sin DataBinding para mayor control)
         binding.etEmail.doAfterTextChanged { 
-            viewModel.loginEmail.value = it.toString()
-            binding.tilEmail.error = null 
+            val email = it.toString()
+            viewModel.loginEmail.value = email
+            if (email.isNotEmpty() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.tilEmail.error = getString(R.string.msg_invalid_email)
+            } else {
+                binding.tilEmail.error = null 
+            }
         }
         binding.etPassword.doAfterTextChanged { 
-            viewModel.loginPassword.value = it.toString()
-            binding.tilPassword.error = null 
+            val pass = it.toString()
+            viewModel.loginPassword.value = pass
+            if (pass.isNotEmpty() && pass.length < 6) {
+                binding.tilPassword.error = getString(R.string.msg_password_length)
+            } else {
+                binding.tilPassword.error = null 
+            }
         }
 
         binding.btnLogin.setOnClickListener {
@@ -131,7 +167,13 @@ class LoginFragment : Fragment() {
                     binding.progressBar.isVisible = false
                     binding.btnLogin.isEnabled = true
                     viewModel.resetAuthState() // Limpiar estado para evitar re-navegación
-                    findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
+                    
+                    if (isAdded && !isRemoving) {
+                        val controller = findNavController()
+                        if (controller.currentDestination?.id == R.id.loginFragment) {
+                            controller.navigate(R.id.action_loginFragment_to_homeFragment)
+                        }
+                    }
                 }
                 is Resource.Error -> {
                     binding.progressBar.isVisible = false
@@ -148,6 +190,9 @@ class LoginFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        try {
+            biometricPrompt?.cancelAuthentication()
+        } catch (_: Exception) {}
         _binding = null
     }
 }

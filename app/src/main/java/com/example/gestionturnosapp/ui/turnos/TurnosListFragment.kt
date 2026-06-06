@@ -86,15 +86,25 @@ class TurnosListFragment : Fragment() {
     }
 
     private fun setupListeners() {
-        binding.fabAddTurno.setOnClickListener { findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment) }
-        binding.swipeRefresh.setOnRefreshListener { viewModel.fetchTurnos() }
+        binding.fabAddTurno.setOnClickListener { 
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment) 
+        }
+        binding.swipeRefresh.setOnRefreshListener { 
+            binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            viewModel.fetchTurnos() 
+        }
 
         binding.searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(q: String?): Boolean = false
-            override fun onQueryTextChange(q: String?): Boolean { viewModel.setSearchQuery(q ?: ""); return true }
+            override fun onQueryTextChange(q: String?): Boolean { 
+                viewModel.setSearchQuery(q ?: "")
+                return true 
+            }
         })
 
         binding.chipGroupFilters.setOnCheckedStateChangeListener { _, ids ->
+            binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             val status = when (ids.firstOrNull()) {
                 R.id.chipPending -> "PENDIENTE"
                 R.id.chipCompleted -> "COMPLETADO"
@@ -130,7 +140,9 @@ class TurnosListFragment : Fragment() {
 
     private fun handleSessionExpired() {
         userManager.logout()
-        findNavController().navigate(R.id.loginFragment)
+        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+            .setPopUpTo(R.id.nav_graph, true)
+            .build())
     }
 
     override fun onDestroyView() {

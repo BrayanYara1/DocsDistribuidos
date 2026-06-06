@@ -10,22 +10,34 @@ import com.example.gestionturnosapp.databinding.ItemMedicationHomeBinding
 
 class MedicamentosAdapter(
     private val onItemClick: (Medicamento) -> Unit,
-    private val onDeleteClick: (Medicamento) -> Unit
+    private val onDeleteClick: (Medicamento) -> Unit,
+    private val onTakeClick: (Medicamento) -> Unit
 ) : ListAdapter<Medicamento, MedicamentosAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemMedicationHomeBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding, onItemClick, onDeleteClick)
+        return ViewHolder(binding, onItemClick, onDeleteClick, onTakeClick)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        val med = getItem(position)
+        holder.bind(med)
+        
+        holder.itemView.alpha = 0f
+        holder.itemView.translationX = -50f
+        holder.itemView.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(350)
+            .setStartDelay(position * 40L)
+            .start()
     }
 
     class ViewHolder(
         private val binding: ItemMedicationHomeBinding,
         private val onItemClick: (Medicamento) -> Unit,
-        private val onDeleteClick: (Medicamento) -> Unit
+        private val onDeleteClick: (Medicamento) -> Unit,
+        private val onTakeClick: (Medicamento) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(med: Medicamento) {
             val context = binding.root.context
@@ -41,7 +53,8 @@ class MedicamentosAdapter(
             }
             
             binding.btnDeleteMed.visibility = android.view.View.VISIBLE
-            binding.ivMedInfo.visibility = android.view.View.GONE
+            binding.ivMedInfo.visibility = android.view.View.VISIBLE
+            binding.ivMedInfo.setImageResource(android.R.drawable.checkbox_off_background)
             
             binding.root.setOnClickListener {
                 onItemClick(med)
@@ -49,6 +62,11 @@ class MedicamentosAdapter(
 
             binding.btnDeleteMed.setOnClickListener {
                 onDeleteClick(med)
+            }
+
+            binding.ivMedInfo.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                onTakeClick(med)
             }
         }
     }

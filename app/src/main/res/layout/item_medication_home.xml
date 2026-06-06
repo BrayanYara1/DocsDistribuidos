@@ -71,11 +71,14 @@
 
         <ImageView
             android:id="@+id/ivMedInfo"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:padding="4dp"
-            android:src="@android:drawable/checkbox_off_background"
-            app:tint="@color/text_tertiary"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_check"
+            android:background="@drawable/bg_circle_soft"
+            app:tint="@color/success"
+            android:clickable="true"
+            android:focusable="true"
             android:visibility="visible" />
 
     </LinearLayout>

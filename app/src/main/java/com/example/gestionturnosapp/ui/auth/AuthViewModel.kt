@@ -139,6 +139,30 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun verify(email: String, code: String) {
+        viewModelScope.launch {
+            _authState.value = Resource.Loading
+            try {
+                val response = apiService.verify(VerifyRequest(email, code))
+                if (response.isSuccessful) {
+                    _authState.value = Resource.Success(Usuario("", "", email, ""))
+                } else {
+                    _authState.value = Resource.Error(getApplication<Application>().getString(R.string.msg_verify_error))
+                }
+            } catch (e: Exception) {
+                _authState.value = Resource.Error(handleException(e))
+            }
+        }
+    }
+
+    fun resendCode(email: String) {
+        viewModelScope.launch {
+            try {
+                apiService.resendCode(mapOf("email" to email))
+            } catch (_: Exception) { }
+        }
+    }
+
     private fun syncFcmToken() {
         com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (task.isSuccessful) {

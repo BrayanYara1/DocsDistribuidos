@@ -48,11 +48,11 @@ android {
         abortOnError = false
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = "21"
+        jvmTarget = "17"
     }
     buildFeatures {
         viewBinding = true
@@ -113,7 +113,6 @@ dependencies {
     implementation(libs.facebook.shimmer)
     implementation(libs.lottie)
     implementation(libs.androidx.biometric)
-    implementation(libs.sqlcipher)
     implementation(libs.androidx.sqlite.ktx)
     implementation(libs.mpandroidchart)
     implementation(libs.play.services.location)

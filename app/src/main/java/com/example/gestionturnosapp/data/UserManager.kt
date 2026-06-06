@@ -25,11 +25,8 @@ class UserManager @Inject constructor(
     val userState: StateFlow<Usuario?> = _userState.asStateFlow()
 
     var usuarioActual: Usuario? = null
-        private set(value) {
-            field = value
-            _userState.value = value
-        }
-    
+        private set
+
     var token: String? = null
         get() {
             if (field == null) {
@@ -44,7 +41,8 @@ class UserManager @Inject constructor(
     }
 
     fun saveUser(usuario: Usuario, authToken: String? = null) {
-        usuarioActual = usuario
+        this.usuarioActual = usuario
+        _userState.value = usuario
         prefs.edit {
             putString(KEY_USER, gson.toJson(usuario))
             if (authToken != null) {
@@ -56,15 +54,7 @@ class UserManager @Inject constructor(
 
     fun getUser(): Usuario? {
         if (usuarioActual == null) {
-            val json = prefs.getString(KEY_USER, null)
-            if (json != null) {
-                try {
-                    usuarioActual = gson.fromJson(json, Usuario::class.java)
-                } catch (_: Exception) {
-                    usuarioActual = null
-                    prefs.edit { remove(KEY_USER) }
-                }
-            }
+            loadUser()
         }
         return usuarioActual
     }
@@ -74,43 +64,39 @@ class UserManager @Inject constructor(
         if (json != null) {
             try {
                 usuarioActual = gson.fromJson(json, Usuario::class.java)
-            } catch (_: Exception) {
+                _userState.value = usuarioActual
+            } catch (e: Exception) {
                 usuarioActual = null
+                _userState.value = null
             }
         }
         token = prefs.getString(KEY_TOKEN, null)
     }
 
     fun saveFcmToken(fcmToken: String) {
-        val current = getFcmToken()
-        if (current != fcmToken) {
-            prefs.edit { 
-                putString(KEY_FCM_TOKEN, fcmToken)
-                putBoolean(KEY_FCM_SYNCED, false)
-            }
+        prefs.edit { 
+            putString(KEY_FCM_TOKEN, fcmToken)
+            putBoolean(KEY_FCM_SYNCED, false)
         }
     }
 
-    fun getFcmToken(): String? {
-        return prefs.getString(KEY_FCM_TOKEN, null)
-    }
+    fun getFcmToken(): String? = prefs.getString(KEY_FCM_TOKEN, null)
 
     fun markFcmAsSynced() {
         prefs.edit { putBoolean(KEY_FCM_SYNCED, true) }
     }
 
-    fun isFcmSynced(): Boolean {
-        return prefs.getBoolean(KEY_FCM_SYNCED, false)
-    }
+    fun isFcmSynced(): Boolean = prefs.getBoolean(KEY_FCM_SYNCED, false)
 
     fun logout() {
         usuarioActual = null
+        _userState.value = null
         token = null
         prefs.edit { clear() }
     }
 
     companion object {
-        private const val PREF_NAME = "secure_user_prefs_diagnostics"
+        private const val PREF_NAME = "secure_user_prefs_v11"
         private const val KEY_USER = "current_user"
         private const val KEY_TOKEN = "auth_token"
         private const val KEY_FCM_TOKEN = "fcm_token"

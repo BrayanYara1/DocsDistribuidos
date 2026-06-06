@@ -74,7 +74,13 @@ class TurnoRepository @Inject constructor(
         }
 
         if (response.isSuccessful) {
-            return response.body()
+            val nuevo = response.body()
+            nuevo?.let {
+                val current = offlineCacheManager.getCachedTurnos().toMutableList()
+                current.add(it)
+                offlineCacheManager.saveTurnos(current)
+            }
+            return nuevo
         } else {
             if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
@@ -84,8 +90,21 @@ class TurnoRepository @Inject constructor(
     }
 
     suspend fun eliminarTurno(id: String) {
-        val response = apiService.eliminarTurno(id)
-        if (!response.isSuccessful) {
+        val response = try {
+            apiService.eliminarTurno(id)
+        } catch (e: Exception) {
+            // Eliminar de cache local si falla red para UI inmediata
+            val current = offlineCacheManager.getCachedTurnos().toMutableList()
+            current.removeAll { it.id == id }
+            offlineCacheManager.saveTurnos(current)
+            return
+        }
+
+        if (response.isSuccessful) {
+            val current = offlineCacheManager.getCachedTurnos().toMutableList()
+            current.removeAll { it.id == id }
+            offlineCacheManager.saveTurnos(current)
+        } else {
             if (networkUtils.isSessionExpired(response)) {
                 throw Exception("SESSION_EXPIRED")
             }

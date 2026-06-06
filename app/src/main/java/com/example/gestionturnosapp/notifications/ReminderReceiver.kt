@@ -30,6 +30,9 @@ class ReminderReceiver : BroadcastReceiver() {
     @Inject
     lateinit var achievementManager: com.example.gestionturnosapp.util.AchievementManager
 
+    @Inject
+    lateinit var preferenceManager: com.example.gestionturnosapp.data.local.PreferenceManager
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -126,6 +129,10 @@ class ReminderReceiver : BroadcastReceiver() {
     private fun restoreAlarms() {
         scope.launch {
             try {
+                if (preferenceManager.isHydrationReminderEnabled()) {
+                    reminderManager.scheduleHydrationReminder()
+                }
+
                 val medicamentos = medRepository.getMedicamentos()
                 medicamentos.forEach { med ->
                     reminderManager.scheduleMedicationReminder(med)

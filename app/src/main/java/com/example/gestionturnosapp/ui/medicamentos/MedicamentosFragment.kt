@@ -85,6 +85,9 @@ class MedicamentosFragment : Fragment() {
                     .setPositiveButton(R.string.btn_delete_confirm) { _, _ -> viewModel.eliminarMedicamento(med.id) }
                     .setNegativeButton(R.string.btn_cancel_dialog, null)
                     .show()
+            },
+            onTakeClick = { med ->
+                viewModel.marcarComoTomado(med)
             }
         )
         binding.rvMedicamentos.layoutManager = LinearLayoutManager(context)
@@ -110,12 +113,13 @@ class MedicamentosFragment : Fragment() {
             val freq = binding.etMedFreq.text.toString()
             val next = binding.etMedNext.text.toString()
             val stock = binding.etMedStock.text.toString().toIntOrNull() ?: 30
+            val minStock = binding.etMedMinStock.text.toString().toIntOrNull() ?: 5
 
             if (name.isBlank() || dose.isBlank()) {
                 Snackbar.make(binding.root, R.string.msg_complete_fields, Snackbar.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            viewModel.agregarMedicamento(name, dose, freq, next, stock)
+            viewModel.agregarMedicamento(name, dose, freq, next, stock, minStock)
         }
 
         binding.etMedNext.setOnClickListener {
@@ -186,7 +190,9 @@ class MedicamentosFragment : Fragment() {
 
     private fun handleSessionExpired() {
         userManager.logout()
-        findNavController().navigate(R.id.loginFragment)
+        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+            .setPopUpTo(R.id.nav_graph, true)
+            .build())
     }
 
     override fun onDestroyView() {

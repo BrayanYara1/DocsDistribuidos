@@ -75,18 +75,34 @@ class RegisterFragment : Fragment() {
     }
 
     private fun setupRegisterActions() {
+        // Inicializar campos con valores del ViewModel
+        binding.etNombre.setText(viewModel.regName.value)
+        binding.etEmail.setText(viewModel.regEmail.value)
+        binding.etPassword.setText(viewModel.regPassword.value)
+        binding.etTelefono.setText(viewModel.regPhone.value)
+
         // Enlace bidireccional manual
         binding.etNombre.doAfterTextChanged { 
             viewModel.regName.value = it.toString()
             binding.tilNombre.error = null 
         }
         binding.etEmail.doAfterTextChanged { 
-            viewModel.regEmail.value = it.toString()
-            binding.tilEmail.error = null 
+            val email = it.toString()
+            viewModel.regEmail.value = email
+            if (email.isNotEmpty() && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.tilEmail.error = getString(R.string.msg_invalid_email)
+            } else {
+                binding.tilEmail.error = null 
+            }
         }
         binding.etPassword.doAfterTextChanged { 
-            viewModel.regPassword.value = it.toString()
-            binding.tilPassword.error = null 
+            val pass = it.toString()
+            viewModel.regPassword.value = pass
+            if (pass.isNotEmpty() && pass.length < 6) {
+                binding.tilPassword.error = getString(R.string.msg_password_length)
+            } else {
+                binding.tilPassword.error = null 
+            }
         }
 
         binding.etTelefono.addTextChangedListener(object : android.text.TextWatcher {
@@ -97,10 +113,16 @@ class RegisterFragment : Fragment() {
                 if (isUpdating) return
                 
                 val text = s.toString()
+                // Solo formatear si tiene al menos un dígito y no tiene el prefijo
                 if (text.isNotEmpty() && !text.startsWith("+57 ")) {
                     isUpdating = true
-                    val clean = text.replace("+57", "").trim()
-                    binding.etTelefono.setText("+57 $clean")
+                    val digitsOnly = text.filter { it.isDigit() }
+                    val newText = if (digitsOnly.startsWith("57") && digitsOnly.length > 2) {
+                        "+57 ${digitsOnly.substring(2)}"
+                    } else {
+                        "+57 $digitsOnly"
+                    }
+                    binding.etTelefono.setText(newText)
                     binding.etTelefono.setSelection(binding.etTelefono.length())
                     isUpdating = false
                 }
