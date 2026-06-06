@@ -65,6 +65,15 @@ class EstudiosFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        
+        // Manejar insets para diseño Edge-to-Edge
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            binding.toolbar.setPadding(0, systemBars.top, 0, 0)
+            binding.fabAddEstudio.setPadding(0, 0, 0, systemBars.bottom)
+            insets
+        }
+
         setupRecyclerView()
         setupListeners()
         observeUiState()

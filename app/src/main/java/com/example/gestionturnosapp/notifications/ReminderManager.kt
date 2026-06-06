@@ -21,10 +21,16 @@ class ReminderManager @Inject constructor(
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     fun scheduleMedicationReminder(med: Medicamento) {
-        val time = DateUtils.parseTime(med.proximaToma) ?: return
+        val parsedTime = DateUtils.parseTime(med.proximaToma) ?: return
         val calendar = Calendar.getInstance().apply {
             val now = Calendar.getInstance()
-            timeInMillis = time.time
+            val timeCal = Calendar.getInstance().apply { time = parsedTime }
+            
+            set(Calendar.HOUR_OF_DAY, timeCal.get(Calendar.HOUR_OF_DAY))
+            set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE))
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+
             // Si la hora ya pasó hoy, programar para mañana
             if (before(now)) {
                 add(Calendar.DAY_OF_YEAR, 1)

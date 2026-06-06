@@ -51,6 +51,18 @@ class HealthStatsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Manejar insets para diseño Edge-to-Edge
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            binding.root.setPadding(
+                binding.root.paddingLeft,
+                systemBars.top,
+                binding.root.paddingRight,
+                systemBars.bottom
+            )
+            insets
+        }
+
         setupCharts()
         setupSymptomsList()
         observeViewModel()

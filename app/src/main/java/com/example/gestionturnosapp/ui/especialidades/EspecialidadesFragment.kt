@@ -33,6 +33,20 @@ class EspecialidadesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        
+        // Manejar insets para diseño Edge-to-Edge
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            binding.toolbarEspecialidades.setPadding(0, systemBars.top, 0, 0)
+            binding.rvEspecialidades.setPadding(
+                binding.rvEspecialidades.paddingLeft,
+                binding.rvEspecialidades.paddingTop,
+                binding.rvEspecialidades.paddingRight,
+                systemBars.bottom
+            )
+            insets
+        }
+
         setupRecyclerView()
         setupSearchView()
         observeUiState()

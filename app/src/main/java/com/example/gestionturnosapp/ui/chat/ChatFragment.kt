@@ -10,6 +10,9 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -52,6 +55,23 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        
+        // Manejar insets para diseño Edge-to-Edge
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            
+            binding.toolbar.updatePadding(top = systemBars.top)
+            binding.cardInput.setPadding(0, 0, 0, if (ime.bottom > 0) 0 else systemBars.bottom)
+            
+            // Ajustar el bottom margin de cardInput para subir con el teclado
+            val layoutParams = binding.cardInput.layoutParams as ViewGroup.MarginLayoutParams
+            layoutParams.bottomMargin = if (ime.bottom > 0) ime.bottom else systemBars.bottom + 16 // 16dp de margen base
+            binding.cardInput.layoutParams = layoutParams
+            
+            insets
+        }
+
         tts = TextToSpeech(requireContext(), this)
         setupRecyclerView()
         setupListeners()

@@ -15,126 +15,162 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="100dp">
+            android:paddingBottom="40dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center_horizontal">
+                android:orientation="vertical">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/topBar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <View
                         android:id="@+id/headerBg"
                         android:layout_width="match_parent"
-                        android:layout_height="380dp"
+                        android:layout_height="320dp"
                         android:background="@drawable/bg_main_gradient"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <View
                         android:id="@+id/headerCurve"
                         android:layout_width="match_parent"
-                        android:layout_height="100dp"
+                        android:layout_height="60dp"
                         android:background="@drawable/bg_header_curved"
                         app:layout_constraintBottom_toBottomOf="@id/headerBg" />
 
-                    <LinearLayout
-                        android:id="@+id/topBar"
-                        android:layout_width="match_parent"
+                    <!-- Quick Action Buttons in Header Corners -->
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/fabEmergency"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center_horizontal"
-                        android:paddingTop="48dp"
-                        app:layout_constraintTop_toTopOf="parent">
+                        android:layout_marginTop="16dp"
+                        android:layout_marginStart="16dp"
+                        app:fabSize="mini"
+                        android:src="@drawable/ic_emergency"
+                        app:tint="@color/white"
+                        app:backgroundTint="@color/error"
+                        app:elevation="4dp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        android:contentDescription="EMERGENCIA" />
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/cardHomeProfile"
-                            android:layout_width="84dp"
-                            android:layout_height="84dp"
-                            app:cardCornerRadius="30dp"
-                            app:cardElevation="12dp"
-                            app:strokeColor="@color/white"
-                            app:strokeWidth="4dp">
-                            <ImageView
-                                android:id="@+id/ivUserAvatar"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/ic_nav_profile" />
-                        </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.floatingactionbutton.FloatingActionButton
+                        android:id="@+id/fabVoiceAssistant"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginEnd="16dp"
+                        app:fabSize="mini"
+                        android:src="@android:drawable/ic_btn_speak_now"
+                        app:tint="@color/white"
+                        app:backgroundTint="@color/accent"
+                        app:elevation="4dp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:contentDescription="Asistente de Voz" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardHomeProfile"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:layout_marginTop="16dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="8dp"
+                        app:strokeColor="@color/white"
+                        app:strokeWidth="3dp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent">
+                        <ImageView
+                            android:id="@+id/ivUserAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_nav_profile" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tvGreeting"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginHorizontal="32dp"
+                        android:textColor="@color/white"
+                        android:textSize="24sp"
+                        android:fontFamily="sans-serif-black"
+                        android:textAlignment="center"
+                        app:layout_constraintTop_toBottomOf="@id/cardHomeProfile"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        tools:text="¡Buenos días, Brahiam Yara!" />
+
+                    <TextView
+                        android:id="@+id/tvCurrentDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="#D9FFFFFF"
+                        android:textSize="12sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textAllCaps="true"
+                        app:layout_constraintTop_toBottomOf="@id/tvGreeting"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        tools:text="SÁBADO 6 DE JUNIO DE 2026" />
+
+                    <LinearLayout
+                        android:id="@+id/healthScoreContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:background="@drawable/bg_glass_pill"
+                        android:backgroundTint="#50000000"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="6dp"
+                        app:layout_constraintTop_toBottomOf="@id/tvCurrentDate"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent">
+
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/cpHealthScore"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            app:indicatorSize="22dp"
+                            app:trackThickness="3.5dp"
+                            app:indicatorColor="@color/success"
+                            app:trackColor="#33FFFFFF"
+                            android:progress="75"/>
 
                         <TextView
-                            android:id="@+id/tvGreeting"
+                            android:id="@+id/tvHealthScore"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginStart="12dp"
                             android:textColor="@color/white"
-                            android:textSize="28sp"
+                            android:textSize="14sp"
                             android:fontFamily="sans-serif-black"
-                            android:textAlignment="center"
-                            tools:text="¡Hola, Andy!" />
+                            tools:text="85% Salud" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="14dp"
+                            android:layout_marginHorizontal="12dp"
+                            android:background="#60FFFFFF" />
 
                         <TextView
-                            android:id="@+id/tvCurrentDate"
+                            android:id="@+id/tvHealthStreak"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textColor="#D9FFFFFF"
-                            android:textSize="15sp"
-                            android:fontFamily="sans-serif-medium"
-                            android:textAllCaps="true"
-                            android:textAlignment="center"
-                            tools:text="LUNES, 5 DE JUNIO" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:background="@drawable/bg_glass_pill"
-                            android:backgroundTint="#20000000"
-                            android:paddingHorizontal="18dp"
-                            android:paddingVertical="10dp">
-
-                            <com.google.android.material.progressindicator.CircularProgressIndicator
-                                android:id="@+id/cpHealthScore"
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                app:indicatorSize="22dp"
-                                app:trackThickness="3.5dp"
-                                app:indicatorColor="@color/success"
-                                app:trackColor="#40FFFFFF"
-                                android:progress="75"/>
-
-                            <TextView
-                                android:id="@+id/tvHealthScore"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:textColor="@color/white"
-                                android:textSize="14sp"
-                                android:fontFamily="sans-serif-black"
-                                tools:text="85% Salud" />
-
-                            <View
-                                android:layout_width="1dp"
-                                android:layout_height="16dp"
-                                android:layout_marginHorizontal="14dp"
-                                android:background="#60FFFFFF" />
-
-                            <TextView
-                                android:id="@+id/tvHealthStreak"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/white"
-                                android:textSize="14sp"
-                                android:fontFamily="sans-serif-black"
-                                tools:text="🔥 5 días" />
-                        </LinearLayout>
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            android:fontFamily="sans-serif-black"
+                            tools:text="🔥 5 días" />
                     </LinearLayout>
 
                     <com.google.android.material.card.MaterialCardView
@@ -142,11 +178,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="24dp"
-                        android:layout_marginTop="28dp"
+                        android:layout_marginTop="16dp"
                         app:cardBackgroundColor="@color/surface"
-                        app:cardCornerRadius="36dp"
-                        app:cardElevation="10dp"
-                        app:layout_constraintTop_toBottomOf="@id/topBar"
+                        app:cardCornerRadius="28dp"
+                        app:cardElevation="6dp"
+                        app:layout_constraintTop_toBottomOf="@id/healthScoreContainer"
+                        app:layout_constraintBottom_toBottomOf="@id/headerBg"
+                        app:layout_constraintVertical_bias="0.3"
                         app:strokeWidth="1dp"
                         app:strokeColor="@color/outline">
 
@@ -155,7 +193,7 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center_horizontal"
-                            android:padding="24dp">
+                            android:padding="20dp">
 
                             <TextView
                                 android:id="@+id/tvNextAppointLabel"
@@ -170,10 +208,10 @@
 
                             <com.google.android.material.card.MaterialCardView
                                 android:id="@+id/dateBadgeHome"
-                                android:layout_width="60dp"
-                                android:layout_height="72dp"
-                                android:layout_marginTop="16dp"
-                                app:cardCornerRadius="16dp"
+                                android:layout_width="56dp"
+                                android:layout_height="68dp"
+                                android:layout_marginTop="12dp"
+                                app:cardCornerRadius="14dp"
                                 app:cardBackgroundColor="@color/primary_container"
                                 app:cardElevation="0dp">
                                 <LinearLayout
@@ -195,7 +233,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:textColor="@color/primary"
-                                        android:textSize="22sp"
+                                        android:textSize="20sp"
                                         android:fontFamily="sans-serif-black"
                                         android:includeFontPadding="false"
                                         tools:text="24" />
@@ -206,9 +244,9 @@
                                 android:id="@+id/tvNextAppointName"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="16dp"
+                                android:layout_marginTop="12dp"
                                 android:textColor="@color/text_primary"
-                                android:textSize="20sp"
+                                android:textSize="18sp"
                                 android:fontFamily="sans-serif-black"
                                 android:textAlignment="center"
                                 tools:text="Odontología" />
@@ -217,9 +255,9 @@
                                 android:id="@+id/tvNextAppointDoctor"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="2dp"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="15sp"
+                                android:textSize="14sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textAlignment="center"
                                 tools:text="Dr. Mateo Martínez" />
@@ -228,13 +266,13 @@
                                 android:id="@+id/tvNextAppointDate"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="16dp"
+                                android:layout_marginTop="12dp"
                                 android:textColor="@color/primary"
-                                android:textSize="14sp"
+                                android:textSize="13sp"
                                 android:fontFamily="sans-serif-black"
                                 android:background="@drawable/bg_surface_rounded_soft"
-                                android:paddingHorizontal="20dp"
-                                android:paddingVertical="8dp"
+                                android:paddingHorizontal="16dp"
+                                android:paddingVertical="6dp"
                                 android:textAlignment="center"
                                 tools:text="10:30 AM" />
 
@@ -242,14 +280,26 @@
                     </com.google.android.material.card.MaterialCardView>
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <!-- Action Grid -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="12dp"
+                    android:layout_gravity="center_horizontal"
+                    android:text="ACCIONES"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="0.15" />
+
                 <GridLayout
                     android:id="@+id/gridActions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
                     android:columnCount="2"
-                    android:paddingHorizontal="16dp">
+                    android:paddingHorizontal="12dp"
+                    android:alignmentMode="alignMargins"
+                    android:useDefaultMargins="true">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardSolicitarTurno"
@@ -331,14 +381,13 @@
                     </com.google.android.material.card.MaterialCardView>
                 </GridLayout>
 
-                <!-- Recovered: Health Stats Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardHealthStatsHome"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="24dp"
                     android:layout_marginTop="16dp"
-                    app:cardCornerRadius="32dp"
+                    app:cardCornerRadius="28dp"
                     app:cardElevation="4dp"
                     app:strokeWidth="1dp"
                     app:strokeColor="@color/outline">
@@ -497,176 +546,19 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Recovered: Health Tip -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardHealthTip"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="24dp"
-                    android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="@color/primary_container"
-                    app:cardCornerRadius="24dp"
-                    app:strokeWidth="0dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:padding="16dp">
-                        <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:src="@drawable/ic_sun"
-                            app:tint="@color/primary" />
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:orientation="vertical">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="RECOMENDACIÓN"
-                                android:textColor="@color/primary"
-                                android:textSize="10sp"
-                                android:fontFamily="sans-serif-black"
-                                android:letterSpacing="0.1"/>
-                            <TextView
-                                android:id="@+id/tvHealthTip"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="@color/on_primary_container"
-                                android:textSize="13sp"
-                                tools:text="Recuerda beber al menos 2 litros de agua al día." />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Recovered: Insights -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardInsight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="24dp"
-                    android:layout_marginTop="16dp"
-                    android:visibility="gone"
-                    app:cardBackgroundColor="@color/accent_container"
-                    app:cardCornerRadius="24dp"
-                    app:strokeWidth="0dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:padding="16dp">
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@android:drawable/ic_dialog_info"
-                            app:tint="@color/on_accent_container" />
-                        <TextView
-                            android:id="@+id/tvHealthInsight"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:textColor="@color/on_accent_container"
-                            android:textSize="13sp"
-                            android:fontFamily="sans-serif-black" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Recovered: Medication Section -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardMedication"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="24dp"
-                    android:layout_marginTop="16dp"
-                    app:cardCornerRadius="32dp"
-                    app:cardElevation="2dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="@color/outline">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical">
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Tu Medicación"
-                                android:textColor="@color/text_primary"
-                                android:fontFamily="sans-serif-black"
-                                android:textSize="17sp" />
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnAddMedHome"
-                                style="@style/Widget.Material3.Button.TonalButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="40dp"
-                                android:text="Ver todo"
-                                android:textSize="12sp"
-                                android:fontFamily="sans-serif-black"
-                                app:cornerRadius="12dp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/layoutMedication"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:orientation="vertical">
-                            <TextView
-                                android:id="@+id/tvNoMeds"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:layout_marginVertical="16dp"
-                                android:text="Sin pendientes para hoy"
-                                android:alpha="0.5"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                <!-- Hidden compatibility fields -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardHealthTip" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvHealthTip" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardInsight" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tvHealthInsight" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardMedication" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <LinearLayout android:id="@+id/layoutMedication" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:orientation="vertical" />
+                <TextView android:id="@+id/tvNoMeds" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <com.facebook.shimmer.ShimmerFrameLayout android:id="@+id/shimmerHome" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnAddMedHome" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
 
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabVoiceAssistant"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
-        android:src="@android:drawable/ic_btn_speak_now"
-        app:tint="@color/white"
-        app:backgroundTint="@color/accent"
-        app:elevation="8dp" />
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabEmergency"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|start"
-        android:layout_margin="20dp"
-        android:src="@drawable/ic_emergency"
-        app:tint="@color/white"
-        app:backgroundTint="@color/error"
-        app:elevation="8dp" />
-
-    <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmerHome"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone"
-        app:shimmer_auto_start="true">
-        <include layout="@layout/fragment_home_skeleton" />
-    </com.facebook.shimmer.ShimmerFrameLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
