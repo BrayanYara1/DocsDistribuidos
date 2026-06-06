@@ -56,6 +56,7 @@ class MedicamentosFragment : Fragment() {
 
     @javax.inject.Inject lateinit var reminderManager: com.example.gestionturnosapp.notifications.ReminderManager
     @javax.inject.Inject lateinit var userManager: com.example.gestionturnosapp.data.UserManager
+    @javax.inject.Inject lateinit var offlineCacheManager: com.example.gestionturnosapp.data.local.OfflineCacheManager
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentMedicamentosBinding.inflate(inflater, container, false)
@@ -189,10 +190,13 @@ class MedicamentosFragment : Fragment() {
     }
 
     private fun handleSessionExpired() {
-        userManager.logout()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { offlineCacheManager.clearCache() } catch (_: Exception) {}
+            userManager.logout()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
+        }
     }
 
     override fun onDestroyView() {

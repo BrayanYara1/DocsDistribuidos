@@ -45,6 +45,9 @@ class TurnoDetailFragment : Fragment() {
     @Inject
     lateinit var reminderManager: ReminderManager
 
+    @Inject
+    lateinit var offlineCacheManager: com.example.gestionturnosapp.data.local.OfflineCacheManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         sharedElementEnterTransition = android.transition.TransitionInflater.from(requireContext())
@@ -100,7 +103,7 @@ class TurnoDetailFragment : Fragment() {
                 if (date != null) {
                     val cal = Calendar.getInstance()
                     cal.time = date
-                    tvDetailDia.text = cal.get(java.util.Calendar.DAY_OF_MONTH).toString()
+                    tvDetailDia.text = cal.get(Calendar.DAY_OF_MONTH).toString()
                     tvDetailMes.text = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault()).format(date).uppercase()
                 }
             } catch (_: Exception) {}
@@ -114,23 +117,37 @@ class TurnoDetailFragment : Fragment() {
             
             // Configurar Estado Visual
             val statusClean = estado.lowercase()
+            val isCancelled = statusClean.contains("cancelado") || statusClean.contains("cancelled")
+            
             tvDetailStatus.text = when {
                 statusClean.contains("completado") || statusClean.contains("completed") -> getString(R.string.status_completed)
-                statusClean.contains("cancelado") || statusClean.contains("cancelled") -> getString(R.string.status_cancelled)
+                isCancelled -> getString(R.string.status_cancelled)
                 else -> getString(R.string.status_pending)
             }
             
             val statusBg = when {
                 statusClean.contains("completado") || statusClean.contains("completed") -> R.drawable.bg_status_completed
-                statusClean.contains("cancelado") || statusClean.contains("cancelled") -> R.drawable.bg_status_cancelled
+                isCancelled -> R.drawable.bg_status_cancelled
                 else -> R.drawable.bg_status_pending
             }
             tvDetailStatus.setBackgroundResource(statusBg)
+            
+            // Animación de pulso para el estado si está pendiente, o fade si está cancelado
+            if (isCancelled) {
+                binding.cardDetail.alpha = 0.8f
+                binding.tvDetailTitle.alpha = 0.7f
+            }
 
             btnCancelarTurno.visibility = if (statusClean.contains("pendiente") || statusClean.contains("pending")) {
                 View.VISIBLE
             } else {
                 View.GONE
+            }
+
+            btnReagendar.visibility = if (isCancelled) View.VISIBLE else View.GONE
+            btnReagendar.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                findNavController().navigate(R.id.action_turnoDetailFragment_to_solicitarTurnoFragment)
             }
 
             binding.toolbar.setNavigationOnClickListener {
@@ -185,7 +202,11 @@ class TurnoDetailFragment : Fragment() {
                     binding.btnVolver.isEnabled = !state.isLoading
 
                     if (state.isDeleteSuccessful) {
-                        Snackbar.make(binding.root, R.string.msg_cancel_success, Snackbar.LENGTH_LONG).show()
+                        Snackbar.make(binding.root, R.string.msg_cancel_success, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.btn_schedule_appointment) {
+                                findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+                            }
+                            .show()
                         viewModel.resetState()
                         findNavController().popBackStack()
                     }
@@ -204,11 +225,14 @@ class TurnoDetailFragment : Fragment() {
     }
 
     private fun handleSessionExpired() {
-        userManager.logout()
-        Toast.makeText(requireContext(), getString(R.string.msg_session_expired), Toast.LENGTH_SHORT).show()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { offlineCacheManager.clearCache() } catch (_: Exception) {}
+            userManager.logout()
+            Toast.makeText(requireContext(), getString(R.string.msg_session_expired), Toast.LENGTH_SHORT).show()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
+        }
     }
 
     private fun shareTurno(paciente: String, fecha: String, hora: String, motivo: String) {
@@ -241,7 +265,7 @@ class TurnoDetailFragment : Fragment() {
             val d = fecha.split("-")
             val timeDate = DateUtils.parseTime(hora)
 
-            if (d.size == 3 && timeDate != null) {
+            if ((d.size == 3) && (timeDate != null)) {
                 val timeCal = Calendar.getInstance()
                 timeCal.time = timeDate
                 
@@ -256,7 +280,7 @@ class TurnoDetailFragment : Fragment() {
                 
                 try {
                     startActivity(intent)
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     Snackbar.make(binding.root, R.string.msg_no_calendar_app, Snackbar.LENGTH_LONG).show()
                 }
             }

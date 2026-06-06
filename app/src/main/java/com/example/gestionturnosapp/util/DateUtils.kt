@@ -64,7 +64,7 @@ object DateUtils {
         return if (dateObj != null) getDisplayTimeFormat().format(dateObj) else time ?: ""
     }
 
-    fun formatDisplayDate(context: android.content.Context, dateStr: String?): String {
+    fun formatDisplayDate(context: android.content.Context?, dateStr: String?, forceLong: Boolean = false): String {
         if (dateStr.isNullOrBlank()) return ""
         
         return try {
@@ -76,14 +76,18 @@ object DateUtils {
                 val tomorrow = calendar.time
                 
                 val sdfDay = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                when (sdfDay.format(date)) {
-                    sdfDay.format(today) -> context.getString(com.example.gestionturnosapp.R.string.today)
-                    sdfDay.format(tomorrow) -> context.getString(com.example.gestionturnosapp.R.string.tomorrow)
-                    else -> {
-                        val pattern = if (Locale.getDefault().language == "es") "EEEE d 'de' MMMM 'de' yyyy" else "EEEE, MMMM d, yyyy"
-                        SimpleDateFormat(pattern, Locale.getDefault()).format(date).replaceFirstChar { it.uppercase() }
+                val isToday = sdfDay.format(date) == sdfDay.format(today)
+                val isTomorrow = sdfDay.format(date) == sdfDay.format(tomorrow)
+
+                if (!forceLong && context != null) {
+                    when {
+                        isToday -> return context.getString(com.example.gestionturnosapp.R.string.today)
+                        isTomorrow -> return context.getString(com.example.gestionturnosapp.R.string.tomorrow)
                     }
                 }
+
+                val pattern = if (Locale.getDefault().language == "es") "EEEE d 'de' MMMM" else "EEEE, MMMM d"
+                SimpleDateFormat(pattern, Locale.getDefault()).format(date).replaceFirstChar { it.uppercase() }
             } else dateStr
         } catch (e: Exception) {
             dateStr

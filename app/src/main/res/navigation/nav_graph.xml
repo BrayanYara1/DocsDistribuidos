@@ -148,7 +148,11 @@
         android:id="@+id/turnoDetailFragment"
         android:name="com.example.gestionturnosapp.ui.turnos.TurnoDetailFragment"
         android:label="@string/title_appointment_detail"
-        tools:layout="@layout/fragment_turno_detail" />
+        tools:layout="@layout/fragment_turno_detail">
+        <action
+            android:id="@+id/action_turnoDetailFragment_to_solicitarTurnoFragment"
+            app:destination="@id/solicitarTurnoFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/userProfileFragment"

@@ -419,7 +419,10 @@
     <string name="title_no_stock">🚨 ¡Sin Stock!: %1$s</string>
     <string name="msg_no_stock">Has agotado las existencias de este medicamento.</string>
     <string name="label_score_format">Health Score: %1$d/100</string>
-    <string name="label_health_score_format">Health Score: %1$d/100</string>
+    <string name="label_health_score_short">%1$d%% Salud</string>
+    <string name="btn_reschedule_appointment">RE-AGENDAR CITA</string>
+    <string name="label_reschedule_appointment">Has cancelado tu turno. ¿Deseas agendar uno nuevo?</string>
+    <string name="filter_cancelled">Cancelados</string>
     <string name="msg_today_appointment_greeting">¡Hola %1$s! Tienes una cita hoy.</string>
     <string name="title_medical_id">Ficha Médica Digital</string>
     <string name="label_medical_id_blood">Grupo Sanguíneo: O+</string>

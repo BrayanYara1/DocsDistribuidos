@@ -32,6 +32,7 @@ class TurnosListFragment : Fragment() {
     private lateinit var adapter: TurnosAdapter
 
     @Inject lateinit var userManager: UserManager
+    @Inject lateinit var offlineCacheManager: com.example.gestionturnosapp.data.local.OfflineCacheManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -108,6 +109,7 @@ class TurnosListFragment : Fragment() {
             val status = when (ids.firstOrNull()) {
                 R.id.chipPending -> "PENDIENTE"
                 R.id.chipCompleted -> "COMPLETADO"
+                R.id.chipCancelled -> "CANCELADO"
                 else -> "TODOS"
             }
             viewModel.setFilterStatus(status)
@@ -124,7 +126,11 @@ class TurnosListFragment : Fragment() {
                     binding.shimmerViewContainer.isVisible = state.isLoading
                     
                     if (state.isDeleteSuccessful) {
-                        Toast.makeText(requireContext(), R.string.msg_cancel_success, Toast.LENGTH_SHORT).show()
+                        Snackbar.make(binding.root, R.string.msg_cancel_success, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.btn_schedule_appointment) {
+                                findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
+                            }
+                            .show()
                         viewModel.resetState()
                     }
 
@@ -139,10 +145,13 @@ class TurnosListFragment : Fragment() {
     }
 
     private fun handleSessionExpired() {
-        userManager.logout()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { offlineCacheManager.clearCache() } catch (_: Exception) {}
+            userManager.logout()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
+        }
     }
 
     override fun onDestroyView() {

@@ -418,7 +418,10 @@
     <string name="title_no_stock">🚨 Out of Stock: %1$s</string>
     <string name="msg_no_stock">You have run out of this medication.</string>
     <string name="label_score_format">Score: %1$d/100</string>
-    <string name="label_health_score_format">Health Score: %1$d/100</string>
+    <string name="label_health_score_short">%1$d%% Health</string>
+    <string name="btn_reschedule_appointment">RE-SCHEDULE APPOINTMENT</string>
+    <string name="label_reschedule_appointment">You have cancelled your appointment. Do you want to schedule a new one?</string>
+    <string name="filter_cancelled">Cancelled</string>
     <string name="msg_today_appointment_greeting">Hello %1$s! You have an appointment today.</string>
     <string name="title_medical_id">Digital Medical ID</string>
     <string name="label_medical_id_blood">Blood Type: O+</string>

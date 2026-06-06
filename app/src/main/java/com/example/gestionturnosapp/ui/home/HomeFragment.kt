@@ -49,6 +49,7 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
 
     @Inject lateinit var userManager: UserManager
     @Inject lateinit var imageStorageManager: ImageStorageManager
+    @Inject lateinit var offlineCacheManager: com.example.gestionturnosapp.data.local.OfflineCacheManager
     @Inject lateinit var smartAssistant: com.example.gestionturnosapp.util.SmartAssistant
     @Inject lateinit var emergencyManager: com.example.gestionturnosapp.util.EmergencyManager
 
@@ -180,7 +181,7 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun makeEmergencyCall() {
-        val intent = Intent(Intent.ACTION_CALL, android.net.Uri.parse("tel:${getString(R.string.emergency_phone_number)}"))
+        val intent = Intent(Intent.ACTION_CALL, "tel:${getString(R.string.emergency_phone_number)}".toUri())
         try { startActivity(intent) } catch (_: Exception) { }
     }
 
@@ -206,7 +207,7 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
                         if (it == "SESSION_EXPIRED") {
                             handleSessionExpired()
                         } else {
-                            if (isAdded) android.widget.Toast.makeText(requireContext(), it, android.widget.Toast.LENGTH_SHORT).show()
+                            if (isAdded) Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -227,7 +228,7 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
             
             binding.tvGreeting.text = greeting
             binding.tvCurrentDate.text = com.example.gestionturnosapp.util.DateUtils.getTodayLongDisplay()
-            binding.tvHealthScore.text = "${state.healthScore}% Salud"
+            binding.tvHealthScore.text = getString(R.string.label_health_score_short, state.healthScore)
             
             // Animación suave del progreso
             val animator = android.animation.ValueAnimator.ofInt(binding.cpHealthScore.progress, state.healthScore)
@@ -269,7 +270,7 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
                 val doctor = next.doctor ?: "Médico"
                 binding.tvNextAppointName.text = "$especialidad - $doctor"
                 
-                val dateStr = next.fecha?.let { com.example.gestionturnosapp.util.DateUtils.formatDisplayDate(requireContext(), it) } ?: "Próximamente"
+                val dateStr = com.example.gestionturnosapp.util.DateUtils.formatDisplayDate(requireContext(), next.fecha)
                 val timeStr = next.hora?.let { com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(it) } ?: ""
                 binding.tvNextAppointDate.text = "$dateStr $timeStr".trim()
                 
@@ -373,10 +374,26 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
     }
 
     private fun handleSessionExpired() {
-        userManager.logout()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                // Limpiar cache local para evitar que el siguiente usuario vea datos viejos
+                val offlineCacheManager = (activity?.application as? com.example.gestionturnosapp.GestionTurnosApp)
+                    ?.let { /* Aquí necesitaría inyectarlo o accederlo */ }
+                
+                // Pero como ya está inyectado en el Fragment, lo uso directamente (si lo inyecté)
+                // Reviso si inyecté offlineCacheManager en HomeFragment
+                offlineCacheManager.clearCache()
+                userManager.logout()
+                findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                    .setPopUpTo(R.id.nav_graph, true)
+                    .build())
+            } catch (_: Exception) {
+                userManager.logout()
+                findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                    .setPopUpTo(R.id.nav_graph, true)
+                    .build())
+            }
+        }
     }
 
     private fun startVoiceRecognition() {

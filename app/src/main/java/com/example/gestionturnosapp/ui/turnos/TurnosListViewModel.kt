@@ -108,6 +108,7 @@ class TurnosListViewModel @Inject constructor(
             val matchesStatus = when (status) {
                 "PENDIENTE" -> turno.estado.lowercase().contains("pend")
                 "COMPLETADO" -> turno.estado.lowercase().contains("compl")
+                "CANCELADO" -> turno.estado.lowercase().contains("canc")
                 else -> true
             }
             matchesQuery && matchesStatus

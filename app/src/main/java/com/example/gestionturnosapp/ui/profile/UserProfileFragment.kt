@@ -34,6 +34,7 @@ class UserProfileFragment : Fragment() {
 
     @Inject lateinit var userManager: UserManager
     @Inject lateinit var imageStorageManager: ImageStorageManager
+    @Inject lateinit var offlineCacheManager: com.example.gestionturnosapp.data.local.OfflineCacheManager
 
     private val viewModel: ProfileViewModel by viewModels()
 
@@ -150,10 +151,13 @@ class UserProfileFragment : Fragment() {
     }
 
     private fun handleSessionExpired() {
-        userManager.logout()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { offlineCacheManager.clearCache() } catch (_: Exception) {}
+            userManager.logout()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
+        }
     }
 
     override fun onDestroyView() {

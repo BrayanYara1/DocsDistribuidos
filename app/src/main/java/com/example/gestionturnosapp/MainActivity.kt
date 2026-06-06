@@ -85,22 +85,33 @@ class MainActivity : AppCompatActivity() {
         val navigateTo = intent.getStringExtra("NAVIGATE_TO")
         val type = intent.getStringExtra("TYPE")
         
-        if (navigateTo == "TURNO_DETAIL" || type == "TURNO") {
-            val turnoId = intent.getStringExtra("TURNO_ID")
-            val navHostFragment = supportFragmentManager
-                .findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
-            val navController = navHostFragment?.navController
-            
-            val bundle = Bundle().apply {
-                putString("TURNO_ID", turnoId)
-                putBoolean("FROM_NOTIFICATION", true)
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
+        val navController = navHostFragment?.navController
+
+        when {
+            navigateTo == "TURNO_DETAIL" || type == "TURNO" -> {
+                val turnoId = intent.getStringExtra("TURNO_ID")
+                val bundle = Bundle().apply {
+                    putString("TURNO_ID", turnoId)
+                    putBoolean("FROM_NOTIFICATION", true)
+                }
+                
+                window.decorView.post {
+                    try {
+                        navController?.navigate(R.id.turnoDetailFragment, bundle)
+                    } catch (e: Exception) {
+                        android.util.Log.e("MainActivity", "Navigation to detail failed", e)
+                    }
+                }
             }
-            
-            window.decorView.post {
-                try {
-                    navController?.navigate(R.id.turnoDetailFragment, bundle)
-                } catch (e: Exception) {
-                    android.util.Log.e("MainActivity", "Navigation to detail failed", e)
+            navigateTo == "SOLICITAR_TURNO" -> {
+                window.decorView.post {
+                    try {
+                        navController?.navigate(R.id.solicitarTurnoFragment)
+                    } catch (e: Exception) {
+                        android.util.Log.e("MainActivity", "Navigation to schedule failed", e)
+                    }
                 }
             }
         }

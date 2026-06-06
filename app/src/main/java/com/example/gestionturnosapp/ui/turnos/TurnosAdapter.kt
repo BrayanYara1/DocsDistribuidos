@@ -3,6 +3,7 @@ package com.example.gestionturnosapp.ui.turnos
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -136,11 +137,19 @@ class TurnosAdapter(
                 // Icono de estado dinámico
                 val statusIcon = when(turno.estado.lowercase()) {
                     "completado", "completed" -> android.R.drawable.checkbox_on_background
-                    "cancelado", "cancelled" -> android.R.drawable.ic_delete
+                    "cancelado", "cancelled" -> R.drawable.ic_delete
                     else -> android.R.drawable.presence_online
                 }
                 tvItemStatus.setChipIconResource(statusIcon)
                 tvItemStatus.chipIconTint = ColorStateList.valueOf(textColor)
+
+                // Refinamiento para Cancelados: Opacidad y deshabilitación visual
+                val isCancelled = turno.estado.lowercase().contains("canc")
+                root.alpha = if (isCancelled) 0.65f else 1.0f
+                btnDeleteItem.isVisible = !isCancelled
+                
+                // Si está cancelado, quitar la elevación para un efecto "flat"
+                root.cardElevation = if (isCancelled) 0f else root.context.resources.getDimension(R.dimen.spacing_tiny)
 
                 root.transitionName = "card_${turno.id}"
                 tvItemNombre.transitionName = "name_${turno.id}"

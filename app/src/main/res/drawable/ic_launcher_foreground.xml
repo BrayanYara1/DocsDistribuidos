@@ -4,29 +4,25 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
 
-    <!-- Sombra de contacto suave (Efecto Elevación) -->
-    <path
-        android:fillColor="#25000000"
-        android:pathData="M34,44 L74,44 L74,64 L34,64 Z M44,34 L64,34 L64,74 L44,74 Z" />
+        <!-- Forma de Corazón Médica (Azul Primario - Consistente con la App) -->
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M50,85 C50,85 15,65 15,40 C15,25 28,18 38,25 L50,35 L62,25 C72,18 85,25 85,40 C85,65 50,85 50,85 Z" />
 
-    <!-- Cruz Médica Moderna (Minimalista) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32,42 L76,42 L76,66 L32,66 Z M42,32 L66,32 L66,76 L42,76 Z" />
+        <!-- Cruz Médica Central (Blanco) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M44,38 L56,38 L56,44 L62,44 L62,56 L56,56 L56,62 L44,62 L44,56 L38,56 L38,44 L44,44 Z" />
 
-    <!-- Línea de Pulso Estilizada (Cuidado de Precisión) -->
-    <path
-        android:fillAlpha="0.9"
-        android:strokeColor="#6366F1"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M35,54 L44,54 L48,46 L54,62 L58,54 L73,54" />
-
-    <!-- Punto de Vitalidad (Brand Identity) -->
-    <path
-        android:fillColor="#F43F5E"
-        android:pathData="M52,52m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
-
+        <!-- Acento en la cruz (Rojo Alerta) -->
+        <path
+            android:fillColor="@color/accent"
+            android:pathData="M48,48 L52,48 L52,52 L48,52 Z" />
+    </group>
 </vector>

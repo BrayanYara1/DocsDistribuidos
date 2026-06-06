@@ -29,6 +29,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -249,10 +250,12 @@ class SolicitarTurnoFragment : Fragment() {
         availabilityCheckJob?.cancel()
         availabilityCheckJob = viewLifecycleOwner.lifecycleScope.launch {
             delay(400)
-            val fecha = viewModel.formFecha.value ?: ""
-            val hora = viewModel.formHora.value ?: ""
-            if (fecha.isNotEmpty() && hora.isNotEmpty()) {
-                viewModel.verificarDisponibilidad(fecha, hora)
+            if (isActive) {
+                val fecha = viewModel.formFecha.value ?: ""
+                val hora = viewModel.formHora.value ?: ""
+                if (fecha.isNotEmpty() && hora.isNotEmpty()) {
+                    viewModel.verificarDisponibilidad(fecha, hora)
+                }
             }
         }
     }
@@ -282,7 +285,7 @@ class SolicitarTurnoFragment : Fragment() {
                     binding.btnConfirmarTurno.isEnabled = true
                     actualizarEstadoBotonDisponibilidad(viewModel.isSlotAvailable.value)
                     val msg = resource.message
-                    if (msg.contains("401") || msg.contains("token", true)) {
+                    if (msg.contains("401") || msg.contains("token", ignoreCase = true)) {
                         handleSessionExpired()
                     } else {
                         Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
