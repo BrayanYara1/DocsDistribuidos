@@ -14,7 +14,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp">
+            android:layout_height="200dp">
 
             <View
                 android:layout_width="match_parent"
@@ -22,49 +22,60 @@
                 android:background="@drawable/bg_main_gradient" />
 
             <View
+                android:id="@+id/headerCurve"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="80dp"
                 android:background="@drawable/bg_header_curved"
                 app:layout_constraintBottom_toBottomOf="parent" />
 
-            <com.google.android.material.appbar.MaterialToolbar
+            <LinearLayout
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:title="@string/title_my_appointments"
-                app:titleTextColor="@color/white"
-                app:titleTextAppearance="@style/TextAppearance.App.TitleLarge"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="8dp"
-                android:text="@string/subtitle_appointments"
-                android:textColor="#D9FFFFFF"
-                android:textSize="14sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/toolbar" />
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingTop="32dp"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mis Turnos"
+                    android:textColor="@color/white"
+                    android:textSize="26sp"
+                    android:fontFamily="sans-serif-black"
+                    android:textAlignment="center" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Gestiona y consulta tus citas médicas"
+                    android:textColor="#E6FFFFFF"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textAlignment="center" />
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="-40dp"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="24dp"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="-50dp"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="8dp"
-            app:strokeWidth="0dp">
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/outline">
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="56dp"
                 app:iconifiedByDefault="false"
-                app:queryHint="Buscar por paciente o motivo..."
+                app:queryHint="Buscar paciente o motivo..."
                 app:queryBackground="@android:color/transparent"
                 app:searchIcon="@drawable/ic_nav_search" />
         </com.google.android.material.card.MaterialCardView>
@@ -73,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scrollbars="none"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="24dp"
             android:clipToPadding="false"
             android:layout_marginBottom="12dp">
 
@@ -88,34 +99,42 @@
                     android:id="@+id/chipAll"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
                     android:text="Todos"
-                    android:textSize="@dimen/text_size_caption"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-black"
+                    app:chipCornerRadius="10dp"
                     android:checked="true" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipPending"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
                     android:text="Pendientes"
-                    android:textSize="@dimen/text_size_caption" />
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-black"
+                    app:chipCornerRadius="10dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCompleted"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="40dp"
                     android:text="Completados"
-                    android:textSize="@dimen/text_size_caption" />
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-black"
+                    app:chipCornerRadius="10dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCancelled"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/filter_cancelled"
-                    android:textSize="@dimen/text_size_caption" />
+                    android:layout_height="40dp"
+                    android:text="Cancelados"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-black"
+                    app:chipCornerRadius="10dp" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
     </com.google.android.material.appbar.AppBarLayout>
@@ -132,6 +151,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingBottom="100dp"
+            android:paddingTop="8dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/item_turno" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
@@ -165,13 +185,17 @@
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddTurno"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="24dp"
+        android:layout_height="56dp"
+        android:layout_margin="20dp"
         android:layout_gravity="bottom|end"
-        android:text="NUEVO TURNO"
+        android:text="AGENDAR CITA"
         android:textColor="@color/white"
+        android:fontFamily="sans-serif-black"
+        android:textSize="13sp"
         app:icon="@drawable/ic_add_circle"
         app:iconTint="@color/white"
-        app:backgroundTint="@color/primary" />
+        app:backgroundTint="@color/primary"
+        app:elevation="8dp"
+        app:cornerRadius="16dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

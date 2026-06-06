@@ -66,6 +66,15 @@ class TurnoDetailFragment : Fragment() {
 
             if (savedInstanceState == null) {
                 viewModel.resetState()
+                
+                binding.cardDetail.alpha = 0f
+                binding.cardDetail.translationY = 50f
+                binding.cardDetail.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(500)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
             }
 
             val id = arguments?.getString("TURNO_ID") ?: ""
@@ -74,9 +83,9 @@ class TurnoDetailFragment : Fragment() {
             if (fromNotification) {
                 val turno = viewModel.uiState.value.allTurnos.find { it.id == id }
                 if (turno != null) {
-                    setupUI(id, turno.pacienteNombre, turno.fecha, turno.hora, turno.motivo, turno.estado)
+                    setupUI(id, turno.pacienteNombre, turno.fecha, turno.hora, turno.motivo, turno.estado, turno.especialidad, turno.doctor)
                 } else {
-                    setupUI(id, getString(R.string.label_anonymous), "0000-00-00", "00:00", "...", "...")
+                    setupUI(id, getString(R.string.label_anonymous), "0000-00-00", "00:00", "...", "...", "...", "...")
                 }
             } else {
                 val paciente = arguments?.getString("PACIENTE_NOMBRE") ?: getString(R.string.label_anonymous)
@@ -84,7 +93,9 @@ class TurnoDetailFragment : Fragment() {
                 val hora = arguments?.getString("TURNO_HORA") ?: "00:00"
                 val motivo = arguments?.getString("TURNO_MOTIVO") ?: getString(R.string.no_appointments)
                 val estado = arguments?.getString("TURNO_ESTADO") ?: "Pendiente"
-                setupUI(id, paciente, fecha, hora, motivo, estado)
+                val especialidad = arguments?.getString("TURNO_ESPECIALIDAD") ?: "General"
+                val doctor = arguments?.getString("TURNO_DOCTOR") ?: "Dr. Asignado"
+                setupUI(id, paciente, fecha, hora, motivo, estado, especialidad, doctor)
             }
 
             observeUiState()
@@ -93,9 +104,11 @@ class TurnoDetailFragment : Fragment() {
         }
     }
 
-    private fun setupUI(id: String, paciente: String, fecha: String, hora: String, motivo: String, estado: String) {
+    private fun setupUI(id: String, paciente: String, fecha: String, hora: String, motivo: String, estado: String, especialidad: String?, doctor: String?) {
         binding.apply {
             tvDetailNombre.text = paciente
+            tvDetailEspecialidad.text = especialidad ?: getString(R.string.label_default_specialty)
+            tvDetailDoctor.text = doctor ?: getString(R.string.label_assigned_doctor)
             
             try {
                 if (fecha != "0000-00-00") {
@@ -126,23 +139,21 @@ class TurnoDetailFragment : Fragment() {
             val isCancelled = statusClean.contains("cancelado") || statusClean.contains("cancelled")
             
             tvDetailStatus.text = when {
-                statusClean.contains("completado") || statusClean.contains("completed") -> getString(R.string.status_completed)
-                isCancelled -> getString(R.string.status_cancelled)
-                else -> getString(R.string.status_pending)
+                statusClean.contains("completado") || statusClean.contains("completed") -> getString(R.string.status_completed).uppercase()
+                isCancelled -> getString(R.string.status_cancelled).uppercase()
+                else -> getString(R.string.status_pending).uppercase()
             }
             
-            val statusBg = when {
-                statusClean.contains("completado") || statusClean.contains("completed") -> R.drawable.bg_status_completed
-                isCancelled -> R.drawable.bg_status_cancelled
-                else -> R.drawable.bg_status_pending
+            val (statusBg, statusColor) = when {
+                statusClean.contains("completado") || statusClean.contains("completed") -> 
+                    R.drawable.bg_status_completed to androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_completed_text)
+                isCancelled -> 
+                    R.drawable.bg_status_cancelled to androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_cancelled_text)
+                else -> 
+                    R.drawable.bg_status_pending to androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_pending_text)
             }
+            
             tvDetailStatus.setBackgroundResource(statusBg)
-            
-            val statusColor = when {
-                statusClean.contains("completado") || statusClean.contains("completed") -> androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_completed_text)
-                isCancelled -> androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_cancelled_text)
-                else -> androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_pending_text)
-            }
             tvDetailStatus.setTextColor(statusColor)
             
             if (isCancelled) binding.cardDetail.alpha = 0.8f

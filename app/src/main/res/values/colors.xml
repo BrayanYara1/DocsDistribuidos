@@ -38,13 +38,27 @@
     <color name="on_accent_container">#721C24</color>
 
     <!-- Elementos UI -->
-    <color name="glass_white">#FFFFFF</color> <!-- Ahora es sólido -->
     <color name="vibrant_blue">#007BFF</color>
     <color name="vibrant_purple">#6F42C1</color>
     <color name="nav_item_selected">#0056B3</color>
     <color name="nav_item_unselected">#6C757D</color>
 
-    <!-- Appointment Status Tags -->
+    <!-- Paleta Premium / Glassmorphism -->
+    <color name="glass_white">#F0FFFFFF</color>
+    <color name="glass_stroke">#33FFFFFF</color>
+    <color name="surface_variant_light">#F8FAFC</color>
+
+    <!-- Health Indicators -->
+    <color name="health_blue">#0EA5E9</color>
+    <color name="health_purple">#8B5CF6</color>
+    <color name="health_green">#10B981</color>
+    <color name="health_orange">#F59E0B</color>
+
+    <!-- Shimmer -->
+    <color name="shimmer_base">#E2E8F0</color>
+    <color name="shimmer_highlight">#F1F5F9</color>
+
+    <!-- Appointment Status Colors -->
     <color name="status_pending_bg">#FFF3CD</color>
     <color name="status_pending_text">#856404</color>
     <color name="status_completed_bg">#D4EDDA</color>

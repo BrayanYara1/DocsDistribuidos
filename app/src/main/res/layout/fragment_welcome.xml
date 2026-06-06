@@ -1,92 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_main_gradient">
+    android:background="@color/background">
 
-    <ImageView
-        android:id="@+id/logoCard"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:src="@drawable/ic_medical_logo"
-        app:layout_constraintBottom_toTopOf="@id/tvWelcomeTitle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+    <View
+        android:id="@+id/welcomeBg"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_main_gradient"
+        app:layout_constraintHeight_percent="0.6"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:background="@drawable/bg_header_curved"
+        app:layout_constraintBottom_toBottomOf="@id/welcomeBg" />
+
+    <!-- Perfectly Balanced Main Content -->
+    <LinearLayout
+        android:id="@+id/centerContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        app:layout_constraintBottom_toTopOf="@+id/layoutAuthButtons"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintVertical_bias="0.45">
 
-    <TextView
-        android:id="@+id/tvWelcomeTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/app_name"
-        android:textColor="@color/white"
-        android:textSize="@dimen/text_size_h1"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/tvWelcomeSubtitle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/logoCard" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/logoContainer"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            app:cardCornerRadius="36dp"
+            app:cardElevation="12dp"
+            app:strokeWidth="4dp"
+            app:strokeColor="@color/white">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="28dp"
+                android:src="@drawable/ic_medical_logo"
+                app:tint="@color/primary" />
+        </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        android:id="@+id/tvWelcomeSubtitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="48dp"
-        android:layout_marginTop="10dp"
-        android:text="@string/login_welcome_subtitle"
-        android:textAlignment="center"
-        android:textColor="#D9FFFFFF"
-        android:textSize="@dimen/text_size_subtitle"
-        app:layout_constraintBottom_toTopOf="@id/layoutAuthButtons"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvWelcomeTitle" />
+        <TextView
+            android:id="@+id/tvWelcomeTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="SaludActiva"
+            android:textColor="@color/white"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="-0.02"
+            android:textAlignment="center" />
+
+        <TextView
+            android:id="@+id/tvWelcomeSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Tu bienestar es nuestra misión.\nGestiona tu salud de forma profesional."
+            android:textAlignment="center"
+            android:textColor="#F2FFFFFF"
+            android:textSize="17sp"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingExtra="4dp" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/layoutAuthButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="40dp"
+        android:layout_marginHorizontal="36dp"
+        android:layout_marginBottom="48dp"
         android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvWelcomeSubtitle">
+        app:layout_constraintBottom_toBottomOf="parent">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLoginWelcome"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height_standard"
+            android:layout_height="64dp"
             android:text="INICIAR SESIÓN"
-            android:backgroundTint="@color/white"
-            android:textColor="@color/primary"
-            android:textStyle="bold"
-            android:textSize="@dimen/text_size_button" />
-
-        <Button
-            android:id="@+id/btnRegisterWelcome"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height_standard"
-            android:layout_marginTop="12dp"
-            android:text="CREAR CUENTA"
+            android:backgroundTint="@color/primary"
             android:textColor="@color/white"
-            android:textStyle="bold"
-            android:textSize="@dimen/text_size_button"
-            style="@style/Widget.Material3.Button.TonalButton" />
-    </LinearLayout>
+            android:fontFamily="sans-serif-black"
+            android:textSize="15sp"
+            android:letterSpacing="0.05"
+            app:cornerRadius="20dp"
+            app:elevation="4dp" />
 
-    <Button
-        android:id="@+id/btnGetStarted"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginHorizontal="32dp"
-        android:text="CONTINUAR"
-        android:visibility="gone"
-        android:backgroundTint="@color/white"
-        android:textColor="@color/primary"
-        app:layout_constraintBottom_toBottomOf="@id/layoutAuthButtons"
-        app:layout_constraintTop_toTopOf="@id/layoutAuthButtons" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRegisterWelcome"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="12dp"
+            android:text="CREAR UNA CUENTA"
+            android:textColor="@color/primary"
+            android:fontFamily="sans-serif-black"
+            android:textSize="15sp"
+            android:letterSpacing="0.05"
+            app:cornerRadius="20dp" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

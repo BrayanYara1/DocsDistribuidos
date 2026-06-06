@@ -85,6 +85,8 @@ class TurnosListFragment : Fragment() {
                             putString("TURNO_HORA", turno.hora)
                             putString("TURNO_MOTIVO", turno.motivo)
                             putString("TURNO_ESTADO", turno.estado)
+                            putString("TURNO_ESPECIALIDAD", turno.especialidad)
+                            putString("TURNO_DOCTOR", turno.doctor)
                         }
                         findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle)
                     }

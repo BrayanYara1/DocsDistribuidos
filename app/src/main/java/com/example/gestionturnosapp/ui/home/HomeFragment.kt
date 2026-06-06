@@ -233,7 +233,9 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
             val animator = android.animation.ValueAnimator.ofInt(binding.cpHealthScore.progress, state.healthScore)
             animator.duration = 800
             animator.addUpdateListener { 
-                binding.cpHealthScore.progress = it.animatedValue as Int
+                if (_binding != null) {
+                    binding.cpHealthScore.progress = it.animatedValue as Int
+                }
             }
             animator.start()
             
@@ -265,14 +267,26 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         val next = state.nextTurno
         if (next != null) {
             try {
-                val especialidad = next.especialidad ?: "Consulta"
-                val doctor = next.doctor ?: "Médico"
-                binding.tvNextAppointName.text = "$especialidad - $doctor"
+                binding.tvNextAppointName.text = next.especialidad ?: "Consulta General"
+                binding.tvNextAppointDoctor.text = next.doctor ?: "Dr. Asignado"
                 
-                val dateStr = com.example.gestionturnosapp.util.DateUtils.formatDisplayDate(requireContext(), next.fecha)
-                val timeStr = next.hora?.let { com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(it) } ?: ""
-                binding.tvNextAppointDate.text = "$dateStr $timeStr".trim()
+                binding.tvNextAppointDate.text = com.example.gestionturnosapp.util.DateUtils.formatDisplayTime(next.hora)
                 
+                // Formatear Fecha para el Badge
+                try {
+                    val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                    val date = sdf.parse(next.fecha)
+                    if (date != null) {
+                        val cal = Calendar.getInstance()
+                        cal.time = date
+                        binding.tvNextAppointDia.text = cal.get(Calendar.DAY_OF_MONTH).toString()
+                        binding.tvNextAppointMes.text = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault()).format(date).uppercase()
+                    }
+                } catch (_: Exception) {
+                    binding.tvNextAppointDia.text = "??"
+                    binding.tvNextAppointMes.text = "ERR"
+                }
+
                 binding.cardNextAppointment.setOnClickListener {
                     if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
                         val bundle = Bundle().apply {
@@ -282,18 +296,21 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
                             putString("TURNO_HORA", next.hora)
                             putString("TURNO_MOTIVO", next.motivo)
                             putString("TURNO_ESTADO", next.estado)
+                            putString("TURNO_ESPECIALIDAD", next.especialidad)
+                            putString("TURNO_DOCTOR", next.doctor)
                         }
                         findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
                     }
                 }
             } catch (e: Exception) {
                 android.util.Log.e("HomeFragment", "Error al actualizar cita", e)
-                binding.tvNextAppointName.text = "Cita programada"
-                binding.tvNextAppointDate.text = "Toca para ver detalles"
             }
         } else {
             binding.tvNextAppointName.text = getString(R.string.no_upcoming_appointments)
-            binding.tvNextAppointDate.text = getString(R.string.menu_request_appointment)
+            binding.tvNextAppointDoctor.text = getString(R.string.menu_request_appointment)
+            binding.tvNextAppointDate.text = "--:--"
+            binding.tvNextAppointDia.text = "--"
+            binding.tvNextAppointMes.text = "---"
             binding.cardNextAppointment.setOnClickListener {
                 if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
                     findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)

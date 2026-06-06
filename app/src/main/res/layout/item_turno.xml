@@ -2,162 +2,140 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.App.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp">
+    android:layout_marginHorizontal="20dp"
+    android:layout_marginVertical="8dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="@color/outline">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:padding="16dp">
 
-        <View
-            android:id="@+id/indicatorSpecialty"
-            android:layout_width="4dp"
-            android:layout_height="0dp"
-            android:background="@color/primary"
-            android:layout_marginVertical="8dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <!-- Date Badge -->
+        <!-- Date Badge - Left aligned for better space usage but styled -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/dateContainer"
-            android:layout_width="56dp"
+            android:layout_width="54dp"
             android:layout_height="64dp"
-            android:layout_marginStart="12dp"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/primary_container"
-            app:strokeWidth="0dp"
-            app:layout_constraintStart_toEndOf="@id/indicatorSpecialty"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="vertical">
-
                 <TextView
                     android:id="@+id/tvItemMesCorta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/primary"
                     android:textSize="10sp"
-                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-black"
                     android:textAllCaps="true"
-                    android:alpha="0.8"
-                    android:includeFontPadding="false"
-                    tools:text="MAY" />
-
+                    tools:text="JUN" />
                 <TextView
                     android:id="@+id/tvItemDiaMes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
+                    android:textSize="20sp"
+                    android:fontFamily="sans-serif-black"
                     android:includeFontPadding="false"
                     tools:text="24" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Main Info -->
-        <TextView
-            android:id="@+id/tvItemEspecialidad"
+        <!-- Centered Info Block -->
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            app:layout_constraintEnd_toStartOf="@+id/tvItemHora"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginHorizontal="16dp"
             app:layout_constraintStart_toEndOf="@id/dateContainer"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Cardiología" />
-
-        <TextView
-            android:id="@+id/tvItemDoctor"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/text_secondary"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@+id/tvItemHora"
-            app:layout_constraintStart_toStartOf="@id/tvItemEspecialidad"
-            app:layout_constraintTop_toBottomOf="@id/tvItemEspecialidad"
-            tools:text="Dr. Mateo Martínez" />
-
-        <TextView
-            android:id="@+id/tvItemMotivo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textColor="@color/text_tertiary"
-            android:maxLines="1"
-            android:ellipsize="end"
-            app:layout_constraintEnd_toStartOf="@+id/btnDeleteItem"
-            app:layout_constraintStart_toStartOf="@id/tvItemEspecialidad"
-            app:layout_constraintTop_toBottomOf="@id/tvItemDoctor"
-            tools:text="Chequeo Anual" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/tvItemStatus"
-            style="@style/Widget.Material3.Chip.Assist"
-            android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_marginTop="8dp"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
-            android:textStyle="bold"
-            app:chipCornerRadius="8dp"
-            app:chipStrokeWidth="0dp"
-            app:layout_constrainedWidth="true"
-            app:layout_constraintStart_toStartOf="@id/tvItemEspecialidad"
-            app:layout_constraintTop_toBottomOf="@id/tvItemMotivo"
             app:layout_constraintEnd_toStartOf="@id/btnDeleteItem"
-            app:layout_constraintHorizontal_bias="0.0"
-            app:layout_constraintBottom_toBottomOf="parent"
-            tools:text="PENDIENTE" />
-
-        <!-- Time and Delete -->
-        <TextView
-            android:id="@+id/tvItemHora"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="@color/primary"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="10:30 AM" />
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:id="@+id/tvItemEspecialidad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="17sp"
+                android:textColor="@color/text_primary"
+                android:fontFamily="sans-serif-black"
+                android:textAlignment="center"
+                tools:text="Cardiología" />
+
+            <TextView
+                android:id="@+id/tvItemDoctor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
+                android:fontFamily="sans-serif-medium"
+                android:textAlignment="center"
+                tools:text="Dr. Asignado" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvItemHora"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-black"
+                    android:background="@drawable/bg_surface_rounded_soft"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    tools:text="03:00 a. m." />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/tvItemStatus"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="8dp"
+                    android:textSize="9sp"
+                    android:fontFamily="sans-serif-black"
+                    app:chipCornerRadius="8dp"
+                    app:chipStrokeWidth="0dp"
+                    tools:text="PENDIENTE" />
+            </LinearLayout>
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnDeleteItem"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
             app:tint="@color/text_tertiary"
-            android:alpha="0.4"
-            android:contentDescription="@string/btn_delete"
+            android:alpha="0.3"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:contentDescription="Eliminar" />
 
-        <!-- Hidden Legacy View for compatibility with current Adapter while updating -->
-        <TextView
-            android:id="@+id/tvItemNombre"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        <!-- Hidden views -->
+        <TextView android:id="@+id/tvItemNombre" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <TextView android:id="@+id/tvItemMotivo" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <View android:id="@+id/indicatorSpecialty" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -64,15 +64,15 @@ class WelcomeFragment : Fragment() {
     }
 
     private fun applyEntranceAnimations() {
-        binding.logoCard.alpha = 0f
-        binding.logoCard.scaleX = 0.5f
-        binding.logoCard.scaleY = 0.5f
+        binding.logoContainer.alpha = 0f
+        binding.logoContainer.scaleX = 0.5f
+        binding.logoContainer.scaleY = 0.5f
         binding.tvWelcomeTitle.alpha = 0f
         binding.tvWelcomeSubtitle.alpha = 0f
         binding.layoutAuthButtons.alpha = 0f
         binding.layoutAuthButtons.translationY = 50f
 
-        binding.logoCard.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(800).setInterpolator(android.view.animation.OvershootInterpolator()).start()
+        binding.logoContainer.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(800).setInterpolator(android.view.animation.OvershootInterpolator()).start()
         binding.tvWelcomeTitle.animate().alpha(1f).setDuration(600).setStartDelay(300).start()
         binding.tvWelcomeSubtitle.animate().alpha(1f).setDuration(600).setStartDelay(500).start()
         binding.layoutAuthButtons.animate().alpha(1f).translationY(0f).setDuration(600).setStartDelay(700).start()
