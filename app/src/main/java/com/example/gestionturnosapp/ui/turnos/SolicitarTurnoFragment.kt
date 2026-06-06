@@ -297,10 +297,12 @@ class SolicitarTurnoFragment : Fragment() {
     }
 
     private fun handleSessionExpired() {
-        userManager.logout()
-        findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
-            .setPopUpTo(R.id.nav_graph, true)
-            .build())
+        if (isAdded && findNavController().currentDestination?.id == R.id.solicitarTurnoFragment) {
+            userManager.logout()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
+        }
     }
 
     private fun actualizarEstadoBotonDisponibilidad(disponible: Boolean?) {

@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">Salud Activa Pro</string>
 
-    <string name="login_welcome_subtitle">Your health, in a single touch</string>
-    <string name="login_card_title">LOG IN</string>
+    <string name="login_welcome_subtitle">Welcome to your smart health</string>
+    <string name="register_subtitle">Join SaludActiva today</string>
+    <string name="title_register_profile">Create your Profile</string>
+    <string name="login_card_title">WELCOME BACK</string>
     <!-- Authentication -->
     <string name="welcome">Welcome, %1$s</string>
     <string name="welcome_back">Hello again, %1$s!</string>

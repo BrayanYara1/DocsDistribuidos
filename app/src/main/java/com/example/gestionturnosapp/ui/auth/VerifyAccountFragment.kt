@@ -62,8 +62,10 @@ class VerifyAccountFragment : Fragment() {
                     binding.progressBar.visibility = View.GONE
                     Toast.makeText(requireContext(), R.string.msg_verify_success, Toast.LENGTH_SHORT).show()
                     viewModel.resetAuthState()
-                    findNavController().navigate(R.id.action_verifyAccountFragment_to_loginFragment, null, 
-                        androidx.navigation.NavOptions.Builder().setPopUpTo(R.id.verifyAccountFragment, true).build())
+                    if (isAdded && findNavController().currentDestination?.id == R.id.verifyAccountFragment) {
+                        findNavController().navigate(R.id.action_verifyAccountFragment_to_loginFragment, null, 
+                            androidx.navigation.NavOptions.Builder().setPopUpTo(R.id.verifyAccountFragment, true).build())
+                    }
                 }
                 is Resource.Error -> {
                     binding.btnVerify.isEnabled = true

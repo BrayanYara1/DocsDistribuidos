@@ -121,8 +121,10 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         binding.swipeRefresh.setOnRefreshListener { viewModel.refreshData() }
 
         val navigateTo = { actionId: Int, view: View, bundle: Bundle? ->
-            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(actionId, bundle)
+            if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
+                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                findNavController().navigate(actionId, bundle)
+            }
         }
 
         binding.cardSolicitarTurno.setOnClickListener { navigateTo(R.id.action_homeFragment_to_solicitarTurnoFragment, it, null) }
@@ -134,9 +136,11 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         binding.btnQuickSymptom.setOnClickListener { navigateTo(R.id.action_homeFragment_to_healthStatsFragment, it, null) }
 
         binding.cardHomeProfile.setOnClickListener { 
-            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            val extras = androidx.navigation.fragment.FragmentNavigatorExtras(binding.cardHomeProfile to "profile_avatar_transition")
-            findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment, null, null, extras)
+            if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
+                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                val extras = androidx.navigation.fragment.FragmentNavigatorExtras(binding.cardHomeProfile to "profile_avatar_transition")
+                findNavController().navigate(R.id.action_homeFragment_to_userProfileFragment, null, null, extras)
+            }
         }
 
         binding.fabVoiceAssistant.setOnClickListener {
@@ -275,15 +279,17 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
                 binding.tvNextAppointDate.text = "$dateStr $timeStr".trim()
                 
                 binding.cardNextAppointment.setOnClickListener {
-                    val bundle = Bundle().apply {
-                        putString("TURNO_ID", next.id)
-                        putString("PACIENTE_NOMBRE", next.pacienteNombre)
-                        putString("TURNO_FECHA", next.fecha)
-                        putString("TURNO_HORA", next.hora)
-                        putString("TURNO_MOTIVO", next.motivo)
-                        putString("TURNO_ESTADO", next.estado)
+                    if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
+                        val bundle = Bundle().apply {
+                            putString("TURNO_ID", next.id)
+                            putString("PACIENTE_NOMBRE", next.pacienteNombre)
+                            putString("TURNO_FECHA", next.fecha)
+                            putString("TURNO_HORA", next.hora)
+                            putString("TURNO_MOTIVO", next.motivo)
+                            putString("TURNO_ESTADO", next.estado)
+                        }
+                        findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
                     }
-                    findNavController().navigate(R.id.action_homeFragment_to_turnoDetailFragment, bundle)
                 }
             } catch (e: Exception) {
                 android.util.Log.e("HomeFragment", "Error al actualizar cita", e)
@@ -294,7 +300,9 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
             binding.tvNextAppointName.text = getString(R.string.no_upcoming_appointments)
             binding.tvNextAppointDate.text = getString(R.string.menu_request_appointment)
             binding.cardNextAppointment.setOnClickListener {
-                findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+                if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
+                    findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+                }
             }
         }
     }
@@ -410,6 +418,8 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         
         speak(response)
         
+        if (!isAdded || findNavController().currentDestination?.id != R.id.homeFragment) return
+
         val cmd = command.lowercase()
         // Navegación inteligente basada en palabras clave
         when {

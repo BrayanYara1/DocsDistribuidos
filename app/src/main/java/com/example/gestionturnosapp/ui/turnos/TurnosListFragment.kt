@@ -57,22 +57,40 @@ class TurnosListFragment : Fragment() {
             ivEmptyIcon.setImageResource(R.drawable.ic_nav_calendar)
             btnEmptyAction.isVisible = true
             btnEmptyAction.text = getString(R.string.btn_schedule_appointment)
-            btnEmptyAction.setOnClickListener { findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment) }
+            btnEmptyAction.setOnClickListener { 
+                if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
+                    findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
+                }
+            }
         }
     }
 
     private fun setupRecyclerView() {
         adapter = TurnosAdapter(
-            onTurnoClick = { turno, view ->
-                val bundle = Bundle().apply {
-                    putString("TURNO_ID", turno.id)
-                    putString("PACIENTE_NOMBRE", turno.pacienteNombre)
-                    putString("TURNO_FECHA", turno.fecha)
-                    putString("TURNO_HORA", turno.hora)
-                    putString("TURNO_MOTIVO", turno.motivo)
-                    putString("TURNO_ESTADO", turno.estado)
+            onTurnoClick = { turno, itemBinding ->
+                if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
+                    viewModel.resetState()
+                    val bundle = Bundle().apply {
+                        putString("TURNO_ID", turno.id)
+                        putString("PACIENTE_NOMBRE", turno.pacienteNombre)
+                        putString("TURNO_FECHA", turno.fecha)
+                        putString("TURNO_HORA", turno.hora)
+                        putString("TURNO_MOTIVO", turno.motivo)
+                        putString("TURNO_ESTADO", turno.estado)
+                        putString("TRANSITION_NAME", "card_${turno.id}")
+                    }
+                    
+                    val extras = androidx.navigation.fragment.FragmentNavigatorExtras(
+                        itemBinding.root to "card_${turno.id}"
+                    )
+                    
+                    findNavController().navigate(
+                        R.id.action_turnosListFragment_to_turnoDetailFragment,
+                        bundle,
+                        null,
+                        extras
+                    )
                 }
-                findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle)
             },
             onDeleteClick = { turno ->
                 MaterialAlertDialogBuilder(requireContext())
@@ -88,12 +106,20 @@ class TurnosListFragment : Fragment() {
 
     private fun setupListeners() {
         binding.fabAddTurno.setOnClickListener { 
-            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-            findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment) 
+            if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
+            }
         }
         binding.swipeRefresh.setOnRefreshListener { 
             binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             viewModel.fetchTurnos() 
+        }
+
+        binding.layoutEmpty.btnEmptyAction.setOnClickListener {
+            if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
+                findNavController().navigate(R.id.action_turnosListFragment_to_solicitarTurnoFragment)
+            }
         }
 
         binding.searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {

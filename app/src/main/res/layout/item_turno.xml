@@ -11,19 +11,29 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="12dp">
+
+        <View
+            android:id="@+id/indicatorSpecialty"
+            android:layout_width="4dp"
+            android:layout_height="0dp"
+            android:background="@color/primary"
+            android:layout_marginVertical="8dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
         <!-- Date Badge -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/dateContainer"
-            android:layout_width="60dp"
-            android:layout_height="68dp"
-            app:cardCornerRadius="18dp"
+            android:layout_width="56dp"
+            android:layout_height="64dp"
+            android:layout_marginStart="12dp"
+            app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/primary_container"
-            app:strokeColor="@color/white"
-            app:strokeWidth="1.5dp"
-            app:layout_constraintStart_toStartOf="parent"
+            app:strokeWidth="0dp"
+            app:layout_constraintStart_toEndOf="@id/indicatorSpecialty"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
 
@@ -52,7 +62,6 @@
                     android:textColor="@color/primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:lineSpacingExtra="0dp"
                     android:includeFontPadding="false"
                     tools:text="24" />
             </LinearLayout>
@@ -66,6 +75,7 @@
             android:layout_marginStart="16dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textStyle="bold"
+            android:textColor="@color/text_primary"
             app:layout_constraintEnd_toStartOf="@+id/tvItemHora"
             app:layout_constraintStart_toEndOf="@id/dateContainer"
             app:layout_constraintTop_toTopOf="parent"
@@ -75,7 +85,7 @@
             android:id="@+id/tvItemDoctor"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="1dp"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
@@ -102,15 +112,17 @@
             android:id="@+id/tvItemStatus"
             style="@style/Widget.Material3.Chip.Assist"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="28dp"
             android:layout_marginTop="8dp"
             android:textAppearance="?attr/textAppearanceLabelSmall"
             android:textStyle="bold"
-            app:chipBackgroundColor="@color/primary_container"
             app:chipCornerRadius="8dp"
             app:chipStrokeWidth="0dp"
+            app:layout_constrainedWidth="true"
             app:layout_constraintStart_toStartOf="@id/tvItemEspecialidad"
             app:layout_constraintTop_toBottomOf="@id/tvItemMotivo"
+            app:layout_constraintEnd_toStartOf="@id/btnDeleteItem"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintBottom_toBottomOf="parent"
             tools:text="PENDIENTE" />
 
@@ -119,7 +131,7 @@
             android:id="@+id/tvItemHora"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="@color/primary"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
@@ -128,12 +140,12 @@
 
         <ImageButton
             android:id="@+id/btnDeleteItem"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
             app:tint="@color/text_tertiary"
-            android:alpha="0.6"
+            android:alpha="0.4"
             android:contentDescription="@string/btn_delete"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />

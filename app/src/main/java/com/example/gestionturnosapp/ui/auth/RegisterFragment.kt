@@ -56,9 +56,11 @@ class RegisterFragment : Fragment() {
                     binding.btnRegister.isEnabled = true
                     
                     // Navegar a verificación
-                    val bundle = Bundle().apply { putString("email", viewModel.regEmail.value) }
-                    findNavController().navigate(R.id.action_registerFragment_to_verifyAccountFragment, bundle)
-                    viewModel.resetAuthState()
+                    if (isAdded && findNavController().currentDestination?.id == R.id.registerFragment) {
+                        val bundle = Bundle().apply { putString("email", viewModel.regEmail.value) }
+                        findNavController().navigate(R.id.action_registerFragment_to_verifyAccountFragment, bundle)
+                        viewModel.resetAuthState()
+                    }
                 }
                 is Resource.Error -> {
                     binding.progressBar.isVisible = false
@@ -136,7 +138,9 @@ class RegisterFragment : Fragment() {
         }
 
         binding.tvGoToLogin.setOnClickListener {
-            findNavController().navigate(R.id.action_registerFragment_to_loginFragment)
+            if (isAdded && findNavController().currentDestination?.id == R.id.registerFragment) {
+                findNavController().navigate(R.id.action_registerFragment_to_loginFragment)
+            }
         }
     }
 

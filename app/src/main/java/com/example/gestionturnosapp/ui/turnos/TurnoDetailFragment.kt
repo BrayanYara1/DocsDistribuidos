@@ -65,6 +65,11 @@ class TurnoDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Limpiar estados de éxito anteriores para evitar cierres automáticos por estados residuales
+        if (savedInstanceState == null) {
+            viewModel.resetState()
+        }
+
         val id = arguments?.getString("TURNO_ID") ?: ""
         val transitionName = arguments?.getString("TRANSITION_NAME") ?: "appointment_card_transition"
         binding.cardDetail.transitionName = transitionName
@@ -146,8 +151,10 @@ class TurnoDetailFragment : Fragment() {
 
             btnReagendar.visibility = if (isCancelled) View.VISIBLE else View.GONE
             btnReagendar.setOnClickListener {
-                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                findNavController().navigate(R.id.action_turnoDetailFragment_to_solicitarTurnoFragment)
+                if (isAdded && findNavController().currentDestination?.id == R.id.turnoDetailFragment) {
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    findNavController().navigate(R.id.action_turnoDetailFragment_to_solicitarTurnoFragment)
+                }
             }
 
             binding.toolbar.setNavigationOnClickListener {
@@ -204,7 +211,9 @@ class TurnoDetailFragment : Fragment() {
                     if (state.isDeleteSuccessful) {
                         Snackbar.make(binding.root, R.string.msg_cancel_success, Snackbar.LENGTH_LONG)
                             .setAction(R.string.btn_schedule_appointment) {
-                                findNavController().navigate(R.id.action_homeFragment_to_solicitarTurnoFragment)
+                                if (isAdded && findNavController().currentDestination?.id == R.id.turnoDetailFragment) {
+                                    findNavController().navigate(R.id.action_turnoDetailFragment_to_solicitarTurnoFragment)
+                                }
                             }
                             .show()
                         viewModel.resetState()

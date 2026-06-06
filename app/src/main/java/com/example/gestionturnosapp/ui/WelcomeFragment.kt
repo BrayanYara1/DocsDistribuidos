@@ -39,7 +39,7 @@ class WelcomeFragment : Fragment() {
             if (user != null) {
                 // Postear la navegación para asegurar que el fragmento está listo
                 view.post {
-                    if (isAdded) {
+                    if (isAdded && findNavController().currentDestination?.id == R.id.welcomeFragment) {
                         findNavController().navigate(R.id.action_welcomeFragment_to_homeFragment)
                     }
                 }
@@ -47,12 +47,16 @@ class WelcomeFragment : Fragment() {
             }
 
             binding.btnLoginWelcome.setOnClickListener {
-                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                findNavController().navigate(R.id.action_welcomeFragment_to_loginFragment)
+                if (isAdded && findNavController().currentDestination?.id == R.id.welcomeFragment) {
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    findNavController().navigate(R.id.action_welcomeFragment_to_loginFragment)
+                }
             }
             binding.btnRegisterWelcome.setOnClickListener {
-                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                findNavController().navigate(R.id.action_welcomeFragment_to_registerFragment)
+                if (isAdded && findNavController().currentDestination?.id == R.id.welcomeFragment) {
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    findNavController().navigate(R.id.action_welcomeFragment_to_registerFragment)
+                }
             }
         } catch (t: Throwable) {
             android.util.Log.e("WelcomeFragment", "Error en onViewCreated", t)

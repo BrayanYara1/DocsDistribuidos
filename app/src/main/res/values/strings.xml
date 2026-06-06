@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">Salud Activa Elite</string>
 
-    <string name="login_welcome_subtitle">Tu salud, en un solo toque</string>
-    <string name="login_card_title">INICIAR SESIÓN</string>
+    <string name="login_welcome_subtitle">Bienvenido a tu salud inteligente</string>
+    <string name="register_subtitle">Únete a SaludActiva hoy</string>
+    <string name="title_register_profile">Crea tu Perfil</string>
+    <string name="login_card_title">BIENVENIDO DE NUEVO</string>
     <!-- Autenticación -->
     <string name="welcome">Bienvenido, %1$s</string>
     <string name="welcome_back">¡Hola de nuevo, %1$s!</string>
