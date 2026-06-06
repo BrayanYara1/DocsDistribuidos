@@ -377,11 +377,6 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 // Limpiar cache local para evitar que el siguiente usuario vea datos viejos
-                val offlineCacheManager = (activity?.application as? com.example.gestionturnosapp.GestionTurnosApp)
-                    ?.let { /* Aquí necesitaría inyectarlo o accederlo */ }
-                
-                // Pero como ya está inyectado en el Fragment, lo uso directamente (si lo inyecté)
-                // Reviso si inyecté offlineCacheManager en HomeFragment
                 offlineCacheManager.clearCache()
                 userManager.logout()
                 findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
