@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <!-- Date Badge - Left aligned for better space usage but styled -->
+        <!-- Date Badge -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/dateContainer"
             android:layout_width="54dp"
@@ -53,12 +53,11 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Centered Info Block -->
+        <!-- Main Info Block -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center"
             android:layout_marginHorizontal="16dp"
             app:layout_constraintStart_toEndOf="@id/dateContainer"
             app:layout_constraintEnd_toStartOf="@id/btnDeleteItem"
@@ -72,24 +71,43 @@
                 android:textSize="17sp"
                 android:textColor="@color/text_primary"
                 android:fontFamily="sans-serif-black"
-                android:textAlignment="center"
                 tools:text="Cardiología" />
+
+            <!-- Recovered: Patient Name -->
+            <TextView
+                android:id="@+id/tvItemNombre"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
+                android:fontFamily="sans-serif-medium"
+                tools:text="Paciente: Brahiam Yara" />
 
             <TextView
                 android:id="@+id/tvItemDoctor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textSize="13sp"
-                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textColor="@color/text_tertiary"
                 android:fontFamily="sans-serif-medium"
-                android:textAlignment="center"
-                tools:text="Dr. Asignado" />
+                tools:text="Dr. Mateo Martínez" />
+
+            <!-- Recovered: Reason -->
+            <TextView
+                android:id="@+id/tvItemMotivo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="11sp"
+                android:textColor="@color/text_tertiary"
+                android:maxLines="1"
+                android:ellipsize="end"
+                tools:text="Motivo: Chequeo general" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -98,22 +116,22 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/primary"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:fontFamily="sans-serif-black"
                     android:background="@drawable/bg_surface_rounded_soft"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
                     tools:text="03:00 a. m." />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/tvItemStatus"
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="22dp"
                     android:layout_marginStart="8dp"
                     android:textSize="9sp"
                     android:fontFamily="sans-serif-black"
-                    app:chipCornerRadius="8dp"
+                    app:chipCornerRadius="6dp"
                     app:chipStrokeWidth="0dp"
                     tools:text="PENDIENTE" />
             </LinearLayout>
@@ -121,8 +139,8 @@
 
         <ImageButton
             android:id="@+id/btnDeleteItem"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
             app:tint="@color/text_tertiary"
@@ -132,10 +150,8 @@
             app:layout_constraintBottom_toBottomOf="parent"
             android:contentDescription="Eliminar" />
 
-        <!-- Hidden views -->
-        <TextView android:id="@+id/tvItemNombre" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-        <TextView android:id="@+id/tvItemMotivo" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-        <View android:id="@+id/indicatorSpecialty" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <!-- Hidden compatibility views -->
+        <View android:id="@+id/indicatorSpecialty" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>
