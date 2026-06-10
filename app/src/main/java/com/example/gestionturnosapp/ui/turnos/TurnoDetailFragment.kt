@@ -63,6 +63,7 @@ class TurnoDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        postponeEnterTransition()
         try {
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
                 val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -111,6 +112,9 @@ class TurnoDetailFragment : Fragment() {
             }
 
             observeUiState()
+            
+            // Iniciar la transición después de que la vista esté lista
+            binding.root.post { startPostponedEnterTransition() }
         } catch (e: Exception) {
             android.util.Log.e("TurnoDetail", "Fatal crash in onViewCreated", e)
         }

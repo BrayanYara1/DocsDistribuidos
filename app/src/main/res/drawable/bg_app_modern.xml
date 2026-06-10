@@ -1,29 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 1. Fondo con Gradiente muy sutil -->
+    <!-- 1. Fondo con Gradiente Base -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="315"
-                android:startColor="@color/background"
-                android:endColor="@color/background_end"
+                android:startColor="#F0F9FF"
+                android:centerColor="#FFFFFF"
+                android:endColor="#F5F3FF"
                 android:type="linear" />
         </shape>
     </item>
 
-    <!-- 2. Círculo Decorativo Superior Derecha (Sutil) -->
-    <item android:top="-150dp" android:right="-100dp">
+    <!-- 2. Círculo Decorativo Superior Derecha (Vibrante) -->
+    <item android:top="-120dp" android:right="-80dp">
         <shape android:shape="oval">
-            <solid android:color="#150056B3" /> <!-- Aumentado a ~8% opacidad -->
+            <gradient
+                android:type="radial"
+                android:gradientRadius="300dp"
+                android:startColor="#20007BFF"
+                android:endColor="#00007BFF" />
+            <size android:width="450dp" android:height="450dp" />
+        </shape>
+    </item>
+
+    <!-- 3. Círculo Decorativo Inferior Izquierda (Vibrante) -->
+    <item android:bottom="-120dp" android:left="-80dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="250dp"
+                android:startColor="#156F42C1"
+                android:endColor="#006F42C1" />
             <size android:width="400dp" android:height="400dp" />
         </shape>
     </item>
 
-    <!-- 3. Círculo Decorativo Inferior Izquierda (Sutil) -->
-    <item android:bottom="-150dp" android:left="-100dp">
-        <shape android:shape="oval">
-            <solid android:color="#156F42C1" /> <!-- Aumentado a ~8% opacidad -->
-            <size android:width="350dp" android:height="350dp" />
-        </shape>
+    <!-- 4. Sutil textura de puntos (Opcional para 'Primer Nivel') -->
+    <item android:alpha="0.05">
+        <bitmap
+            android:src="@android:drawable/presence_online"
+            android:tileMode="repeat"
+            android:tint="@color/primary" />
     </item>
 </layer-list>

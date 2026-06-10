@@ -211,25 +211,31 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="8dp">
+                    android:layout_marginBottom="12dp">
                     <TextView
+                        android:id="@+id/tvAdherenceTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/label_medication_adherence"
-                        android:textStyle="bold"/>
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/tvAdherenceStatus"
+                        android:layout_marginEnd="8dp"/>
                     <TextView
                         android:id="@+id/tvAdherenceStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="85%"
                         android:textColor="@color/success"
-                        android:textStyle="bold"/>
-                </LinearLayout>
+                        android:textStyle="bold"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <com.github.mikephil.charting.charts.PieChart
                     android:id="@+id/chartAdherence"
