@@ -509,84 +509,109 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:baselineAligned="false">
+                            android:baselineAligned="false"
+                            android:paddingVertical="8dp">
 
-                            <LinearLayout
+                            <com.google.android.material.card.MaterialCardView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:gravity="center"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:id="@+id/tvHomeWeight"
-                                    android:layout_width="wrap_content"
+                                android:layout_margin="4dp"
+                                app:cardCornerRadius="20dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#050056B3">
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="--"
-                                    android:textColor="@color/primary"
-                                    android:fontFamily="sans-serif-black"
-                                    android:textSize="22sp"/>
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="PESO"
-                                    android:textSize="9sp"
-                                    android:textColor="@color/text_tertiary"
-                                    android:fontFamily="sans-serif-black"
-                                    android:letterSpacing="0.1"/>
-                            </LinearLayout>
+                                    android:gravity="center"
+                                    android:padding="12dp"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/tvHomeWeight"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="--"
+                                        android:textColor="@color/primary"
+                                        android:fontFamily="sans-serif-black"
+                                        android:textSize="20sp"/>
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="PESO"
+                                        android:textSize="9sp"
+                                        android:textColor="@color/text_tertiary"
+                                        android:fontFamily="sans-serif-black"
+                                        android:letterSpacing="0.1"/>
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
 
-                            <View android:layout_width="1dp" android:layout_height="32dp" android:background="@color/outline" android:layout_gravity="center"/>
-
-                            <LinearLayout
+                            <com.google.android.material.card.MaterialCardView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:gravity="center"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:id="@+id/tvHomeGlucose"
-                                    android:layout_width="wrap_content"
+                                android:layout_margin="4dp"
+                                app:cardCornerRadius="20dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#05DC3545">
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="--"
-                                    android:textColor="@color/accent"
-                                    android:fontFamily="sans-serif-black"
-                                    android:textSize="22sp"/>
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="GLUCOSA"
-                                    android:textSize="9sp"
-                                    android:textColor="@color/text_tertiary"
-                                    android:fontFamily="sans-serif-black"
-                                    android:letterSpacing="0.1"/>
-                            </LinearLayout>
+                                    android:gravity="center"
+                                    android:padding="12dp"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/tvHomeGlucose"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="--"
+                                        android:textColor="@color/accent"
+                                        android:fontFamily="sans-serif-black"
+                                        android:textSize="20sp"/>
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="GLUCOSA"
+                                        android:textSize="9sp"
+                                        android:textColor="@color/text_tertiary"
+                                        android:fontFamily="sans-serif-black"
+                                        android:letterSpacing="0.1"/>
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
 
-                            <View android:layout_width="1dp" android:layout_height="32dp" android:background="@color/outline" android:layout_gravity="center"/>
-
-                            <LinearLayout
+                            <com.google.android.material.card.MaterialCardView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:gravity="center"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:id="@+id/tvHomePressure"
-                                    android:layout_width="wrap_content"
+                                android:layout_margin="4dp"
+                                app:cardCornerRadius="20dp"
+                                app:cardElevation="0dp"
+                                app:cardBackgroundColor="#056F42C1">
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="--"
-                                    android:textColor="@color/secondary"
-                                    android:fontFamily="sans-serif-black"
-                                    android:textSize="22sp"/>
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="PRESIÓN"
-                                    android:textSize="9sp"
-                                    android:textColor="@color/text_tertiary"
-                                    android:fontFamily="sans-serif-black"
-                                    android:letterSpacing="0.1"/>
-                            </LinearLayout>
+                                    android:gravity="center"
+                                    android:padding="12dp"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/tvHomePressure"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="--"
+                                        android:textColor="@color/secondary"
+                                        android:fontFamily="sans-serif-black"
+                                        android:textSize="20sp"/>
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="PRESIÓN"
+                                        android:textSize="9sp"
+                                        android:textColor="@color/text_tertiary"
+                                        android:fontFamily="sans-serif-black"
+                                        android:letterSpacing="0.1"/>
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
                         </LinearLayout>
+
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
