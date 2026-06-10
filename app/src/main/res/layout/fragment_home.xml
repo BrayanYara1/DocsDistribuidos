@@ -78,7 +78,7 @@
                         android:id="@+id/cardHomeProfile"
                         android:layout_width="80dp"
                         android:layout_height="80dp"
-                        android:layout_marginTop="24dp"
+                        android:layout_marginTop="48dp"
                         app:cardCornerRadius="28dp"
                         app:cardElevation="10dp"
                         app:strokeColor="@color/white"
