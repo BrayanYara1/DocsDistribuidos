@@ -113,13 +113,16 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginEnd="6dp"
-                            android:hint="Fecha">
+                            android:hint="Fecha"
+                            android:clickable="true"
+                            android:focusable="false">
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etFecha"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:focusable="false"
-                                android:clickable="true" />
+                                android:clickable="true"
+                                android:inputType="none" />
                         </com.google.android.material.textfield.TextInputLayout>
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilHora"
@@ -128,14 +131,18 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="6dp"
-                            android:hint="Hora">
+                            android:hint="Hora"
+                            android:clickable="true"
+                            android:focusable="false">
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etHora"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:focusable="false"
-                                android:clickable="true" />
+                                android:clickable="true"
+                                android:inputType="none" />
                         </com.google.android.material.textfield.TextInputLayout>
+
                     </LinearLayout>
 
                     <com.google.android.material.textfield.TextInputLayout

@@ -82,6 +82,10 @@ class SolicitarTurnoFragment : Fragment() {
         
         binding.etFecha.isFocusable = false
         binding.etHora.isFocusable = false
+        binding.tilFecha.isClickable = true
+        binding.tilHora.isClickable = true
+        binding.etFecha.isClickable = true
+        binding.etHora.isClickable = true
 
         binding.btnConfirmarTurno.setOnClickListener {
             it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
@@ -182,7 +186,7 @@ class SolicitarTurnoFragment : Fragment() {
     }
 
     private fun setupPickers() {
-        binding.etFecha.setOnClickListener {
+        val dateClickListener = View.OnClickListener {
             val constraints = CalendarConstraints.Builder()
                 .setValidator(DateValidatorPointForward.now())
                 .build()
@@ -198,12 +202,17 @@ class SolicitarTurnoFragment : Fragment() {
                 calendar.timeInMillis = selection
                 val formattedDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.time)
                 binding.etFecha.setText(formattedDate)
+                viewModel.formFecha.value = formattedDate
                 binding.tilFecha.error = null
+                validarDebounced()
             }
-            datePicker.show(parentFragmentManager, "DATE_PICKER")
+            datePicker.show(childFragmentManager, "DATE_PICKER")
         }
 
-        binding.etHora.setOnClickListener {
+        binding.etFecha.setOnClickListener(dateClickListener)
+        binding.tilFecha.setOnClickListener(dateClickListener)
+
+        val timeClickListener = View.OnClickListener {
             val picker = MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_12H)
                 .setHour(10)
@@ -220,11 +229,18 @@ class SolicitarTurnoFragment : Fragment() {
                 val formattedTime = sdf.format(calendar.time)
                 
                 binding.etHora.setText(formattedTime)
+                viewModel.formHora.value = formattedTime
                 binding.tilHora.error = null
+                validarDebounced()
             }
-            picker.show(parentFragmentManager, "TIME_PICKER")
+            picker.show(childFragmentManager, "TIME_PICKER")
         }
+
+        binding.etHora.setOnClickListener(timeClickListener)
+        binding.tilHora.setOnClickListener(timeClickListener)
     }
+
+
 
     private fun setupValidationListeners() {
         binding.etPacienteNombre.addTextChangedListener(object : TextWatcher {
@@ -271,14 +287,15 @@ class SolicitarTurnoFragment : Fragment() {
     }
 
     private fun setupObservers() {
-        viewModel.isFormValid.observe(viewLifecycleOwner) { isValid ->
-            binding.btnConfirmarTurno.isEnabled = isValid
-            binding.btnConfirmarTurno.alpha = if (isValid) 1.0f else 0.6f
-        }
-
         viewModel.isSlotAvailable.observe(viewLifecycleOwner) { disponible ->
             if (isAdded) actualizarEstadoBotonDisponibilidad(disponible)
         }
+
+        viewModel.formPacienteNombre.observe(viewLifecycleOwner) { actualizarEstadoBotonDisponibilidad(viewModel.isSlotAvailable.value) }
+        viewModel.formFecha.observe(viewLifecycleOwner) { actualizarEstadoBotonDisponibilidad(viewModel.isSlotAvailable.value) }
+        viewModel.formHora.observe(viewLifecycleOwner) { actualizarEstadoBotonDisponibilidad(viewModel.isSlotAvailable.value) }
+        viewModel.formMotivo.observe(viewLifecycleOwner) { actualizarEstadoBotonDisponibilidad(viewModel.isSlotAvailable.value) }
+
 
         viewModel.createTurnoResource.observe(viewLifecycleOwner) { resource ->
             when (resource) {
@@ -317,9 +334,16 @@ class SolicitarTurnoFragment : Fragment() {
 
     private fun actualizarEstadoBotonDisponibilidad(disponible: Boolean?) {
         val context = context ?: return
+        val nombre = viewModel.formPacienteNombre.value ?: ""
+        val fecha = viewModel.formFecha.value ?: ""
+        val hora = viewModel.formHora.value ?: ""
+        val motivo = viewModel.formMotivo.value ?: ""
+        
+        val isFormFilled = nombre.isNotBlank() && fecha.isNotBlank() && hora.isNotBlank() && motivo.isNotBlank()
+        
         when (disponible) {
             true -> {
-                binding.btnConfirmarTurno.isEnabled = true
+                binding.btnConfirmarTurno.isEnabled = isFormFilled
                 binding.btnConfirmarTurno.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.primary))
                 binding.btnConfirmarTurno.text = getString(R.string.msg_slot_available)
             }
@@ -329,12 +353,15 @@ class SolicitarTurnoFragment : Fragment() {
                 binding.btnConfirmarTurno.text = getString(R.string.msg_slot_occupied)
             }
             else -> {
-                binding.btnConfirmarTurno.isEnabled = false // Deshabilitado hasta que verifique
+                binding.btnConfirmarTurno.isEnabled = isFormFilled
                 binding.btnConfirmarTurno.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.primary))
-                binding.btnConfirmarTurno.text = getString(R.string.btn_confirm_appointment)
+                binding.btnConfirmarTurno.text = if (isFormFilled) "VERIFICANDO..." else getString(R.string.btn_confirm_appointment)
             }
         }
+        binding.btnConfirmarTurno.alpha = if (binding.btnConfirmarTurno.isEnabled) 1.0f else 0.6f
     }
+
+
 
     override fun onDestroyView() {
         super.onDestroyView()
