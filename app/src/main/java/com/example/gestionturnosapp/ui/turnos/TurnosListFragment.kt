@@ -12,6 +12,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.UserManager
@@ -37,6 +38,8 @@ class TurnosListFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        exitTransition = MaterialFadeThrough().apply { duration = 300 }
+        reenterTransition = MaterialFadeThrough().apply { duration = 300 }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -74,7 +77,7 @@ class TurnosListFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = TurnosAdapter(
-            onTurnoClick = { turno, _ ->
+            onTurnoClick = { turno, itemBinding ->
                 try {
                     if (isAdded && findNavController().currentDestination?.id == R.id.turnosListFragment) {
                         viewModel.resetState()
@@ -88,7 +91,19 @@ class TurnosListFragment : Fragment() {
                             putString("TURNO_ESPECIALIDAD", turno.especialidad)
                             putString("TURNO_DOCTOR", turno.doctor)
                         }
-                        findNavController().navigate(R.id.action_turnosListFragment_to_turnoDetailFragment, bundle)
+                        
+                        val extras = FragmentNavigatorExtras(
+                            itemBinding.root to "card_${turno.id}",
+                            itemBinding.tvItemNombre to "name_${turno.id}",
+                            itemBinding.dateContainer to "date_${turno.id}"
+                        )
+                        
+                        findNavController().navigate(
+                            R.id.action_turnosListFragment_to_turnoDetailFragment,
+                            bundle,
+                            null,
+                            extras
+                        )
                     }
                 } catch (e: Exception) {
                     android.util.Log.e("TurnosList", "Navigation error", e)

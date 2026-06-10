@@ -103,6 +103,7 @@
             android:fontFamily="sans-serif-black"
             android:textSize="16sp"
             android:letterSpacing="0.05"
+            android:stateListAnimator="@animator/scale_button_press"
             app:cornerRadius="24dp"
             app:elevation="6dp" />
 
@@ -117,6 +118,7 @@
             android:fontFamily="sans-serif-black"
             android:textSize="16sp"
             android:letterSpacing="0.05"
+            android:stateListAnimator="@animator/scale_button_press"
             app:cornerRadius="24dp" />
     </LinearLayout>
 

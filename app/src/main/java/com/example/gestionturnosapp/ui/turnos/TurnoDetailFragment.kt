@@ -48,6 +48,12 @@ class TurnoDetailFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sharedElementEnterTransition = com.google.android.material.transition.MaterialContainerTransform().apply {
+            drawingViewId = R.id.nav_host_fragment
+            duration = 450
+            scrimColor = android.graphics.Color.TRANSPARENT
+            setAllContainerColors(android.graphics.Color.TRANSPARENT)
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -78,6 +84,12 @@ class TurnoDetailFragment : Fragment() {
             }
 
             val id = arguments?.getString("TURNO_ID") ?: ""
+            
+            // Shared Element Transition Names
+            binding.cardDetail.transitionName = "card_$id"
+            binding.tvDetailNombre.transitionName = "name_$id"
+            binding.dateBadge.transitionName = "date_$id"
+
             val fromNotification = arguments?.getBoolean("FROM_NOTIFICATION") ?: false
 
             if (fromNotification) {

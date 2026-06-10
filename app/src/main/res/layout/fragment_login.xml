@@ -34,30 +34,31 @@
             android:paddingBottom="32dp">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="32dp"
-                app:cardElevation="12dp"
-                app:strokeWidth="3dp"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_marginTop="32dp"
+                app:cardCornerRadius="40dp"
+                app:cardElevation="16dp"
+                app:strokeWidth="4dp"
                 app:strokeColor="@color/white">
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="24dp"
+                    android:padding="28dp"
                     android:src="@drawable/ic_medical_logo"
-                    app:tint="@color/primary" />
+                    android:background="@drawable/bg_main_gradient"
+                    app:tint="@color/white" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="24dp"
                 android:text="SaludActiva"
                 android:textColor="@color/white"
-                android:textSize="32sp"
+                android:textSize="36sp"
                 android:fontFamily="sans-serif-black"
-                android:letterSpacing="-0.02"
+                android:letterSpacing="-0.03"
                 android:textAlignment="center" />
 
             <TextView
@@ -144,14 +145,15 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
-                        android:layout_height="60dp"
+                        android:layout_height="64dp"
                         android:layout_marginTop="32dp"
                         android:text="INICIAR SESIÓN"
                         android:fontFamily="sans-serif-black"
-                        android:textSize="15sp"
-                        android:letterSpacing="0.05"
-                        app:cornerRadius="18dp"
-                        app:elevation="4dp" />
+                        android:textSize="16sp"
+                        android:letterSpacing="0.08"
+                        app:cornerRadius="20dp"
+                        app:elevation="8dp"
+                        android:backgroundTint="@color/primary" />
 
                     <ImageButton
                         android:id="@+id/btnBiometricLogin"
