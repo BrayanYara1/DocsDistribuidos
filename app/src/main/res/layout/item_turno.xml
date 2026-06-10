@@ -86,13 +86,33 @@
                 tools:text="Cardiología" />
 
             <TextView
-                android:id="@+id/tvItemDoctor"
+                android:id="@+id/tvItemNombre"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="13sp"
                 android:textColor="@color/text_secondary"
                 android:fontFamily="sans-serif-medium"
+                tools:text="Paciente: Brahiam Yara" />
+
+            <TextView
+                android:id="@+id/tvItemDoctor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="@color/text_tertiary"
+                android:fontFamily="sans-serif-medium"
                 tools:text="Dr. Mateo Martínez" />
+
+            <TextView
+                android:id="@+id/tvItemMotivo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="11sp"
+                android:textColor="@color/text_tertiary"
+                android:maxLines="1"
+                android:ellipsize="end"
+                tools:text="Motivo: Consulta general" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -123,9 +143,7 @@
                     android:textSize="10sp"
                     android:fontFamily="sans-serif-black"
                     android:background="@drawable/bg_surface_rounded_soft"
-                    tools:text="PENDIENTE"
-                    tools:backgroundTint="@color/status_pending_bg"
-                    tools:textColor="@color/status_pending_text" />
+                    tools:text="PENDIENTE" />
             </LinearLayout>
         </LinearLayout>
 
@@ -141,22 +159,5 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             android:contentDescription="Eliminar" />
-
-        <!-- Hidden compatibility views -->
-        <View
-            android:id="@+id/tvItemNombre"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-        <View
-            android:id="@+id/tvItemMotivo"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>
