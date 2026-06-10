@@ -86,10 +86,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 app:iconifiedByDefault="false"
-                app:queryHint="Buscar paciente o motivo..."
+                app:queryHint="@string/hint_search_appointments"
                 app:queryBackground="@android:color/transparent"
                 app:searchIcon="@drawable/ic_nav_search" />
         </com.google.android.material.card.MaterialCardView>
+
 
         <HorizontalScrollView
             android:layout_width="match_parent"

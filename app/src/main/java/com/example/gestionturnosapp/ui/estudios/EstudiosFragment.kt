@@ -194,9 +194,12 @@ class EstudiosFragment : Fragment() {
     private fun showDatePicker(onDate: (String) -> Unit) {
         val c = Calendar.getInstance()
         DatePickerDialog(requireContext(), { _, y, m, d ->
-            onDate(String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d))
+            // Aseguramos formato consistente y evitamos desfases
+            val date = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d)
+            onDate(date)
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()

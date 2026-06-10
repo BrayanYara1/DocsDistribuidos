@@ -487,7 +487,8 @@
     <string name="subtitle_my_medication">Gestiona tus dosis y recordatorios</string>
     <string name="label_new_medication">NUEVA MEDICACIÓN</string>
     <string name="btn_scan_ia">ESCANEAR CON IA</string>
-    <string name="title_app_settings">Ajustes de App</string>
+    <string name="title_app_settings">Configuración</string>
+
     <string name="subtitle_app_settings">Personaliza tu experiencia Elite</string>
 
     <!-- Agregados para revisión exhaustiva -->
@@ -523,7 +524,9 @@
     <string name="label_filter_completed">Completados</string>
     <string name="label_filter_cancelled">Cancelados</string>
     <string name="label_loading_profile">Cargando...</string>
+    <string name="label_contact_info">Información de Contacto</string>
     <string name="label_error_date_short">--</string>
+
     <string name="label_error_month_short">---</string>
 
 </resources>

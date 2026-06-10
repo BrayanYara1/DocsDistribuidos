@@ -197,14 +197,14 @@ class TurnosListViewModel @Inject constructor(
         availabilityJob = viewModelScope.launch {
             try {
                 val disponible = repository.checkAvailability(fLimpia, hLimpia)
-                _isSlotAvailable.value = disponible
+                _isSlotAvailable.postValue(disponible)
                 _uiState.update { it.copy(isSlotAvailable = disponible) }
             } catch (_: Exception) {
-                if (_isSlotAvailable.value == null) {
-                    _isSlotAvailable.value = true
-                    _uiState.update { it.copy(isSlotAvailable = true) }
-                }
+                // Si hay error de red, permitimos por defecto para no bloquear la experiencia premium
+                _isSlotAvailable.postValue(true)
+                _uiState.update { it.copy(isSlotAvailable = true) }
             }
         }
     }
+
 }

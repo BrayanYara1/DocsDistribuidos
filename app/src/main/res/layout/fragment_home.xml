@@ -87,14 +87,15 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
                         android:stateListAnimator="@animator/scale_button_press">
-
                         <ImageView
                             android:id="@+id/ivUserAvatar"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
-                            android:src="@drawable/ic_nav_profile" />
+                            android:src="@drawable/ic_nav_profile"
+                            android:contentDescription="@string/acc_profile_image" />
                     </com.google.android.material.card.MaterialCardView>
+
 
                     <TextView
                         android:id="@+id/tvGreeting"

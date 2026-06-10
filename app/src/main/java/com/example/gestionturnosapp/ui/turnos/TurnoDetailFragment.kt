@@ -129,13 +129,15 @@ class TurnoDetailFragment : Fragment() {
             try {
                 if (fecha != "0000-00-00") {
                     val sdfInput = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                    sdfInput.timeZone = java.util.TimeZone.getTimeZone("UTC")
                     val date = sdfInput.parse(fecha)
                     if (date != null) {
-                        val cal = Calendar.getInstance()
+                        val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
                         cal.time = date
                         tvDetailDia.text = cal.get(Calendar.DAY_OF_MONTH).toString()
                         tvDetailMes.text = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault()).format(date).uppercase()
                     }
+
                 } else {
                     tvDetailDia.text = "--"
                     tvDetailMes.text = "---"

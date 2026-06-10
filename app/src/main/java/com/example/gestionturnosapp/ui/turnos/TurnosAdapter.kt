@@ -117,10 +117,11 @@ class TurnosAdapter(
                         tvItemDiaMes.text = cal.get(Calendar.DAY_OF_MONTH).toString()
                         tvItemMesCorta.text = monthFormat.format(date).uppercase()
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     tvItemDiaMes.text = root.context.getString(R.string.label_error_date_short)
                     tvItemMesCorta.text = root.context.getString(R.string.label_error_month_short)
                 }
+
 
 
                 

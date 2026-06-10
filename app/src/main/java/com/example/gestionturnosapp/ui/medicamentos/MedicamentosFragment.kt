@@ -138,6 +138,7 @@ class MedicamentosFragment : Fragment() {
                 .setTimeFormat(TimeFormat.CLOCK_12H)
                 .setHour(Calendar.getInstance()[Calendar.HOUR_OF_DAY])
                 .setMinute(Calendar.getInstance()[Calendar.MINUTE])
+                .setTitleText(R.string.hint_med_next)
                 .build()
 
             picker.addOnPositiveButtonClickListener {
@@ -147,8 +148,9 @@ class MedicamentosFragment : Fragment() {
                 }
                 binding.etMedNext.setText(SimpleDateFormat("hh:mm a", Locale.getDefault()).format(cal.time))
             }
-            picker.show(parentFragmentManager, "TIME_PICKER")
+            picker.show(childFragmentManager, "TIME_PICKER")
         }
+
     }
 
     private fun observeUiState() {
