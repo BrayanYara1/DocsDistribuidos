@@ -36,22 +36,26 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:paddingHorizontal="32dp"
+                android:paddingBottom="48dp">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Preferencias"
+                    android:text="@string/title_app_settings"
                     android:textColor="@color/white"
                     android:textSize="28sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="sans-serif-black" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Personaliza tu experiencia médica"
+                    android:text="@string/subtitle_app_settings"
                     android:textColor="#CCFFFFFF"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium" />
+
             </LinearLayout>
+
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
@@ -172,14 +176,17 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogout"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_large"
-                android:text="CERRAR SESIÓN"
+                android:layout_height="64dp"
+                android:text="@string/btn_logout"
                 android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="@dimen/text_size_button"
+                android:fontFamily="sans-serif-black"
+                android:textSize="15sp"
                 app:backgroundTint="@color/error"
-                app:cornerRadius="18dp"
-                app:icon="@drawable/ic_logout" />
+                app:cornerRadius="24dp"
+                app:elevation="4dp"
+                app:icon="@drawable/ic_logout"
+                android:stateListAnimator="@animator/scale_button_press" />
+
 
             <TextView
                 android:layout_width="match_parent"

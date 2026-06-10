@@ -88,38 +88,40 @@
         android:id="@+id/layoutAuthButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="40dp"
-        android:layout_marginBottom="56dp"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginBottom="48dp"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLoginWelcome"
             android:layout_width="match_parent"
-            android:layout_height="68dp"
-            android:text="INICIAR SESIÓN"
-            android:backgroundTint="@color/primary"
-            android:textColor="@color/white"
+            android:layout_height="64dp"
+            android:text="@string/btn_login"
             android:fontFamily="sans-serif-black"
             android:textSize="16sp"
             android:letterSpacing="0.05"
             android:stateListAnimator="@animator/scale_button_press"
             app:cornerRadius="24dp"
-            app:elevation="6dp" />
+            app:elevation="8dp"
+            android:backgroundTint="@color/primary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegisterWelcome"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
-            android:layout_height="68dp"
+            android:layout_height="64dp"
             android:layout_marginTop="16dp"
-            android:text="CREAR UNA CUENTA"
+            android:text="@string/register_title"
             android:textColor="@color/primary"
             android:fontFamily="sans-serif-black"
             android:textSize="16sp"
             android:letterSpacing="0.05"
             android:stateListAnimator="@animator/scale_button_press"
-            app:cornerRadius="24dp" />
+            app:cornerRadius="24dp"
+            app:strokeWidth="1.5dp"
+            app:strokeColor="@color/primary_container" />
     </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

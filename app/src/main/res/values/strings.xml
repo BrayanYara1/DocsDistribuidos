@@ -365,7 +365,18 @@
     <string name="btn_pick_contact">ELEGIR DE CONTACTOS</string>
 
     <!-- UI Home y Logros -->
+    <string name="title_ai_assistant">Asistente IA</string>
+    <string name="subtitle_ai_assistant">Tu consultoría de salud personalizada</string>
+    <string name="title_my_medication_elite">Mi Medicación</string>
+    <string name="subtitle_my_medication">Gestiona tus dosis y recordatorios</string>
+    <string name="label_new_medication">NUEVA MEDICACIÓN</string>
+    <string name="btn_scan_ia">ESCANEAR CON IA</string>
+    <string name="title_app_settings">Ajustes de App</string>
+    <string name="subtitle_app_settings">Personaliza tu experiencia Elite</string>
+    <string name="title_our_specialists">Nuestros\nEspecialistas</string>
+
     <string name="label_premium_services">SERVICIOS ELITE</string>
+
     <string name="label_quick_schedule">Agendar</string>
     <string name="label_view_history">Ver Historial</string>
     <string name="label_new_appointment_short">Nueva Cita</string>

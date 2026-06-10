@@ -325,13 +325,14 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReagendar"
                 android:layout_width="match_parent"
-                android:layout_height="76dp"
+                android:layout_height="72dp"
                 android:layout_marginBottom="16dp"
                 android:text="REAGENDAR CITA"
                 android:fontFamily="sans-serif-black"
                 android:textSize="16sp"
                 android:visibility="gone"
-                app:cornerRadius="28dp"
+                android:stateListAnimator="@animator/scale_button_press"
+                app:cornerRadius="24dp"
                 app:icon="@drawable/ic_add_circle"
                 app:iconGravity="textStart"
                 app:iconSize="24dp" />
@@ -339,11 +340,13 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVolver"
                 android:layout_width="match_parent"
-                android:layout_height="76dp"
+                android:layout_height="72dp"
                 android:text="VOLVER AL INICIO"
                 android:fontFamily="sans-serif-black"
                 android:textSize="16sp"
-                app:cornerRadius="28dp" />
+                android:stateListAnimator="@animator/scale_button_press"
+                app:cornerRadius="24dp" />
+
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelarTurno"

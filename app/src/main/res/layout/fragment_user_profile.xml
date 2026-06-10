@@ -88,8 +88,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="-40dp"
-        android:background="@drawable/bg_window_soft"
+        android:background="@drawable/bg_header_curved"
+        android:backgroundTint="@color/background"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -116,8 +118,9 @@
                         android:layout_height="wrap_content"
                         android:text="Información de Contacto"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textSize="17sp"
+                        android:fontFamily="sans-serif-black" />
+
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -149,12 +152,17 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEditProfile"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:text="EDITAR PERFIL"
-                android:textStyle="bold"
-                app:cornerRadius="18dp"
+                android:layout_height="64dp"
+                android:text="@string/btn_edit_data"
+                android:fontFamily="sans-serif-black"
+                android:textSize="15sp"
+                android:letterSpacing="0.05"
+                app:cornerRadius="20dp"
+                app:elevation="4dp"
                 app:icon="@drawable/ic_edit"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                android:stateListAnimator="@animator/scale_button_press" />
+
 
             <GridLayout
                 android:layout_width="match_parent"

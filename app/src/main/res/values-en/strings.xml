@@ -364,7 +364,18 @@
     <string name="btn_pick_contact">CHOOSE FROM CONTACTS</string>
 
     <!-- UI Home and Achievements -->
+    <string name="title_ai_assistant">AI Assistant</string>
+    <string name="subtitle_ai_assistant">Your personalized health consultant</string>
+    <string name="title_my_medication_elite">My Medication</string>
+    <string name="subtitle_my_medication">Manage your doses and reminders</string>
+    <string name="label_new_medication">NEW MEDICATION</string>
+    <string name="btn_scan_ia">SCAN WITH AI</string>
+    <string name="title_app_settings">App Settings</string>
+    <string name="subtitle_app_settings">Personalize your Elite experience</string>
+    <string name="title_our_specialists">Our\nSpecialists</string>
+
     <string name="label_premium_services">ELITE SERVICES</string>
+
     <string name="label_quick_schedule">Schedule</string>
     <string name="label_view_history">View History</string>
     <string name="label_new_appointment_short">New Appoint.</string>
