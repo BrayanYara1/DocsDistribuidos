@@ -42,7 +42,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Bóveda Médica"
+                    android:text="@string/title_medical_vault"
                     android:textColor="@color/white"
                     android:textSize="28sp"
                     android:textStyle="bold" />
@@ -51,9 +51,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Tus estudios y resultados seguros"
+                    android:text="@string/subtitle_medical_vault"
                     android:textColor="#CCFFFFFF"
                     android:textSize="14sp" />
+
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -107,14 +108,15 @@
                         style="@style/Widget.Material3.Chip.Assist"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Desde" />
+                        android:text="@string/label_from_filter" />
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipDateEnd"
                         style="@style/Widget.Material3.Chip.Assist"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Hasta" />
+                        android:text="@string/label_to_filter" />
+
                     <ImageButton
                         android:id="@+id/btnClearFilters"
                         android:layout_width="40dp"

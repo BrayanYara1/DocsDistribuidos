@@ -64,11 +64,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="32dp"
-                android:text="Crea tu cuenta hoy"
+                android:text="@string/register_subtitle"
                 android:textColor="#E6FFFFFF"
                 android:textSize="17sp"
                 android:fontFamily="sans-serif-medium"
                 android:textAlignment="center" />
+
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -197,18 +198,20 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="¿Ya eres miembro?"
+                            android:text="@string/go_to_login"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/tvGoToLogin"
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Inicia Sesión"
+                            android:text="@string/btn_login"
                             android:fontFamily="sans-serif-black"
                             android:textSize="14sp"
                             android:paddingHorizontal="12dp" />
+
                     </LinearLayout>
 
                 </LinearLayout>

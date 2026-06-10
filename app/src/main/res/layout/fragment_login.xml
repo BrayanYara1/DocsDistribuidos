@@ -90,12 +90,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="28dp"
-                        android:text="ACCESO A PACIENTES"
+                        android:text="@string/label_patient_access"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-black"
                         android:letterSpacing="0.15"
                         android:textAlignment="center" />
+
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilEmail"
@@ -176,18 +177,20 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="¿No tienes cuenta?"
+                            android:text="@string/go_to_register"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/tvGoToRegister"
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Regístrate"
+                            android:text="@string/btn_register"
                             android:fontFamily="sans-serif-black"
                             android:textSize="14sp"
                             android:paddingHorizontal="12dp" />
+
                     </LinearLayout>
 
                 </LinearLayout>

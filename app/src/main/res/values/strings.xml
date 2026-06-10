@@ -27,13 +27,11 @@
     <string name="msg_login_error">Correo o contraseña incorrectos</string>
     <string name="msg_invalid_email">Ingresa un correo electrónico real y válido</string>
 
-    <!-- Home -->
-    <!-- Home Dashboard (Cortos y precisos) -->
+    <!-- Home Dashboard -->
     <string name="dash_request_appointment">Nueva Cita</string>
     <string name="dash_emergencies">Urgencias</string>
     <string name="dash_share">Compartir</string>
     <string name="dash_search_hint">Busca doctores, especialidades…</string>
-
     <string name="home_greeting">¡Hola de nuevo, %1$s!</string>
     <string name="title_featured_services">Servicios Destacados</string>
     <string name="label_share_health_question">¿Quieres compartir tu salud?</string>
@@ -121,7 +119,7 @@
     <string name="msg_logout_confirm">¿Estás seguro de que quieres salir?</string>
     <string name="btn_yes">Sí, salir</string>
     <string name="btn_cancel">Cancelar</string>
-    <string name="version_info">Salud Activa v1.0.5 Premium</string>
+    <string name="version_info">Salud Activa v1.0.5 Elite Premium</string>
     <string name="loading_user">Cargando usuario…</string>
     <string name="btn_upload_study">SUBIR ESTUDIO</string>
     <string name="msg_no_studies">No tienes estudios registrados</string>
@@ -213,7 +211,6 @@
     <string name="label_default_doctor">Dr. Asignado</string>
     <string name="label_not_specified">No especificado</string>
 
-    <!-- Nuevos strings para localización -->
     <string name="btn_call">Llamar</string>
     <string name="emergency_phone_number">123</string>
     <string name="msg_emergency_confirm">¿Deseas llamar a la línea de emergencias %1$s?</string>
@@ -231,7 +228,6 @@
     <string name="label_calendar_event_title">Cita: %1$s</string>
     <string name="label_calendar_event_desc">Motivo: %1$s</string>
 
-    <!-- Missing strings from default locale -->
     <string name="label_patient_info">INFORMACIÓN DEL PACIENTE</string>
     <string name="menu_specialties">Médicos</string>
     <string name="subtitle_specialties">Selecciona un área para agendar con un especialista</string>
@@ -365,22 +361,7 @@
     <string name="btn_pick_contact">ELEGIR DE CONTACTOS</string>
 
     <!-- UI Home y Logros -->
-    <string name="title_ai_assistant">Asistente IA</string>
-    <string name="subtitle_ai_assistant">Tu consultoría de salud personalizada</string>
-    <string name="title_my_medication_elite">Mi Medicación</string>
-    <string name="subtitle_my_medication">Gestiona tus dosis y recordatorios</string>
-    <string name="label_new_medication">NUEVA MEDICACIÓN</string>
-    <string name="btn_scan_ia">ESCANEAR CON IA</string>
-    <string name="title_app_settings">Ajustes de App</string>
-    <string name="subtitle_app_settings">Personaliza tu experiencia Elite</string>
-    <string name="title_our_specialists">Nuestros\nEspecialistas</string>
-
-    <string name="label_premium_services">SERVICIOS ELITE</string>
-
-    <string name="label_quick_schedule">Agendar</string>
-    <string name="label_view_history">Ver Historial</string>
-    <string name="label_new_appointment_short">Nueva Cita</string>
-
+    <string name="label_health_signs">Mis Signos Vitales</string>
     <string name="label_weight_unit">Peso (kg)</string>
     <string name="label_glucose_unit">Glucosa</string>
     <string name="label_pressure_unit">Presión</string>
@@ -495,4 +476,52 @@
     <string name="navigating_to_appointments">Navegando a tus turnos</string>
     <string name="navigating_to_profile">Abriendo tu perfil</string>
     <string name="navigating_to_stats">Mostrando tus estadísticas de salud</string>
+    <string name="label_premium_services">SERVICIOS ELITE</string>
+    <string name="label_quick_schedule">Agendar</string>
+    <string name="label_view_history">Ver Historial</string>
+    <string name="label_new_appointment_short">Nueva Cita</string>
+    <string name="title_our_specialists">Nuestros\nEspecialistas</string>
+    <string name="title_ai_assistant">Asistente IA</string>
+    <string name="subtitle_ai_assistant">Tu consultoría de salud personalizada</string>
+    <string name="title_my_medication_elite">Mi Medicación</string>
+    <string name="subtitle_my_medication">Gestiona tus dosis y recordatorios</string>
+    <string name="label_new_medication">NUEVA MEDICACIÓN</string>
+    <string name="btn_scan_ia">ESCANEAR CON IA</string>
+    <string name="title_app_settings">Ajustes de App</string>
+    <string name="subtitle_app_settings">Personaliza tu experiencia Elite</string>
+
+    <!-- Agregados para revisión exhaustiva -->
+    <string name="title_new_medical_study">Nuevo Estudio Médico</string>
+    <string name="label_attach_photo_doc">Adjuntar Foto/Documento</string>
+    <string name="msg_analyzing_health">Analizando tu salud...</string>
+    <string name="msg_chat_help_prompt">Hola, ¿en qué puedo ayudarte hoy?</string>
+    <string name="label_find_care">Encuentra el cuidado que necesitas</string>
+    <string name="title_medical_vault">Bóveda Médica</string>
+    <string name="subtitle_medical_vault">Tus estudios y resultados seguros</string>
+    <string name="label_from_filter">Desde</string>
+    <string name="label_to_filter">Hasta</string>
+    <string name="msg_no_studies_saved">Sin estudios guardados</string>
+    <string name="label_vitals">Signos Vitales</string>
+    <string name="label_normal_status">Estado: Normal</string>
+    <string name="label_all_ok">Todo en orden.</string>
+    <string name="label_patient_access">ACCESO A PACIENTES</string>
+    <string name="label_current_treatment">Tu Tratamiento Actual</string>
+    <string name="label_biometric_security">Seguridad Biométrica</string>
+    <string name="label_hydration_reminders_settings">Recordatorios de Hidratación</string>
+    <string name="label_consultation_data">DATOS DE LA CONSULTA</string>
+    <string name="label_availability_disclaimer">Sujeto a disponibilidad del consultorio</string>
+    <string name="label_quick_actions_caps">ACCIONES RÁPIDAS</string>
+    <string name="label_calendar">Calendario</string>
+    <string name="label_location">Ubicación</string>
+    <string name="label_reminder">Recordatorio</string>
+    <string name="btn_reschedule_caps">REAGENDAR CITA</string>
+    <string name="btn_back_home_caps">VOLVER AL INICIO</string>
+    <string name="btn_cancel_this_appointment">CANCELAR ESTA CITA</string>
+    <string name="label_my_appointments_short">Mis Turnos</string>
+    <string name="label_manage_consult_appointments">Gestiona y consulta tus citas médicas</string>
+    <string name="label_filter_pending">Pendientes</string>
+    <string name="label_filter_completed">Completados</string>
+    <string name="label_filter_cancelled">Cancelados</string>
+    <string name="label_loading_profile">Cargando...</string>
+    <string name="label_contact_info">Información de Contacto</string>
 </resources>

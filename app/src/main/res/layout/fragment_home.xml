@@ -80,12 +80,14 @@
                         android:layout_height="80dp"
                         android:layout_marginTop="48dp"
                         app:cardCornerRadius="28dp"
-                        app:cardElevation="10dp"
+                        app:cardElevation="12dp"
                         app:strokeColor="@color/white"
                         app:strokeWidth="3dp"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent">
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:stateListAnimator="@animator/scale_button_press">
+
                         <ImageView
                             android:id="@+id/ivUserAvatar"
                             android:layout_width="match_parent"
@@ -145,11 +147,12 @@
                             android:id="@+id/cpHealthScore"
                             android:layout_width="22dp"
                             android:layout_height="22dp"
-                            app:indicatorSize="22dp"
-                            app:trackThickness="3.5dp"
+                            app:indicatorSize="24dp"
+                            app:trackThickness="4dp"
                             app:indicatorColor="@color/success"
                             app:trackColor="#33FFFFFF"
                             android:progress="75"/>
+
 
                         <TextView
                             android:id="@+id/tvHealthScore"
@@ -206,12 +209,13 @@
                                 android:id="@+id/tvNextAppointLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="PRÓXIMA CITA"
+                                android:text="@string/title_next_appointment"
                                 android:textColor="@color/primary"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif-black"
                                 android:letterSpacing="0.15"
                                 android:textAlignment="center" />
+
 
                             <com.google.android.material.card.MaterialCardView
                                 android:id="@+id/dateBadgeHome"
@@ -452,10 +456,11 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Signos Vitales"
+                                android:text="@string/label_vitals"
                                 android:textColor="@color/text_primary"
                                 android:fontFamily="sans-serif-black"
                                 android:textSize="17sp" />
+
                             <ImageView
                                 android:id="@+id/btnQuickSymptom"
                                 android:layout_width="36dp"
@@ -491,7 +496,7 @@
                                     android:id="@+id/tvHealthStatus"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Estado: Normal"
+                                    android:text="@string/label_normal_status"
                                     android:fontFamily="sans-serif-black"
                                     android:textColor="@color/text_primary"
                                     android:textSize="14sp" />
@@ -499,9 +504,10 @@
                                     android:id="@+id/tvHealthStatusMsg"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Todo en orden."
+                                    android:text="@string/label_all_ok"
                                     android:textSize="12sp"
                                     android:textColor="@color/text_secondary" />
+
                             </LinearLayout>
                         </LinearLayout>
 
@@ -537,11 +543,12 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="PESO"
+                                        android:text="@string/label_weight_unit"
                                         android:textSize="9sp"
                                         android:textColor="@color/text_tertiary"
                                         android:fontFamily="sans-serif-black"
                                         android:letterSpacing="0.1"/>
+
                                 </LinearLayout>
                             </com.google.android.material.card.MaterialCardView>
 
@@ -570,11 +577,12 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="GLUCOSA"
+                                        android:text="@string/label_glucose_unit"
                                         android:textSize="9sp"
                                         android:textColor="@color/text_tertiary"
                                         android:fontFamily="sans-serif-black"
                                         android:letterSpacing="0.1"/>
+
                                 </LinearLayout>
                             </com.google.android.material.card.MaterialCardView>
 
@@ -603,11 +611,12 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="PRESIÓN"
+                                        android:text="@string/label_blood_pressure"
                                         android:textSize="9sp"
                                         android:textColor="@color/text_tertiary"
                                         android:fontFamily="sans-serif-black"
                                         android:letterSpacing="0.1"/>
+
                                 </LinearLayout>
                             </com.google.android.material.card.MaterialCardView>
                         </LinearLayout>

@@ -57,10 +57,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Cargando..."
+                    android:text="@string/label_loading_profile"
                     android:textColor="@color/white"
                     android:textSize="@dimen/text_size_headline"
                     android:textStyle="bold" />
+
 
                 <TextView
                     android:id="@+id/tvProfileEmail"
@@ -116,10 +117,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Información de Contacto"
+                        android:text="@string/label_contact_info"
                         android:textColor="@color/text_primary"
                         android:textSize="17sp"
                         android:fontFamily="sans-serif-black" />
+
 
 
                     <LinearLayout
@@ -177,7 +179,7 @@
                     android:layout_height="110dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="6dp"
-                    android:text="Estadísticas"
+                    android:text="@string/title_health_stats"
                     app:cornerRadius="20dp"
                     app:icon="@drawable/ic_specialty_cardiology"
                     app:iconGravity="top"
@@ -190,11 +192,12 @@
                     android:layout_height="110dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="6dp"
-                    android:text="Logros"
+                    android:text="@string/title_achievements"
                     app:cornerRadius="20dp"
                     app:icon="@android:drawable/btn_star_big_on"
                     app:iconGravity="top"
                     app:iconSize="32dp" />
+
             </GridLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -203,10 +206,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="24dp"
-                android:text="CONFIGURACIÓN"
+                android:text="@string/menu_settings"
                 android:textColor="@color/text_tertiary"
                 app:icon="@drawable/ic_settings"
                 app:iconTint="@color/text_tertiary" />
+
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

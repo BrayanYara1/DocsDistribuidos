@@ -355,7 +355,8 @@ class SolicitarTurnoFragment : Fragment() {
             else -> {
                 binding.btnConfirmarTurno.isEnabled = isFormFilled
                 binding.btnConfirmarTurno.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.primary))
-                binding.btnConfirmarTurno.text = if (isFormFilled) "VERIFICANDO..." else getString(R.string.btn_confirm_appointment)
+                binding.btnConfirmarTurno.text = if (isFormFilled) getString(R.string.btn_processing) else getString(R.string.btn_confirm_appointment)
+
             }
         }
         binding.btnConfirmarTurno.alpha = if (binding.btnConfirmarTurno.isEnabled) 1.0f else 0.6f

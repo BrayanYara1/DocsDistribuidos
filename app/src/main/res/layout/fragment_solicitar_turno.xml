@@ -46,7 +46,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Agendar Cita"
+                        android:text="@string/title_request_appointment"
                         android:textColor="@color/white"
                         android:textSize="32sp"
                         android:textStyle="bold"
@@ -55,9 +55,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Reserva tu espacio médico en segundos"
+                        android:text="@string/subtitle_solicitar_turno"
                         android:textColor="#D9FFFFFF"
                         android:textSize="15sp" />
+
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -81,11 +82,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="24dp"
-                        android:text="DATOS DE LA CONSULTA"
+                        android:text="@string/label_consultation_data"
                         android:textColor="@color/text_tertiary"
                         android:textSize="11sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.15" />
+
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPacienteNombre"
@@ -165,7 +167,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
                         android:layout_marginTop="32dp"
-                        android:text="CONFIRMAR CITA"
+                        android:text="@string/btn_confirm_appointment"
                         android:textStyle="bold"
                         app:cornerRadius="18dp"
                         app:icon="@drawable/ic_clock"
@@ -176,9 +178,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:gravity="center"
-                        android:text="Sujeto a disponibilidad del consultorio"
+                        android:text="@string/label_availability_disclaimer"
                         android:textColor="@color/text_tertiary"
                         android:textSize="11sp" />
+
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

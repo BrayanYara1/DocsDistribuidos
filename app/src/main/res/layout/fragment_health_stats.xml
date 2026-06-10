@@ -69,8 +69,9 @@
                             android:id="@+id/tvBmiStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Calculando..."
+                            android:text="@string/label_calculating"
                             android:textStyle="bold"/>
+
 
                         <TextView
                             android:id="@+id/btnUpdateHeight"
@@ -230,11 +231,12 @@
                         android:id="@+id/tvAdherenceStatus"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="85%"
+                        android:text="--"
                         android:textColor="@color/success"
                         android:textStyle="bold"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <com.github.mikephil.charting.charts.PieChart

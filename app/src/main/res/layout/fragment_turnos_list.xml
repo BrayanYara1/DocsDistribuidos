@@ -48,7 +48,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mis Turnos"
+                    android:text="@string/label_my_appointments_short"
                     android:textColor="@color/white"
                     android:textSize="28sp"
                     android:fontFamily="sans-serif-black"
@@ -59,11 +59,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Gestiona y consulta tus citas médicas"
+                    android:text="@string/label_manage_consult_appointments"
                     android:textColor="#CCFFFFFF"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium"
                     android:textAlignment="center" />
+
             </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -110,7 +111,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:text="Todos"
+                    android:text="@string/filter_all"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-black"
                     app:chipCornerRadius="10dp"
@@ -121,7 +122,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:text="Pendientes"
+                    android:text="@string/label_filter_pending"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-black"
                     app:chipCornerRadius="10dp" />
@@ -131,7 +132,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:text="Completados"
+                    android:text="@string/label_filter_completed"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-black"
                     app:chipCornerRadius="10dp" />
@@ -141,10 +142,11 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
-                    android:text="Cancelados"
+                    android:text="@string/label_filter_cancelled"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-black"
                     app:chipCornerRadius="10dp" />
+
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
     </com.google.android.material.appbar.AppBarLayout>
@@ -199,7 +201,7 @@
         android:layout_height="56dp"
         android:layout_margin="20dp"
         android:layout_gravity="bottom|end"
-        android:text="AGENDAR CITA"
+        android:text="@string/btn_schedule_appointment"
         android:textColor="@color/white"
         android:fontFamily="sans-serif-black"
         android:textSize="13sp"
@@ -208,5 +210,6 @@
         app:backgroundTint="@color/primary"
         app:elevation="8dp"
         app:cornerRadius="16dp" />
+
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

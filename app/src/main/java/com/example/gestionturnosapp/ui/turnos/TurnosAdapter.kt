@@ -118,9 +118,10 @@ class TurnosAdapter(
                         tvItemMesCorta.text = monthFormat.format(date).uppercase()
                     }
                 } catch (e: Exception) {
-                    tvItemDiaMes.text = "??"
-                    tvItemMesCorta.text = "ERR"
+                    tvItemDiaMes.text = "--"
+                    tvItemMesCorta.text = "---"
                 }
+
                 
                 // Estados con estilo Premium (Soft Colors)
                 val (statusLabel, bgColor, textColor, iconTint) = when(turno.estado.lowercase()) {

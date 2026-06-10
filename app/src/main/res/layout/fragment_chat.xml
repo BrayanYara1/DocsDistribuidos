@@ -83,7 +83,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
         android:layout_marginBottom="8dp"
-        android:text="Analizando tu salud..."
+        android:text="@string/msg_analyzing_health"
         android:textColor="@color/primary"
         android:textSize="12sp"
         android:textStyle="italic"
@@ -91,6 +91,7 @@
         app:layout_constraintBottom_toTopOf="@id/cardInput"
         app:layout_constraintStart_toStartOf="parent"
         tools:visibility="visible" />
+
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardInput"
@@ -173,10 +174,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Hola, ¿en qué puedo ayudarte hoy?"
+            android:text="@string/msg_chat_help_prompt"
             android:textAlignment="center"
             android:textColor="@color/text_tertiary"
             android:textSize="16sp" />
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

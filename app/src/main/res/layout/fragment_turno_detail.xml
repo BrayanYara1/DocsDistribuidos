@@ -168,11 +168,12 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="FECHA Y HORA"
+                            android:text="@string/label_date_time"
                             android:textColor="@color/text_tertiary"
                             android:textSize="11sp"
                             android:fontFamily="sans-serif-black"
                             android:letterSpacing="0.15" />
+
                         <TextView
                             android:id="@+id/tvDetailFechaHora"
                             android:layout_width="wrap_content"
@@ -194,11 +195,12 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="DOCTOR"
+                            android:text="@string/label_assigned_doctor"
                             android:textColor="@color/text_tertiary"
                             android:textSize="11sp"
                             android:fontFamily="sans-serif-black"
                             android:letterSpacing="0.15" />
+
                         <TextView
                             android:id="@+id/tvDetailDoctor"
                             android:layout_width="wrap_content"
@@ -219,11 +221,12 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="MOTIVO DE CONSULTA"
+                            android:text="@string/label_reason"
                             android:textColor="@color/text_tertiary"
                             android:textSize="11sp"
                             android:fontFamily="sans-serif-black"
                             android:letterSpacing="0.15" />
+
                         <TextView
                             android:id="@+id/tvDetailMotivo"
                             android:layout_width="wrap_content"
@@ -245,11 +248,12 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="40dp"
                 android:layout_marginBottom="20dp"
-                android:text="ACCIONES RÁPIDAS"
+                android:text="@string/label_quick_actions_caps"
                 android:textColor="@color/text_tertiary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="0.2" />
+
 
             <GridLayout
                 android:layout_width="match_parent"
@@ -264,7 +268,7 @@
                     android:layout_height="84dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="10dp"
-                    android:text="Calendario"
+                    android:text="@string/label_calendar"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-black"
                     app:cornerRadius="26dp"
@@ -280,7 +284,7 @@
                     android:layout_height="84dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="10dp"
-                    android:text="Compartir"
+                    android:text="@string/dash_share"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-black"
                     app:cornerRadius="26dp"
@@ -296,7 +300,7 @@
                     android:layout_height="84dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="10dp"
-                    android:text="Ubicación"
+                    android:text="@string/label_location"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-black"
                     app:cornerRadius="26dp"
@@ -312,7 +316,7 @@
                     android:layout_height="84dp"
                     android:layout_columnWeight="1"
                     android:layout_margin="10dp"
-                    android:text="Recordatorio"
+                    android:text="@string/label_reminder"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-black"
                     app:cornerRadius="26dp"
@@ -320,6 +324,7 @@
                     app:iconGravity="top"
                     app:iconPadding="6dp"
                     app:iconSize="24dp" />
+
             </GridLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -327,7 +332,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="72dp"
                 android:layout_marginBottom="16dp"
-                android:text="REAGENDAR CITA"
+                android:text="@string/btn_reschedule_caps"
                 android:fontFamily="sans-serif-black"
                 android:textSize="16sp"
                 android:visibility="gone"
@@ -341,12 +346,11 @@
                 android:id="@+id/btnVolver"
                 android:layout_width="match_parent"
                 android:layout_height="72dp"
-                android:text="VOLVER AL INICIO"
+                android:text="@string/btn_back_home_caps"
                 android:fontFamily="sans-serif-black"
                 android:textSize="16sp"
                 android:stateListAnimator="@animator/scale_button_press"
                 app:cornerRadius="24dp" />
-
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelarTurno"
@@ -354,11 +358,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginTop="16dp"
-                android:text="CANCELAR ESTA CITA"
+                android:text="@string/btn_cancel_this_appointment"
                 android:textColor="@color/error"
                 android:fontFamily="sans-serif-black"
                 app:icon="@drawable/ic_delete"
                 app:iconTint="@color/error" />
+
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
