@@ -14,7 +14,7 @@
     <!-- 2. Círculo Decorativo Superior Derecha (Sutil) -->
     <item android:top="-150dp" android:right="-100dp">
         <shape android:shape="oval">
-            <solid android:color="#080056B3" /> <!-- Azul primario con 3% opacidad -->
+            <solid android:color="#150056B3" /> <!-- Aumentado a ~8% opacidad -->
             <size android:width="400dp" android:height="400dp" />
         </shape>
     </item>
@@ -22,7 +22,7 @@
     <!-- 3. Círculo Decorativo Inferior Izquierda (Sutil) -->
     <item android:bottom="-150dp" android:left="-100dp">
         <shape android:shape="oval">
-            <solid android:color="#086F42C1" /> <!-- Púrpura con 3% opacidad -->
+            <solid android:color="#156F42C1" /> <!-- Aumentado a ~8% opacidad -->
             <size android:width="350dp" android:height="350dp" />
         </shape>
     </item>
