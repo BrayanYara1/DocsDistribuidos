@@ -17,110 +17,150 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:padding="16dp">
 
-        <!-- Specialty Indicator Strip -->
-        <View
-            android:id="@+id/indicatorSpecialty"
-            android:layout_width="4dp"
-            android:layout_height="0dp"
-            android:background="@color/primary"
-            android:layout_marginVertical="8dp"
+        <!-- Left Accent and Date Column -->
+        <LinearLayout
+            android:id="@+id/leftColumn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
-
-        <!-- Date Badge -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/dateContainer"
-            android:layout_width="54dp"
-            android:layout_height="64dp"
-            android:layout_marginStart="12dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/primary_container"
-            app:layout_constraintStart_toEndOf="@id/indicatorSpecialty"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical">
-                <TextView
-                    android:id="@+id/tvItemMesCorta"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/primary"
-                    android:textSize="10sp"
-                    android:fontFamily="sans-serif-black"
-                    android:textAllCaps="true"
-                    tools:text="JUN" />
-                <TextView
-                    android:id="@+id/tvItemDiaMes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/primary"
-                    android:textSize="20sp"
-                    android:fontFamily="sans-serif-black"
-                    android:includeFontPadding="false"
-                    tools:text="24" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <!-- Main Info Block -->
+            <View
+                android:id="@+id/indicatorSpecialty"
+                android:layout_width="4dp"
+                android:layout_height="24dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_circle_soft"
+                android:backgroundTint="@color/primary" />
+
+            <!-- Date Badge -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/dateContainer"
+                android:layout_width="56dp"
+                android:layout_height="64dp"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/primary_container">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvItemMesCorta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/primary"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-black"
+                        android:textAllCaps="true"
+                        tools:text="JUN" />
+                    <TextView
+                        android:id="@+id/tvItemDiaMes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/primary"
+                        android:textSize="22sp"
+                        android:fontFamily="sans-serif-black"
+                        android:includeFontPadding="false"
+                        tools:text="24" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- Main Info Content -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="8dp"
             android:orientation="vertical"
-            android:layout_marginHorizontal="16dp"
-            app:layout_constraintStart_toEndOf="@id/dateContainer"
             app:layout_constraintEnd_toStartOf="@id/btnDeleteItem"
+            app:layout_constraintStart_toEndOf="@id/leftColumn"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/tvItemEspecialidad"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@color/text_primary"
-                android:fontFamily="sans-serif-black"
-                tools:text="Cardiología" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivSpecialtyIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="6dp"
+                    android:src="@drawable/ic_specialty_cardiology"
+                    app:tint="@color/primary" />
+
+                <TextView
+                    android:id="@+id/tvItemEspecialidad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    tools:text="Cardiología" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvItemNombre"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="13sp"
-                android:textColor="@color/text_secondary"
+                android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-medium"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
                 tools:text="Paciente: Brahiam Yara" />
 
-            <TextView
-                android:id="@+id/tvItemDoctor"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@color/text_tertiary"
-                android:fontFamily="sans-serif-medium"
-                tools:text="Dr. Mateo Martínez" />
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/ic_nav_profile"
+                    app:tint="@color/text_tertiary" />
+
+                <TextView
+                    android:id="@+id/tvItemDoctor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="12sp"
+                    tools:text="Dr. Mateo Martínez" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvItemMotivo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textSize="11sp"
-                android:textColor="@color/text_tertiary"
-                android:maxLines="1"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
-                tools:text="Motivo: Consulta general" />
+                android:fontFamily="sans-serif"
+                android:maxLines="1"
+                android:textColor="@color/text_tertiary"
+                android:textSize="12sp"
+                android:textStyle="italic"
+                tools:text="Motivo: Consulta general de control anual" />
 
+            <!-- Bottom Row: Time and Status -->
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -128,12 +168,13 @@
                     android:id="@+id/tvItemHora"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/primary"
-                    android:textSize="11sp"
+                    android:background="@drawable/bg_glass_pill"
+                    android:backgroundTint="@color/primary_container"
                     android:fontFamily="sans-serif-black"
-                    android:background="@drawable/bg_surface_rounded_soft"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
                     tools:text="10:30 AM" />
 
                 <TextView
@@ -141,26 +182,27 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:textSize="10sp"
+                    android:background="@drawable/bg_glass_pill"
                     android:fontFamily="sans-serif-black"
-                    android:background="@drawable/bg_surface_rounded_soft"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:textSize="11sp"
                     tools:text="PENDIENTE" />
             </LinearLayout>
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnDeleteItem"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_soft"
+            android:contentDescription="Eliminar"
+            android:padding="10dp"
             android:src="@drawable/ic_delete"
-            app:tint="@color/text_tertiary"
-            android:padding="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:contentDescription="Eliminar" />
+            app:tint="@color/text_tertiary" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
 </com.google.android.material.card.MaterialCardView>

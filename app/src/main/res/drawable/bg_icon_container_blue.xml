@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="@color/primary_container" />
-    <stroke android:width="1dp" android:color="#200056B3" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 1. Borde de brillo sutil -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#100056B3" />
+        </shape>
+    </item>
+
+    <!-- 2. Relleno suave -->
+    <item android:bottom="4dp" android:left="4dp" android:right="4dp" android:top="4dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/primary_container" />
+            <stroke android:width="1dp" android:color="#150056B3" />
+        </shape>
+    </item>
+</layer-list>

@@ -364,7 +364,12 @@
     <string name="btn_pick_contact">CHOOSE FROM CONTACTS</string>
 
     <!-- UI Home and Achievements -->
+    <string name="label_premium_services">ELITE SERVICES</string>
+    <string name="label_quick_schedule">Schedule</string>
+    <string name="label_view_history">View History</string>
+    <string name="label_new_appointment_short">New Appoint.</string>
     <string name="label_health_signs">My Vital Signs</string>
+
     <string name="label_weight_unit">Weight (kg)</string>
     <string name="label_glucose_unit">Glucose</string>
     <string name="label_pressure_unit">Pressure</string>

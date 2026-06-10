@@ -365,7 +365,11 @@
     <string name="btn_pick_contact">ELEGIR DE CONTACTOS</string>
 
     <!-- UI Home y Logros -->
-    <string name="label_health_signs">Mis Signos Vitales</string>
+    <string name="label_premium_services">SERVICIOS ELITE</string>
+    <string name="label_quick_schedule">Agendar</string>
+    <string name="label_view_history">Ver Historial</string>
+    <string name="label_new_appointment_short">Nueva Cita</string>
+
     <string name="label_weight_unit">Peso (kg)</string>
     <string name="label_glucose_unit">Glucosa</string>
     <string name="label_pressure_unit">Presión</string>

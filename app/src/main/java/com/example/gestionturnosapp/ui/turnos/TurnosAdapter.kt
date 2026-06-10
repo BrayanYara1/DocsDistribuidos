@@ -49,39 +49,47 @@ class TurnosAdapter(
         private val isoDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         private val monthFormat = SimpleDateFormat("MMM", Locale.getDefault())
 
-        private fun translateSpecialty(specialty: String?): String {
+        private fun getSpecialtyInfo(specialty: String?): Pair<String, Int> {
             val context = binding.root.context
-            if (specialty == null) return context.getString(R.string.label_default_specialty)
-            
-            return when (specialty.lowercase()) {
+            val name = when (specialty?.lowercase()) {
                 "cardiología", "cardiology" -> context.getString(R.string.name_cardiology)
                 "pediatría", "pediatrics" -> context.getString(R.string.name_pediatrics)
                 "traumatología", "traumatology" -> context.getString(R.string.name_traumatology)
                 "dermatología", "dermatology" -> context.getString(R.string.name_dermatology)
                 "neurología", "neurology" -> context.getString(R.string.name_neurology)
-                "general" -> context.getString(R.string.label_default_specialty)
-                else -> specialty
+                else -> specialty ?: context.getString(R.string.label_default_specialty)
             }
+            
+            val icon = when (specialty?.lowercase()) {
+                "cardiología", "cardiology" -> R.drawable.ic_specialty_cardiology
+                "pediatría", "pediatrics" -> R.drawable.ic_specialty_pediatrics
+                "traumatología", "traumatology" -> R.drawable.ic_specialty_traumatology
+                "dermatología", "dermatology" -> R.drawable.ic_specialty_dermatology
+                "neurología", "neurology" -> R.drawable.ic_specialty_neurology
+                else -> R.drawable.ic_nav_calendar
+            }
+            
+            return Pair(name, icon)
         }
 
         private fun translateDoctor(doctor: String?): String {
             val context = binding.root.context
-            if (doctor == null || doctor.lowercase().contains("asignado") || doctor.lowercase().contains("assigned")) {
+            if (doctor.isNullOrBlank() || doctor.lowercase().contains("asignado") || doctor.lowercase().contains("assigned")) {
                 return context.getString(R.string.label_assigned_doctor)
             }
-            return doctor
+            return if (!doctor.startsWith("Dr.") && !doctor.startsWith("Dra.")) "Dr. $doctor" else doctor
         }
 
         private fun translateMotivo(motivo: String?): String {
             val context = binding.root.context
             if (motivo == null) return ""
             
-            // Detectar y traducir el prefijo "Motivo de consulta: " o "Reason for consultation: "
             val prefixes = listOf("Motivo de consulta: ", "Reason for consultation: ")
             for (prefix in prefixes) {
                 if (motivo.startsWith(prefix)) {
                     val content = motivo.substring(prefix.length)
-                    return context.getString(R.string.reason_consultation_for, translateSpecialty(content))
+                    val (translatedName, _) = getSpecialtyInfo(content)
+                    return context.getString(R.string.reason_consultation_for, translatedName)
                 }
             }
             return motivo
@@ -89,7 +97,10 @@ class TurnosAdapter(
 
         fun bind(turno: Turno) {
             binding.apply {
-                tvItemEspecialidad.text = translateSpecialty(turno.especialidad)
+                val (specName, specIcon) = getSpecialtyInfo(turno.especialidad)
+                tvItemEspecialidad.text = specName
+                ivSpecialtyIcon.setImageResource(specIcon)
+                
                 tvItemDoctor.text = translateDoctor(turno.doctor)
                 tvItemMotivo.text = translateMotivo(turno.motivo)
                 tvItemNombre.text = turno.pacienteNombre
@@ -97,7 +108,7 @@ class TurnosAdapter(
                 // Formatear Hora
                 tvItemHora.text = DateUtils.formatDisplayTime(turno.hora)
 
-                // Formatear Fecha para el Icono de Calendario
+                // Formatear Fecha
                 try {
                     val date = isoDateFormat.parse(turno.fecha)
                     if (date != null) {
@@ -111,44 +122,48 @@ class TurnosAdapter(
                     tvItemMesCorta.text = "ERR"
                 }
                 
-                // Configurar estado visualmente con Material 3 Premium
-                val (statusLabel, bgColor, textColor) = when(turno.estado.lowercase()) {
-                    "completado", "completed" -> Triple(
+                // Estados con estilo Premium (Soft Colors)
+                val (statusLabel, bgColor, textColor, iconTint) = when(turno.estado.lowercase()) {
+                    "completado", "completed" -> Quadruple(
                         root.context.getString(R.string.status_completed).uppercase(),
                         ContextCompat.getColor(root.context, R.color.status_completed_bg),
-                        ContextCompat.getColor(root.context, R.color.status_completed_text)
+                        ContextCompat.getColor(root.context, R.color.status_completed_text),
+                        ContextCompat.getColor(root.context, R.color.success)
                     )
-                    "cancelado", "cancelled" -> Triple(
+                    "cancelado", "cancelled" -> Quadruple(
                         root.context.getString(R.string.status_cancelled).uppercase(),
                         ContextCompat.getColor(root.context, R.color.status_cancelled_bg),
-                        ContextCompat.getColor(root.context, R.color.status_cancelled_text)
+                        ContextCompat.getColor(root.context, R.color.status_cancelled_text),
+                        ContextCompat.getColor(root.context, R.color.error)
                     )
-                    else -> Triple(
+                    else -> Quadruple(
                         root.context.getString(R.string.status_pending).uppercase(),
                         ContextCompat.getColor(root.context, R.color.status_pending_bg),
-                        ContextCompat.getColor(root.context, R.color.status_pending_text)
+                        ContextCompat.getColor(root.context, R.color.status_pending_text),
+                        ContextCompat.getColor(root.context, R.color.primary)
                     )
                 }
                 
                 tvItemStatus.text = statusLabel
                 tvItemStatus.backgroundTintList = ColorStateList.valueOf(bgColor)
                 tvItemStatus.setTextColor(textColor)
+                ivSpecialtyIcon.imageTintList = ColorStateList.valueOf(iconTint)
                 
-                // Color dinámico para la tira lateral
-                indicatorSpecialty.backgroundTintList = ColorStateList.valueOf(
-                    if (turno.estado.lowercase().contains("canc")) 
-                        ContextCompat.getColor(root.context, R.color.text_tertiary)
-                    else 
-                        ContextCompat.getColor(root.context, R.color.primary)
-                )
+                // Indicador lateral sutil
+                indicatorSpecialty.backgroundTintList = ColorStateList.valueOf(iconTint)
 
-                // Refinamiento para Cancelados: Opacidad y deshabilitación visual
+                // Efectos para cancelados
                 val isCancelled = turno.estado.lowercase().contains("canc")
-                root.alpha = if (isCancelled) 0.65f else 1.0f
+                root.alpha = if (isCancelled) 0.6f else 1.0f
                 btnDeleteItem.isVisible = !isCancelled
+                root.cardElevation = if (isCancelled) 0f else 6f
                 
-                // Si está cancelado, quitar la elevación para un efecto "flat"
-                root.cardElevation = if (isCancelled) 0f else 4f
+                // Stroke dinámico para resaltar
+                root.strokeColor = if (isCancelled) 
+                    ContextCompat.getColor(root.context, R.color.outline)
+                else 
+                    iconTint
+                root.strokeWidth = if (isCancelled) 1 else 2
 
                 root.transitionName = "card_${turno.id}"
                 tvItemNombre.transitionName = "name_${turno.id}"
@@ -164,7 +179,16 @@ class TurnosAdapter(
                 }
             }
         }
+        
+        // Helper class for 4 values
+        private data class Quadruple<out A, out B, out C, out D>(
+            val first: A,
+            val second: B,
+            val third: C,
+            val fourth: D
+        )
     }
+
 
     class TurnoDiffCallback : DiffUtil.ItemCallback<Turno>() {
         override fun areItemsTheSame(oldItem: Turno, newItem: Turno): Boolean = oldItem.id == newItem.id
