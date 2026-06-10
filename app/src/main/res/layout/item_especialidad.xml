@@ -42,17 +42,21 @@
 
         <TextView
             android:id="@+id/tvEspecialidadNombre"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:fontFamily="sans-serif-black"
             android:textAlignment="center"
+            android:maxLines="1"
+            android:ellipsize="end"
             app:layout_constraintTop_toBottomOf="@id/iconBg"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            tools:text="Cardiología" />
+            tools:text="Traumatología" />
+
+
 
         <TextView
             android:id="@+id/tvEspecialidadDesc"

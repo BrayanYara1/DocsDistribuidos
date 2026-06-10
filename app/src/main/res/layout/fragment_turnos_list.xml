@@ -74,10 +74,11 @@
             android:layout_marginHorizontal="24dp"
             android:layout_marginTop="-50dp"
             android:layout_marginBottom="12dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="8dp"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="10dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/outline">
+
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
@@ -159,10 +160,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="100dp"
+            android:paddingBottom="120dp"
             android:paddingTop="8dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:listitem="@layout/item_turno" />
+
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.facebook.shimmer.ShimmerFrameLayout
