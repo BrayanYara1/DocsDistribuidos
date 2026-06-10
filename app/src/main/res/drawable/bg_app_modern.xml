@@ -1,46 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 1. Fondo con Gradiente Base -->
+    <!-- 1. Fondo con Gradiente Base muy sutil y limpio -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="315"
-                android:startColor="#F0F9FF"
+                android:startColor="#F8FAFC"
                 android:centerColor="#FFFFFF"
-                android:endColor="#F5F3FF"
+                android:endColor="#F1F5F9"
                 android:type="linear" />
         </shape>
     </item>
 
-    <!-- 2. Círculo Decorativo Superior Derecha (Vibrante) -->
-    <item android:top="-120dp" android:right="-80dp">
+    <!-- 2. Círculo Decorativo Superior Derecha (Sutil y difuminado) -->
+    <item android:top="-180dp" android:right="-120dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="350dp"
+                android:startColor="#120056B3"
+                android:endColor="#000056B3" />
+            <size android:width="500dp" android:height="500dp" />
+        </shape>
+    </item>
+
+    <!-- 3. Círculo Decorativo Inferior Izquierda (Sutil y difuminado) -->
+    <item android:bottom="-180dp" android:left="-120dp">
         <shape android:shape="oval">
             <gradient
                 android:type="radial"
                 android:gradientRadius="300dp"
-                android:startColor="#20007BFF"
-                android:endColor="#00007BFF" />
+                android:startColor="#086F42C1"
+                android:endColor="#006F42C1" />
             <size android:width="450dp" android:height="450dp" />
         </shape>
-    </item>
-
-    <!-- 3. Círculo Decorativo Inferior Izquierda (Vibrante) -->
-    <item android:bottom="-120dp" android:left="-80dp">
-        <shape android:shape="oval">
-            <gradient
-                android:type="radial"
-                android:gradientRadius="250dp"
-                android:startColor="#156F42C1"
-                android:endColor="#006F42C1" />
-            <size android:width="400dp" android:height="400dp" />
-        </shape>
-    </item>
-
-    <!-- 4. Sutil textura de puntos (Opcional para 'Primer Nivel') -->
-    <item android:alpha="0.05">
-        <bitmap
-            android:src="@android:drawable/presence_online"
-            android:tileMode="repeat"
-            android:tint="@color/primary" />
     </item>
 </layer-list>
