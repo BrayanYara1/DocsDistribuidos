@@ -10,7 +10,8 @@
     <color name="on_secondary">#FFFFFF</color>
 
     <!-- Fondos Sólidos para evitar "remontados" -->
-    <color name="background">#F4F7F6</color> <!-- Gris muy claro médico -->
+    <color name="background">#F8FAFC</color> <!-- Light Slate 50 -->
+    <color name="background_end">#EFF6FF</color> <!-- Blue 50 -->
     <color name="surface">#FFFFFF</color>
     <color name="on_background">#212529</color>
     <color name="on_surface">#212529</color>
