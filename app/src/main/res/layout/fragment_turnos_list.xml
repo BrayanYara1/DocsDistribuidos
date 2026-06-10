@@ -37,21 +37,30 @@
                 android:paddingTop="32dp"
                 app:layout_constraintTop_toTopOf="parent">
 
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="8dp"
+                    android:src="@drawable/ic_nav_calendar"
+                    app:tint="#40FFFFFF"
+                    android:contentDescription="@null" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Mis Turnos"
                     android:textColor="@color/white"
-                    android:textSize="26sp"
+                    android:textSize="28sp"
                     android:fontFamily="sans-serif-black"
-                    android:textAlignment="center" />
+                    android:textAlignment="center"
+                    android:letterSpacing="-0.02" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Gestiona y consulta tus citas médicas"
-                    android:textColor="#E6FFFFFF"
+                    android:textColor="#CCFFFFFF"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-medium"
                     android:textAlignment="center" />

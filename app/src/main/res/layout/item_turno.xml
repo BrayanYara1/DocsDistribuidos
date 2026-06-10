@@ -14,17 +14,29 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="12dp">
+
+        <!-- Specialty Indicator Strip -->
+        <View
+            android:id="@+id/indicatorSpecialty"
+            android:layout_width="4dp"
+            android:layout_height="0dp"
+            android:background="@color/primary"
+            android:layout_marginVertical="8dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <!-- Date Badge -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/dateContainer"
             android:layout_width="54dp"
             android:layout_height="64dp"
-            app:cardCornerRadius="14dp"
+            android:layout_marginStart="12dp"
+            app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/primary_container"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/indicatorSpecialty"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
             <LinearLayout
@@ -68,46 +80,24 @@
                 android:id="@+id/tvItemEspecialidad"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="17sp"
+                android:textSize="16sp"
                 android:textColor="@color/text_primary"
                 android:fontFamily="sans-serif-black"
                 tools:text="Cardiología" />
-
-            <!-- Recovered: Patient Name -->
-            <TextView
-                android:id="@+id/tvItemNombre"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="13sp"
-                android:textColor="@color/text_secondary"
-                android:fontFamily="sans-serif-medium"
-                tools:text="Paciente: Brahiam Yara" />
 
             <TextView
                 android:id="@+id/tvItemDoctor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@color/text_tertiary"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
                 android:fontFamily="sans-serif-medium"
                 tools:text="Dr. Mateo Martínez" />
-
-            <!-- Recovered: Reason -->
-            <TextView
-                android:id="@+id/tvItemMotivo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textSize="11sp"
-                android:textColor="@color/text_tertiary"
-                android:maxLines="1"
-                android:ellipsize="end"
-                tools:text="Motivo: Chequeo general" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -119,39 +109,54 @@
                     android:textSize="11sp"
                     android:fontFamily="sans-serif-black"
                     android:background="@drawable/bg_surface_rounded_soft"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="3dp"
-                    tools:text="03:00 a. m." />
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    tools:text="10:30 AM" />
 
-                <com.google.android.material.chip.Chip
+                <TextView
                     android:id="@+id/tvItemStatus"
-                    style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
-                    android:layout_height="22dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:textSize="9sp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:textSize="10sp"
                     android:fontFamily="sans-serif-black"
-                    app:chipCornerRadius="6dp"
-                    app:chipStrokeWidth="0dp"
-                    tools:text="PENDIENTE" />
+                    android:background="@drawable/bg_surface_rounded_soft"
+                    tools:text="PENDIENTE"
+                    tools:backgroundTint="@color/status_pending_bg"
+                    tools:textColor="@color/status_pending_text" />
             </LinearLayout>
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnDeleteItem"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
             app:tint="@color/text_tertiary"
-            android:alpha="0.3"
+            android:padding="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             android:contentDescription="Eliminar" />
 
         <!-- Hidden compatibility views -->
-        <View android:id="@+id/indicatorSpecialty" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        <View
+            android:id="@+id/tvItemNombre"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+        <View
+            android:id="@+id/tvItemMotivo"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -131,17 +131,16 @@ class TurnosAdapter(
                 }
                 
                 tvItemStatus.text = statusLabel
-                tvItemStatus.chipBackgroundColor = ColorStateList.valueOf(bgColor)
+                tvItemStatus.backgroundTintList = ColorStateList.valueOf(bgColor)
                 tvItemStatus.setTextColor(textColor)
                 
-                // Icono de estado dinámico
-                val statusIcon = when(turno.estado.lowercase()) {
-                    "completado", "completed" -> android.R.drawable.checkbox_on_background
-                    "cancelado", "cancelled" -> R.drawable.ic_delete
-                    else -> android.R.drawable.presence_online
-                }
-                tvItemStatus.setChipIconResource(statusIcon)
-                tvItemStatus.chipIconTint = ColorStateList.valueOf(textColor)
+                // Color dinámico para la tira lateral
+                indicatorSpecialty.backgroundTintList = ColorStateList.valueOf(
+                    if (turno.estado.lowercase().contains("canc")) 
+                        ContextCompat.getColor(root.context, R.color.text_tertiary)
+                    else 
+                        ContextCompat.getColor(root.context, R.color.primary)
+                )
 
                 // Refinamiento para Cancelados: Opacidad y deshabilitación visual
                 val isCancelled = turno.estado.lowercase().contains("canc")
@@ -149,7 +148,7 @@ class TurnosAdapter(
                 btnDeleteItem.isVisible = !isCancelled
                 
                 // Si está cancelado, quitar la elevación para un efecto "flat"
-                root.cardElevation = if (isCancelled) 0f else root.context.resources.getDimension(R.dimen.spacing_tiny)
+                root.cardElevation = if (isCancelled) 0f else 4f
 
                 root.transitionName = "card_${turno.id}"
                 tvItemNombre.transitionName = "name_${turno.id}"
