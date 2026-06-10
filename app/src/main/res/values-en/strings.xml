@@ -522,5 +522,7 @@
     <string name="label_filter_completed">Completed</string>
     <string name="label_filter_cancelled">Cancelled</string>
     <string name="label_loading_profile">Loading...</string>
-    <string name="label_contact_info">Contact Information</string>
+    <string name="label_error_date_short">--</string>
+    <string name="label_error_month_short">---</string>
+
 </resources>

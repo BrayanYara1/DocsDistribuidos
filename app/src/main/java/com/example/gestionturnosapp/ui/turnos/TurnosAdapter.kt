@@ -118,9 +118,10 @@ class TurnosAdapter(
                         tvItemMesCorta.text = monthFormat.format(date).uppercase()
                     }
                 } catch (e: Exception) {
-                    tvItemDiaMes.text = "--"
-                    tvItemMesCorta.text = "---"
+                    tvItemDiaMes.text = root.context.getString(R.string.label_error_date_short)
+                    tvItemMesCorta.text = root.context.getString(R.string.label_error_month_short)
                 }
+
 
                 
                 // Estados con estilo Premium (Soft Colors)

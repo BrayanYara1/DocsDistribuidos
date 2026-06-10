@@ -198,14 +198,16 @@ class SolicitarTurnoFragment : Fragment() {
                 .build()
 
             datePicker.addOnPositiveButtonClickListener { selection ->
-                val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-                calendar.timeInMillis = selection
-                val formattedDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.time)
+                val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                sdf.timeZone = TimeZone.getTimeZone("UTC")
+                val formattedDate = sdf.format(selection)
+                
                 binding.etFecha.setText(formattedDate)
                 viewModel.formFecha.value = formattedDate
                 binding.tilFecha.error = null
                 validarDebounced()
             }
+
             datePicker.show(childFragmentManager, "DATE_PICKER")
         }
 
