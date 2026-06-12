@@ -57,7 +57,7 @@
                         app:elevation="4dp"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        android:contentDescription="EMERGENCIA" />
+                        android:contentDescription="@string/dash_emergencies" />
 
                     <com.google.android.material.floatingactionbutton.FloatingActionButton
                         android:id="@+id/fabVoiceAssistant"
@@ -72,7 +72,7 @@
                         app:elevation="4dp"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        android:contentDescription="Asistente de Voz" />
+                        android:contentDescription="@string/acc_voice_assistant" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardHomeProfile"
@@ -537,7 +537,7 @@
                                         android:id="@+id/tvHomeWeight"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="--"
+                                        android:text="@string/label_error_date_short"
                                         android:textColor="@color/primary"
                                         android:fontFamily="sans-serif-black"
                                         android:textSize="20sp"/>
@@ -571,7 +571,7 @@
                                         android:id="@+id/tvHomeGlucose"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="--"
+                                        android:text="@string/label_error_date_short"
                                         android:textColor="@color/accent"
                                         android:fontFamily="sans-serif-black"
                                         android:textSize="20sp"/>
@@ -605,7 +605,7 @@
                                         android:id="@+id/tvHomePressure"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="--"
+                                        android:text="@string/label_error_date_short"
                                         android:textColor="@color/secondary"
                                         android:fontFamily="sans-serif-black"
                                         android:textSize="20sp"/>

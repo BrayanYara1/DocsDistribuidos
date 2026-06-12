@@ -80,7 +80,7 @@ class TurnosListViewModel @Inject constructor(
                     val uniqueId = "pending_${req.fecha}_${req.hora}_${System.currentTimeMillis()}"
                     Turno(uniqueId, req.nombre, req.fecha, req.hora, req.motivo, getApplication<Application>().getString(R.string.status_pending_offline), req.especialidad, req.doctor)
                 }
-                val combined = (serverList + pending).distinctBy { "${it.fecha}_${it.hora}" }
+                val combined = (serverList + pending).distinctBy { it.id }
                 _uiState.update { it.copy(allTurnos = combined, isLoading = false) }
                 applyFilters()
             } catch (e: Exception) {

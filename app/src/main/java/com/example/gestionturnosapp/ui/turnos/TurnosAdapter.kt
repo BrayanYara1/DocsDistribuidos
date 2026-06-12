@@ -40,7 +40,7 @@ class TurnosAdapter(
                 .alpha(1f)
                 .translationY(0f)
                 .setDuration(400)
-                .setStartDelay(currentPosition * 50L)
+                .setStartDelay((currentPosition % 12) * 50L)
                 .start()
             lastPosition = currentPosition
         }
@@ -71,7 +71,7 @@ class TurnosAdapter(
                     if (date != null) {
                         val cal = Calendar.getInstance()
                         cal.time = date
-                        tvItemDiaMes.text = cal.get(Calendar.DAY_OF_MONTH).toString()
+                        tvItemDiaMes.text = String.format(Locale.getDefault(), "%02d", cal.get(Calendar.DAY_OF_MONTH))
                         tvItemMesCorta.text = getMonthFormat().format(date).uppercase()
                     }
                 } catch (_: Exception) {
@@ -120,14 +120,15 @@ class TurnosAdapter(
 
         private fun getStatusStyle(estado: String): StatusStyle {
             val context = binding.root.context
-            return when (estado.lowercase()) {
-                "completado", "completed" -> StatusStyle(
+            val e = estado.lowercase()
+            return when {
+                e.contains("compl") || e.contains("final") || e.contains("done") -> StatusStyle(
                     context.getString(R.string.status_completed).uppercase(),
                     ContextCompat.getColor(context, R.color.status_completed_bg),
                     ContextCompat.getColor(context, R.color.status_completed_text),
                     ContextCompat.getColor(context, R.color.success)
                 )
-                "cancelado", "cancelled" -> StatusStyle(
+                e.contains("canc") || e.contains("anul") || e.contains("abort") -> StatusStyle(
                     context.getString(R.string.status_cancelled).uppercase(),
                     ContextCompat.getColor(context, R.color.status_cancelled_bg),
                     ContextCompat.getColor(context, R.color.status_cancelled_text),

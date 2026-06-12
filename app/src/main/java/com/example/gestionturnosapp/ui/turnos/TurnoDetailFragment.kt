@@ -124,17 +124,23 @@ class TurnoDetailFragment : Fragment() {
         binding.apply {
             tvDetailNombre.text = paciente
             tvDetailEspecialidad.text = especialidad ?: getString(R.string.label_default_specialty)
-            tvDetailDoctor.text = doctor ?: getString(R.string.label_assigned_doctor)
+            
+            // Limpiar Doctor si es el por defecto para evitar redundancia visual
+            val assignedDoctorStr = getString(R.string.label_assigned_doctor)
+            tvDetailDoctor.text = if (doctor == null || doctor.contains("Asignado") || doctor.contains("Assigned")) {
+                assignedDoctorStr
+            } else {
+                if (!doctor.startsWith("Dr.") && !doctor.startsWith("Dra.")) "Dr. $doctor" else doctor
+            }
             
             try {
                 if (fecha != "0000-00-00") {
                     val sdfInput = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                    sdfInput.timeZone = java.util.TimeZone.getTimeZone("UTC")
                     val date = sdfInput.parse(fecha)
                     if (date != null) {
-                        val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+                        val cal = Calendar.getInstance()
                         cal.time = date
-                        tvDetailDia.text = cal.get(Calendar.DAY_OF_MONTH).toString()
+                        tvDetailDia.text = String.format(java.util.Locale.getDefault(), "%02d", cal.get(Calendar.DAY_OF_MONTH))
                         tvDetailMes.text = java.text.SimpleDateFormat("MMM", java.util.Locale.getDefault()).format(date).uppercase()
                     }
 
@@ -151,7 +157,12 @@ class TurnoDetailFragment : Fragment() {
             val displayDate = try { DateUtils.formatDisplayDate(context, fecha) } catch (_: Exception) { fecha }
 
             tvDetailFechaHora.text = getString(R.string.detail_date_time_format, displayDate, displayTime)
-            tvDetailMotivo.text = motivo
+            
+            // Limpiar Motivo para que no repita el prefijo si ya está en la etiqueta
+            val cleanMotivo = motivo.replace("Motivo de consulta: ", "", ignoreCase = true)
+                .replace("Reason for consultation: ", "", ignoreCase = true)
+                .trim()
+            tvDetailMotivo.text = cleanMotivo
             
             val statusClean = estado.lowercase()
             val isCompleted = statusClean.contains("completado") || statusClean.contains("completed")

@@ -181,10 +181,12 @@
                 android:textColor="@color/white"
                 android:fontFamily="sans-serif-black"
                 android:textSize="15sp"
-                app:backgroundTint="@color/error"
                 app:cornerRadius="24dp"
                 app:elevation="4dp"
                 app:icon="@drawable/ic_logout"
+                app:iconTint="@color/white"
+                android:background="@drawable/bg_button_error"
+                app:backgroundTint="@null"
                 android:stateListAnimator="@animator/scale_button_press" />
 
 
