@@ -184,15 +184,16 @@ class AuthViewModel @Inject constructor(
         android.util.Log.e("AuthViewModel", "Error detallado en autenticación", e)
         val errorMsg = e.localizedMessage ?: ""
         val exceptionName = e.javaClass.simpleName
+        val context = getApplication<Application>()
         
         return when {
             e is java.net.UnknownHostException -> 
-                "Error de DNS: No se encontró el servidor. Revisa la URL o tu conexión."
+                context.getString(R.string.msg_no_connection)
             e is java.net.ConnectException -> 
-                "Conexión rechazada: El servidor está fuera de línea o la dirección es incorrecta."
+                context.getString(R.string.msg_server_error, exceptionName)
             errorMsg.contains("timeout", true) || errorMsg.contains("time out", true) -> 
-                "El servidor tardó demasiado en responder (inicio en frío). Reintenta ahora."
-            else -> "Error ($exceptionName): ${errorMsg.ifBlank { "Sin internet" }}"
+                context.getString(R.string.msg_timeout)
+            else -> context.getString(R.string.msg_error_prefix, errorMsg.ifBlank { exceptionName })
         }
     }
 

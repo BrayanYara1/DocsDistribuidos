@@ -100,7 +100,10 @@ object PdfGenerator {
             y += 20f
         }
         latestBP?.let {
-            canvas.drawText("Última Presión: ${it.value.toInt()}/${it.valueSecondary?.toInt()} mmHg", 60f, y, textPaint)
+            val sys = it.value.toInt()
+            val dia = it.valueSecondary?.toInt()
+            val bpText = if (dia != null) "$sys/$dia mmHg" else "$sys mmHg"
+            canvas.drawText("Última Presión: $bpText", 60f, y, textPaint)
             y += 20f
         }
 
@@ -111,15 +114,18 @@ object PdfGenerator {
 
         // Save file
         val fileName = "SaludActiva_Reporte_${System.currentTimeMillis()}.pdf"
-        val filePath = File(context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), fileName)
+        val directory = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: context.filesDir
+        val filePath = File(directory, fileName)
 
         try {
-            pdfDocument.writeTo(FileOutputStream(filePath))
+            val outputStream = FileOutputStream(filePath)
+            pdfDocument.writeTo(outputStream)
+            outputStream.close()
             pdfDocument.close()
             return filePath
         } catch (e: Exception) {
             e.printStackTrace()
-            pdfDocument.close()
+            try { pdfDocument.close() } catch (_: Exception) {}
             return null
         }
     }

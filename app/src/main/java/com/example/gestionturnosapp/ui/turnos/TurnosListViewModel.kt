@@ -77,7 +77,8 @@ class TurnosListViewModel @Inject constructor(
             try {
                 val serverList = repository.getTurnos()
                 val pending = offlineCacheManager.getPendingTurnos().map { req ->
-                    Turno("pending_${req.fecha}_${req.hora}", req.nombre, req.fecha, req.hora, req.motivo, getApplication<Application>().getString(R.string.status_pending_offline), req.especialidad, req.doctor)
+                    val uniqueId = "pending_${req.fecha}_${req.hora}_${System.currentTimeMillis()}"
+                    Turno(uniqueId, req.nombre, req.fecha, req.hora, req.motivo, getApplication<Application>().getString(R.string.status_pending_offline), req.especialidad, req.doctor)
                 }
                 val combined = (serverList + pending).distinctBy { "${it.fecha}_${it.hora}" }
                 _uiState.update { it.copy(allTurnos = combined, isLoading = false) }
@@ -100,20 +101,39 @@ class TurnosListViewModel @Inject constructor(
 
     private fun applyFilters() {
         val state = _uiState.value
-        val query = state.searchQuery.lowercase()
+        val query = state.searchQuery.lowercase().trim()
         val status = state.filterStatus
 
         val filtered = state.allTurnos.filter { turno ->
-            val matchesQuery = turno.pacienteNombre.lowercase().contains(query) || turno.motivo.lowercase().contains(query)
+            val matchesQuery = query.isEmpty() || 
+                              turno.pacienteNombre.lowercase().contains(query) || 
+                              turno.motivo.lowercase().contains(query) ||
+                              (turno.especialidad?.lowercase()?.contains(query) ?: false)
+            
             val matchesStatus = when (status) {
-                "PENDIENTE" -> turno.estado.lowercase().contains("pend")
-                "COMPLETADO" -> turno.estado.lowercase().contains("compl")
-                "CANCELADO" -> turno.estado.lowercase().contains("canc")
+                "PENDIENTE" -> isStatusPending(turno.estado)
+                "COMPLETADO" -> isStatusCompleted(turno.estado)
+                "CANCELADO" -> isStatusCancelled(turno.estado)
                 else -> true
             }
             matchesQuery && matchesStatus
         }
         _uiState.update { it.copy(filteredTurnos = filtered) }
+    }
+
+    private fun isStatusPending(estado: String): Boolean {
+        val e = estado.lowercase()
+        return e.contains("pend") || e.contains("espera") || e.contains("waiting")
+    }
+
+    private fun isStatusCompleted(estado: String): Boolean {
+        val e = estado.lowercase()
+        return e.contains("compl") || e.contains("final") || e.contains("done")
+    }
+
+    private fun isStatusCancelled(estado: String): Boolean {
+        val e = estado.lowercase()
+        return e.contains("canc") || e.contains("anul") || e.contains("abort")
     }
 
     fun eliminarTurno(id: String) {
@@ -143,14 +163,17 @@ class TurnosListViewModel @Inject constructor(
 
             val fechaNormalizada = fecha.replace("/", "-").trim()
             val horaNormalizada = DateUtils.formatTo24h(hora.trim())
+            
+            val finalSpec = especialidad ?: getApplication<Application>().getString(R.string.label_default_specialty)
+            val finalDoctor = doctor ?: getApplication<Application>().getString(R.string.label_default_doctor)
 
             val request = NuevoTurnoRequest(
                 nombre, 
                 fechaNormalizada, 
                 horaNormalizada, 
                 motivo, 
-                especialidad ?: "General", 
-                doctor ?: "Dr. Asignado",
+                finalSpec, 
+                finalDoctor,
             )
             try {
                 val nuevoTurno = repository.crearTurno(request)
@@ -159,7 +182,8 @@ class TurnosListViewModel @Inject constructor(
                     // PROGRAMAR RECORDATORIO
                     reminderManager.scheduleAppointmentReminder(nuevoTurno)
                 } else {
-                    val pendingTurno = Turno("pending", nombre, fechaNormalizada, horaNormalizada, motivo, getApplication<Application>().getString(R.string.status_pending_offline), especialidad, doctor)
+                    val pendingStatus = getApplication<Application>().getString(R.string.status_pending_offline)
+                    val pendingTurno = Turno("pending_${System.currentTimeMillis()}", nombre, fechaNormalizada, horaNormalizada, motivo, pendingStatus, finalSpec, finalDoctor)
                     _createTurnoResource.value = Resource.Success(pendingTurno)
                 }
                 achievementManager.onAppointmentCreated()

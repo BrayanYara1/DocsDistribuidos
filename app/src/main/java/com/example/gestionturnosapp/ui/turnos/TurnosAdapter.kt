@@ -20,6 +20,8 @@ class TurnosAdapter(
     private val onDeleteClick: (Turno) -> Unit
 ) : ListAdapter<Turno, TurnosAdapter.TurnoViewHolder>(TurnoDiffCallback()) {
 
+    private var lastPosition = -1
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TurnoViewHolder {
         val binding = ItemTurnoBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return TurnoViewHolder(binding, onTurnoClick, onDeleteClick)
@@ -29,15 +31,19 @@ class TurnosAdapter(
         val turno = getItem(position)
         holder.bind(turno)
         
-        // Animación de entrada escalonada
-        holder.itemView.alpha = 0f
-        holder.itemView.translationY = 50f
-        holder.itemView.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setDuration(400)
-            .setStartDelay(position * 50L)
-            .start()
+        // Animación de entrada escalonada solo para nuevos elementos al hacer scroll hacia abajo
+        val currentPosition = holder.adapterPosition
+        if (currentPosition > lastPosition && currentPosition != RecyclerView.NO_POSITION) {
+            holder.itemView.alpha = 0f
+            holder.itemView.translationY = 50f
+            holder.itemView.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(400)
+                .setStartDelay(currentPosition * 50L)
+                .start()
+            lastPosition = currentPosition
+        }
     }
 
     class TurnoViewHolder(
@@ -45,9 +51,96 @@ class TurnosAdapter(
         private val onTurnoClick: (Turno, ItemTurnoBinding) -> Unit,
         private val onDeleteClick: (Turno) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
-        
-        private val isoDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        private val monthFormat = SimpleDateFormat("MMM", Locale.getDefault())
+
+        fun bind(turno: Turno) {
+            binding.apply {
+                val (specName, specIcon) = getSpecialtyInfo(turno.especialidad)
+                tvItemEspecialidad.text = specName
+                ivSpecialtyIcon.setImageResource(specIcon)
+                
+                tvItemDoctor.text = translateDoctor(turno.doctor)
+                tvItemMotivo.text = translateMotivo(turno.motivo)
+                tvItemNombre.text = turno.pacienteNombre
+
+                // Formatear Hora
+                tvItemHora.text = DateUtils.formatDisplayTime(turno.hora)
+
+                // Formatear Fecha
+                try {
+                    val date = isoDateFormat.parse(turno.fecha)
+                    if (date != null) {
+                        val cal = Calendar.getInstance()
+                        cal.time = date
+                        tvItemDiaMes.text = cal.get(Calendar.DAY_OF_MONTH).toString()
+                        tvItemMesCorta.text = getMonthFormat().format(date).uppercase()
+                    }
+                } catch (_: Exception) {
+                    tvItemDiaMes.text = root.context.getString(R.string.label_error_date_short)
+                    tvItemMesCorta.text = root.context.getString(R.string.label_error_month_short)
+                }
+                
+                // Aplicar estilo de estado usando la data class StatusStyle
+                val style = getStatusStyle(turno.estado)
+                
+                tvItemStatus.text = style.label
+                tvItemStatus.backgroundTintList = ColorStateList.valueOf(style.bgColor)
+                tvItemStatus.setTextColor(style.textColor)
+                ivSpecialtyIcon.imageTintList = ColorStateList.valueOf(style.iconTint)
+                
+                // Indicador lateral sutil
+                indicatorSpecialty.backgroundTintList = ColorStateList.valueOf(style.iconTint)
+
+                // Efectos para cancelados
+                val isCancelled = turno.estado.lowercase().contains("canc")
+                root.alpha = if (isCancelled) 0.6f else 1.0f
+                btnDeleteItem.isVisible = !isCancelled
+                root.cardElevation = if (isCancelled) 0f else 6f
+                
+                // Stroke dinámico para resaltar
+                root.strokeColor = if (isCancelled) 
+                    ContextCompat.getColor(root.context, R.color.outline)
+                else 
+                    style.iconTint
+                root.strokeWidth = if (isCancelled) 1 else 2
+
+                root.transitionName = "card_${turno.id}"
+                tvItemNombre.transitionName = "name_${turno.id}"
+                dateContainer.transitionName = "date_${turno.id}"
+
+                root.setOnClickListener { 
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    onTurnoClick(turno, binding) 
+                }
+                btnDeleteItem.setOnClickListener { 
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    onDeleteClick(turno) 
+                }
+            }
+        }
+
+        private fun getStatusStyle(estado: String): StatusStyle {
+            val context = binding.root.context
+            return when (estado.lowercase()) {
+                "completado", "completed" -> StatusStyle(
+                    context.getString(R.string.status_completed).uppercase(),
+                    ContextCompat.getColor(context, R.color.status_completed_bg),
+                    ContextCompat.getColor(context, R.color.status_completed_text),
+                    ContextCompat.getColor(context, R.color.success)
+                )
+                "cancelado", "cancelled" -> StatusStyle(
+                    context.getString(R.string.status_cancelled).uppercase(),
+                    ContextCompat.getColor(context, R.color.status_cancelled_bg),
+                    ContextCompat.getColor(context, R.color.status_cancelled_text),
+                    ContextCompat.getColor(context, R.color.error)
+                )
+                else -> StatusStyle(
+                    context.getString(R.string.status_pending).uppercase(),
+                    ContextCompat.getColor(context, R.color.status_pending_bg),
+                    ContextCompat.getColor(context, R.color.status_pending_text),
+                    ContextCompat.getColor(context, R.color.primary)
+                )
+            }
+        }
 
         private fun getSpecialtyInfo(specialty: String?): Pair<String, Int> {
             val context = binding.root.context
@@ -95,103 +188,23 @@ class TurnosAdapter(
             return motivo
         }
 
-        fun bind(turno: Turno) {
-            binding.apply {
-                val (specName, specIcon) = getSpecialtyInfo(turno.especialidad)
-                tvItemEspecialidad.text = specName
-                ivSpecialtyIcon.setImageResource(specIcon)
-                
-                tvItemDoctor.text = translateDoctor(turno.doctor)
-                tvItemMotivo.text = translateMotivo(turno.motivo)
-                tvItemNombre.text = turno.pacienteNombre
-
-                // Formatear Hora
-                tvItemHora.text = DateUtils.formatDisplayTime(turno.hora)
-
-                // Formatear Fecha
-                try {
-                    val date = isoDateFormat.parse(turno.fecha)
-                    if (date != null) {
-                        val cal = Calendar.getInstance()
-                        cal.time = date
-                        tvItemDiaMes.text = cal.get(Calendar.DAY_OF_MONTH).toString()
-                        tvItemMesCorta.text = monthFormat.format(date).uppercase()
-                    }
-                } catch (_: Exception) {
-                    tvItemDiaMes.text = root.context.getString(R.string.label_error_date_short)
-                    tvItemMesCorta.text = root.context.getString(R.string.label_error_month_short)
-                }
-
-
-
-                
-                // Estados con estilo Premium (Soft Colors)
-                val (statusLabel, bgColor, textColor, iconTint) = when(turno.estado.lowercase()) {
-                    "completado", "completed" -> Quadruple(
-                        root.context.getString(R.string.status_completed).uppercase(),
-                        ContextCompat.getColor(root.context, R.color.status_completed_bg),
-                        ContextCompat.getColor(root.context, R.color.status_completed_text),
-                        ContextCompat.getColor(root.context, R.color.success)
-                    )
-                    "cancelado", "cancelled" -> Quadruple(
-                        root.context.getString(R.string.status_cancelled).uppercase(),
-                        ContextCompat.getColor(root.context, R.color.status_cancelled_bg),
-                        ContextCompat.getColor(root.context, R.color.status_cancelled_text),
-                        ContextCompat.getColor(root.context, R.color.error)
-                    )
-                    else -> Quadruple(
-                        root.context.getString(R.string.status_pending).uppercase(),
-                        ContextCompat.getColor(root.context, R.color.status_pending_bg),
-                        ContextCompat.getColor(root.context, R.color.status_pending_text),
-                        ContextCompat.getColor(root.context, R.color.primary)
-                    )
-                }
-                
-                tvItemStatus.text = statusLabel
-                tvItemStatus.backgroundTintList = ColorStateList.valueOf(bgColor)
-                tvItemStatus.setTextColor(textColor)
-                ivSpecialtyIcon.imageTintList = ColorStateList.valueOf(iconTint)
-                
-                // Indicador lateral sutil
-                indicatorSpecialty.backgroundTintList = ColorStateList.valueOf(iconTint)
-
-                // Efectos para cancelados
-                val isCancelled = turno.estado.lowercase().contains("canc")
-                root.alpha = if (isCancelled) 0.6f else 1.0f
-                btnDeleteItem.isVisible = !isCancelled
-                root.cardElevation = if (isCancelled) 0f else 6f
-                
-                // Stroke dinámico para resaltar
-                root.strokeColor = if (isCancelled) 
-                    ContextCompat.getColor(root.context, R.color.outline)
-                else 
-                    iconTint
-                root.strokeWidth = if (isCancelled) 1 else 2
-
-                root.transitionName = "card_${turno.id}"
-                tvItemNombre.transitionName = "name_${turno.id}"
-                dateContainer.transitionName = "date_${turno.id}"
-
-                root.setOnClickListener { 
-                    it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-                    onTurnoClick(turno, binding) 
-                }
-                btnDeleteItem.setOnClickListener { 
-                    it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    onDeleteClick(turno) 
-                }
-            }
+        companion object {
+            private val isoDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            
+            // Usamos una función para obtener el formato y respetar el Locale actual del sistema
+            private fun getMonthFormat() = SimpleDateFormat("MMM", Locale.getDefault())
         }
-        
-        // Helper class for 4 values
-        private data class Quadruple<out A, out B, out C, out D>(
-            val first: A,
-            val second: B,
-            val third: C,
-            val fourth: D
-        )
     }
 
+    /**
+     * Representa el estilo visual de un estado de turno.
+     */
+    private data class StatusStyle(
+        val label: String,
+        val bgColor: Int,
+        val textColor: Int,
+        val iconTint: Int
+    )
 
     class TurnoDiffCallback : DiffUtil.ItemCallback<Turno>() {
         override fun areItemsTheSame(oldItem: Turno, newItem: Turno): Boolean = oldItem.id == newItem.id

@@ -76,10 +76,10 @@ class HomeViewModel @Inject constructor(
                 ) { weight, glucose, pressure, water ->
                     try {
                         val today = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
-                        val waterToday = water.filter {
+                        val waterToday = water.asSequence().filter {
                             try {
                                 java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date(it.date)) == today
-                            } catch (e: Exception) { false }
+                            } catch (_: Exception) { false }
                         }.sumOf { it.value.toInt() }
 
                         val latestGlucose = glucose.lastOrNull()?.value
@@ -116,13 +116,13 @@ class HomeViewModel @Inject constructor(
         var score = 0
         
         // 1. Agua (30 pts)
-        score += (state.waterIntakeToday / 2000.0 * 30).toInt().coerceAtMost(30)
+        score += ((state.waterIntakeToday / 2000.0) * 30).toInt().coerceAtMost(30)
         
         // 2. Medicamentos (40 pts)
-        if (state.medicamentos.isNotEmpty()) {
+        score += if (state.medicamentos.isNotEmpty()) {
             val lowStock = state.medicamentos.count { it.stockActual <= it.stockMinimo }
-            score += (40 - (lowStock * 10)).coerceAtLeast(0)
-        } else score += 40
+            (40 - (lowStock * 10)).coerceAtLeast(0)
+        } else 40
         
         // 3. Registros (30 pts)
         if (state.weightRecords.isNotEmpty()) score += 15
@@ -142,16 +142,15 @@ class HomeViewModel @Inject constructor(
         try {
             val latest = records.last()
             val previous = records[records.size - 2]
-            val diff = Math.abs(latest.value - previous.value)
             
             val insight = when(type) {
                 "GLUCOSE" -> {
                     val trend = if (latest.value > previous.value) getApplication<Application>().getString(R.string.label_trend_increasing) else getApplication<Application>().getString(R.string.label_trend_decreasing)
-                    getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(Locale.US, "%.1f", diff))
+                    getApplication<Application>().getString(R.string.msg_insight_glucose, trend, String.format(Locale.US, "%.1f", kotlin.math.abs(latest.value - previous.value)))
                 }
                 "WEIGHT" -> {
                     val trend = if (latest.value > previous.value) getApplication<Application>().getString(R.string.label_trend_increased) else getApplication<Application>().getString(R.string.label_trend_decreased)
-                    getApplication<Application>().getString(R.string.msg_weight_trend, trend, String.format(Locale.US, "%.1f", diff))
+                    getApplication<Application>().getString(R.string.msg_weight_trend, trend, String.format(Locale.US, "%.1f", kotlin.math.abs(latest.value - previous.value)))
                 }
                 else -> ""
             }

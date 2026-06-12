@@ -127,7 +127,7 @@ class MedicamentosViewModel @Inject constructor(
                     calendar.set(java.util.Calendar.MINUTE, pCal.get(java.util.Calendar.MINUTE))
                 }
                 calendar.add(java.util.Calendar.HOUR_OF_DAY, hours)
-                val nuevaProxima = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.US).format(calendar.time)
+                val nuevaProxima = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(calendar.time)
                 val updated = med.copy(proximaToma = nuevaProxima, stockActual = (med.stockActual - 1).coerceAtLeast(0))
                 
                 repository.updateMedicamento(med.id, updated)

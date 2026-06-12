@@ -154,16 +154,17 @@ class TurnoDetailFragment : Fragment() {
             tvDetailMotivo.text = motivo
             
             val statusClean = estado.lowercase()
-            val isCancelled = statusClean.contains("cancelado") || statusClean.contains("cancelled")
+            val isCompleted = statusClean.contains("completado") || statusClean.contains("completed")
+            val isCancelled = statusClean.contains("cancelado") || statusClean.contains("cancelled") || statusClean.contains("anulado")
             
             tvDetailStatus.text = when {
-                statusClean.contains("completado") || statusClean.contains("completed") -> getString(R.string.status_completed).uppercase()
+                isCompleted -> getString(R.string.status_completed).uppercase()
                 isCancelled -> getString(R.string.status_cancelled).uppercase()
                 else -> getString(R.string.status_pending).uppercase()
             }
             
             val (statusBg, statusColor) = when {
-                statusClean.contains("completado") || statusClean.contains("completed") -> 
+                isCompleted -> 
                     R.drawable.bg_status_completed to androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_completed_text)
                 isCancelled -> 
                     R.drawable.bg_status_cancelled to androidx.core.content.ContextCompat.getColor(requireContext(), R.color.status_cancelled_text)
@@ -176,7 +177,8 @@ class TurnoDetailFragment : Fragment() {
             
             if (isCancelled) binding.cardDetail.alpha = 0.8f
 
-            btnCancelarTurno.visibility = if (statusClean.contains("pendiente") || statusClean.contains("pending")) View.VISIBLE else View.GONE
+            val isPending = !isCompleted && !isCancelled
+            btnCancelarTurno.visibility = if (isPending) View.VISIBLE else View.GONE
 
             btnReagendar.visibility = if (isCancelled) View.VISIBLE else View.GONE
             btnReagendar.setOnClickListener {

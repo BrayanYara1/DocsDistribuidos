@@ -13,6 +13,7 @@ import com.example.gestionturnosapp.data.repository.MedicamentoRepository
 import com.example.gestionturnosapp.data.repository.TurnoRepository
 import com.example.gestionturnosapp.util.PdfGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
@@ -101,10 +102,10 @@ class HealthStatsViewModel @Inject constructor(
             val meds = medRepository.getMedicamentos()
             val appointments = turnoRepository.getTurnos()
             
-            // Recolectar records actuales de los flows/livedata
-            val weight = weightRecords.value ?: emptyList()
-            val glucose = glucoseRecords.value ?: emptyList()
-            val pressure = bloodPressureRecords.value ?: emptyList()
+            // Recolectar records de forma segura directamente de los flows
+            val weight = repository.getRecordsByType("WEIGHT").first()
+            val glucose = repository.getRecordsByType("GLUCOSE").first()
+            val pressure = repository.getRecordsByType("BLOOD_PRESSURE").first()
             val combined = weight + glucose + pressure
 
             val file = PdfGenerator.generateHealthReport(
