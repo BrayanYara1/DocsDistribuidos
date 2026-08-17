@@ -171,6 +171,7 @@
     <string name="msg_error_unknown">Error desconocido</string>
     <string name="msg_user_not_found">Usuario no encontrado</string>
     <string name="msg_server_error">Error del servidor: %1$s</string>
+    <string name="msg_server_unavailable">Conectando al servidor... espera un momento.</string>
     <string name="msg_no_connection">No se pudo conectar al servidor. Verifica tu internet.</string>
     <string name="msg_timeout">El servidor tardó mucho en responder.</string>
     <string name="msg_error_prefix">¡Ups! %1$s</string>

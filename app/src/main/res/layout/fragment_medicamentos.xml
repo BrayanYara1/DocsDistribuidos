@@ -48,7 +48,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/title_my_medication_elite"
                     android:textColor="@color/white"
-                    android:textSize="28sp"
+                    android:textSize="24sp"
                     android:fontFamily="sans-serif-black" />
 
                 <TextView
@@ -236,7 +236,7 @@
                 android:layout_marginBottom="16dp"
                 android:text="@string/label_current_treatment"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
 

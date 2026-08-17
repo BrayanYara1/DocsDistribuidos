@@ -179,7 +179,8 @@ class SolicitarTurnoFragment : Fragment() {
             .setMessage(R.string.msg_discard_message)
             .setNegativeButton(R.string.btn_keep_editing, null)
             .setPositiveButton(R.string.btn_discard) { _, _ ->
-                viewModel.resetNavegacion() // Limpiar VM al descartar
+                viewModel.resetFormData() // Limpiar datos del formulario al descartar
+                viewModel.resetState()
                 findNavController().popBackStack()
             }
             .show()
@@ -307,17 +308,19 @@ class SolicitarTurnoFragment : Fragment() {
                 }
                 is Resource.Success -> {
                     Snackbar.make(binding.root, getString(R.string.msg_appointment_success), Snackbar.LENGTH_LONG).show()
-                    viewModel.resetNavegacion()
+                    viewModel.resetFormData()
+                    viewModel.resetState()
                     findNavController().popBackStack()
                 }
                 is Resource.Error -> {
                     binding.btnConfirmarTurno.isEnabled = true
                     actualizarEstadoBotonDisponibilidad(viewModel.isSlotAvailable.value)
                     val msg = resource.message
-                    if (msg.contains("401") || msg.contains("token", ignoreCase = true)) {
+                    if (msg.contains("401") || msg.contains("SESSION_EXPIRED") || msg.contains("token", ignoreCase = true)) {
                         handleSessionExpired()
                     } else {
                         Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
+                        viewModel.resetState()
                     }
                 }
                 else -> {}

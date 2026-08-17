@@ -203,7 +203,7 @@ class HomeFragment : Fragment(), android.speech.tts.TextToSpeech.OnInitListener 
                     binding.shimmerHome.stopShimmer()
                     
                     state.errorMessage?.let {
-                        if (it == "SESSION_EXPIRED") {
+                        if (it == "SESSION_EXPIRED" || it.contains("401") || it.contains("token", true)) {
                             handleSessionExpired()
                         } else {
                             if (isAdded) Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()

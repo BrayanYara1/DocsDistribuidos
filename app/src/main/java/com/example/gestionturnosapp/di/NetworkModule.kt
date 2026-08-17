@@ -32,7 +32,6 @@ object NetworkModule {
             .writeTimeout(90, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val request = chain.request()
-                // LOG DE DIAGNÓSTICO: Veremos qué URL se está llamando exactamente
                 android.util.Log.d("NetworkDebug", "Llamando a: ${request.url}")
                 
                 val builder = request.newBuilder()
@@ -40,7 +39,24 @@ object NetworkModule {
                 token?.let {
                     builder.addHeader("Authorization", "Bearer $it")
                 }
-                chain.proceed(builder.build())
+                
+                var response = chain.proceed(builder.build())
+                var tryCount = 0
+                val maxLimit = 3
+
+                // REINTENTO AUTOMÁTICO PARA ERRORES DE INFRAESTRUCTURA (Servidor despertando o inestable)
+                while ((response.code == 503 || response.code == 502 || response.code == 504) && tryCount < maxLimit) {
+                    tryCount++
+                    android.util.Log.d("NetworkDebug", "Servidor inestable (${response.code}), reintento $tryCount de $maxLimit...")
+                    // Esperar 8 segundos antes de reintentar
+                    try {
+                        Thread.sleep(8000)
+                    } catch (_: InterruptedException) { }
+                    response.close()
+                    response = chain.proceed(builder.build())
+                }
+                
+                response
             }
             .retryOnConnectionFailure(true)
             .build()

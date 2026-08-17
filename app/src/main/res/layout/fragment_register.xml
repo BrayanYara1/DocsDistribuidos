@@ -55,7 +55,7 @@
                 android:layout_marginTop="20dp"
                 android:text="SaludActiva"
                 android:textColor="@color/white"
-                android:textSize="32sp"
+                android:textSize="26sp"
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="-0.02"
                 android:textAlignment="center" />

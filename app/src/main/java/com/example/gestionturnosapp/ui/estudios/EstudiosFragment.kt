@@ -23,6 +23,7 @@ import coil.load
 import com.example.gestionturnosapp.R
 import com.example.gestionturnosapp.data.UserManager
 import com.example.gestionturnosapp.data.local.ImageStorageManager
+import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.data.local.PreferenceManager
 import com.example.gestionturnosapp.data.model.EstudioMedico
 import com.example.gestionturnosapp.databinding.FragmentEstudiosBinding
@@ -46,6 +47,7 @@ class EstudiosFragment : Fragment() {
     @Inject lateinit var userManager: UserManager
     @Inject lateinit var imageStorageManager: ImageStorageManager
     @Inject lateinit var preferenceManager: PreferenceManager
+    @Inject lateinit var offlineCacheManager: OfflineCacheManager
 
     private var selectedImageUri: Uri? = null
     private var dialogPreview: ImageView? = null
@@ -149,8 +151,27 @@ class EstudiosFragment : Fragment() {
                         Toast.makeText(context, R.string.msg_study_saved, Toast.LENGTH_SHORT).show()
                         viewModel.resetOperationState()
                     }
+
+                    state.errorMessage?.let {
+                        if (it.contains("401") || it.contains("SESSION_EXPIRED") || it.contains("token", true)) {
+                            handleSessionExpired()
+                        } else {
+                            Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
+                            viewModel.resetOperationState()
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    private fun handleSessionExpired() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { offlineCacheManager.clearCache() } catch (_: Exception) {}
+            userManager.logout()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
         }
     }
 

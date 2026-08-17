@@ -44,7 +44,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/title_medical_vault"
                     android:textColor="@color/white"
-                    android:textSize="28sp"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView

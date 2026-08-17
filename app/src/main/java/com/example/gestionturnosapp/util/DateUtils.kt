@@ -44,15 +44,23 @@ object DateUtils {
         // Fallback manual para casos extremos
         return try {
             val parts = cleanTime.filter { it.isDigit() || it == ':' || it == ' ' || it == 'A' || it == 'P' || it == 'M' }
+                .trim()
                 .split(":")
             if (parts.size >= 2) {
                 val cal = Calendar.getInstance()
                 var h = parts[0].trim().toIntOrNull() ?: 0
-                val m = parts[1].filter { it.isDigit() }.toIntOrNull() ?: 0
-                if (cleanTime.contains("PM") && h < 12) h += 12
-                if (cleanTime.contains("AM") && h == 12) h = 0
-                cal.set(Calendar.HOUR_OF_DAY, h)
-                cal.set(Calendar.MINUTE, m)
+                val minutesPart = parts[1].trim()
+                val m = minutesPart.filter { it.isDigit() }.toIntOrNull() ?: 0
+                
+                // Detección de AM/PM si el parseo anterior falló
+                val isPM = cleanTime.contains("PM") || (minutesPart.contains("PM"))
+                val isAM = cleanTime.contains("AM") || (minutesPart.contains("AM"))
+                
+                if (isPM && h < 12) h += 12
+                if (isAM && h == 12) h = 0
+                
+                cal.set(Calendar.HOUR_OF_DAY, h.coerceIn(0, 23))
+                cal.set(Calendar.MINUTE, m.coerceIn(0, 59))
                 cal.set(Calendar.SECOND, 0)
                 cal.time
             } else null

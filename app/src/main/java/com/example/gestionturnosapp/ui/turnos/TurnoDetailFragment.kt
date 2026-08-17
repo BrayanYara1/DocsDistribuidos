@@ -236,7 +236,7 @@ class TurnoDetailFragment : Fragment() {
                     }
 
                     state.errorMessage?.let { error ->
-                        if (error.contains("401") || error.contains("token", true)) {
+                        if (error.contains("401") || error.contains("SESSION_EXPIRED") || error.contains("token", true)) {
                             handleSessionExpired()
                         } else {
                             Snackbar.make(binding.root, error, Snackbar.LENGTH_LONG).show()

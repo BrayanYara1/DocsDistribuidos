@@ -15,8 +15,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.gestionturnosapp.R
+import com.example.gestionturnosapp.data.UserManager
+import com.example.gestionturnosapp.data.local.OfflineCacheManager
 import com.example.gestionturnosapp.data.local.PreferenceManager
 import com.example.gestionturnosapp.data.model.HealthRecord
 import com.example.gestionturnosapp.databinding.FragmentHealthStatsBinding
@@ -25,6 +29,7 @@ import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
@@ -39,6 +44,12 @@ class HealthStatsFragment : Fragment() {
 
     @Inject
     lateinit var preferenceManager: PreferenceManager
+
+    @Inject
+    lateinit var userManager: UserManager
+
+    @Inject
+    lateinit var offlineCacheManager: OfflineCacheManager
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -187,6 +198,21 @@ class HealthStatsFragment : Fragment() {
 
         viewModel.symptomRecords.observe(viewLifecycleOwner) { symptoms ->
             symptomsAdapter.submitList(symptoms)
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
+            error?.let {
+                if (it.contains("401") || it.contains("SESSION_EXPIRED") || it.contains("token", true)) {
+                    handleSessionExpired()
+                } else {
+                    Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
+                }
+                viewModel.resetErrorState()
+            }
+        }
+
+        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            // Se podría añadir un overlay de carga si se desea, por ahora solo log o feedback sutil
         }
 
         viewModel.pdfFile.observe(viewLifecycleOwner) { file ->
@@ -510,6 +536,16 @@ class HealthStatsFragment : Fragment() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(Intent.createChooser(intent, getString(R.string.label_share_via)))
+    }
+
+    private fun handleSessionExpired() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try { offlineCacheManager.clearCache() } catch (_: Exception) {}
+            userManager.logout()
+            findNavController().navigate(R.id.loginFragment, null, androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.nav_graph, true)
+                .build())
+        }
     }
 
     override fun onDestroyView() {

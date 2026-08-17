@@ -114,7 +114,8 @@ dependencies {
     implementation(libs.lottie)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.sqlite.ktx)
-    implementation(libs.mpandroidchart)
+    // implementation(libs.mpandroidchart) // Bypass local por falta de internet
+    implementation(files("C:/Users/andyb/.gradle/caches/modules-2/files-2.1/com.github.PhilJay/MPAndroidChart/v3.1.0/117a9792a279878eee13fd67493f5ee2dbe810c4/MPAndroidChart-v3.1.0.aar"))
     implementation(libs.play.services.location)
     implementation(libs.mlkit.text)
     implementation(libs.androidx.work.runtime.ktx)

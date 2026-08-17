@@ -122,7 +122,7 @@ class ChatFragment : Fragment(), TextToSpeech.OnInitListener {
                     binding.tvTypingIndicator.isVisible = state.isDoctorTyping
                     
                     state.errorMessage?.let {
-                        if (it.contains("401")) handleSessionExpired()
+                        if (it.contains("401") || it.contains("SESSION_EXPIRED") || it.contains("token", true)) handleSessionExpired()
                         else Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                     }
                 }

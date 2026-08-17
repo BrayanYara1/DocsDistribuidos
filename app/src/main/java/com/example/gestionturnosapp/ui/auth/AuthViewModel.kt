@@ -22,7 +22,7 @@ class AuthViewModel @Inject constructor(
     application: Application,
     private val repository: AuthRepository,
     private val userManager: UserManager,
-    private val apiService: com.example.gestionturnosapp.data.remote.ApiService
+    private val apiService: com.example.gestionturnosapp.data.remote.ApiService,
 ) : AndroidViewModel(application) {
     
     private val _authState = MutableLiveData<Resource<Usuario>>(Resource.Idle)
@@ -36,7 +36,7 @@ class AuthViewModel @Inject constructor(
         val observer = { _: String? ->
             val email = loginEmail.value ?: ""
             val pass = loginPassword.value ?: ""
-            value = (Patterns.EMAIL_ADDRESS.matcher(email).matches() && pass.length >= 6)
+            value = ((Patterns.EMAIL_ADDRESS.matcher(email).matches()) && (pass.length >= 6))
         }
         addSource(loginEmail, observer)
         addSource(loginPassword, observer)
@@ -191,7 +191,7 @@ class AuthViewModel @Inject constructor(
                 context.getString(R.string.msg_no_connection)
             e is java.net.ConnectException -> 
                 context.getString(R.string.msg_server_error, exceptionName)
-            errorMsg.contains("timeout", true) || errorMsg.contains("time out", true) -> 
+            errorMsg.contains(other = "timeout", ignoreCase = true) || errorMsg.contains(other = "time out", ignoreCase = true) -> 
                 context.getString(R.string.msg_timeout)
             else -> context.getString(R.string.msg_error_prefix, errorMsg.ifBlank { exceptionName })
         }

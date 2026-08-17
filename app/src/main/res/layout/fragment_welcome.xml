@@ -66,7 +66,7 @@
             android:layout_marginTop="28dp"
             android:text="SaludActiva"
             android:textColor="@color/white"
-            android:textSize="36sp"
+            android:textSize="28sp"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="-0.03"
             android:textAlignment="center" />
@@ -79,7 +79,7 @@
             android:text="Tu bienestar es nuestra misión.\nGestiona tu salud de forma profesional."
             android:textAlignment="center"
             android:textColor="#F2FFFFFF"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:fontFamily="sans-serif-medium"
             android:lineSpacingExtra="6dp" />
     </LinearLayout>

@@ -34,6 +34,12 @@ class HealthStatsViewModel @Inject constructor(
     val medicationLogs = medRepository.getAllMedicationLogs().asLiveData()
     val symptomRecords = repository.getAllSymptoms().asLiveData()
 
+    private val _isLoading = MutableLiveData<Boolean>(false)
+    val isLoading: LiveData<Boolean> = _isLoading
+
+    private val _errorMessage = MutableLiveData<String?>(null)
+    val errorMessage: LiveData<String?> = _errorMessage
+
     private val _adherencePercentage = MutableLiveData<Int>(0)
     val adherencePercentage: LiveData<Int> = _adherencePercentage
 
@@ -97,22 +103,33 @@ class HealthStatsViewModel @Inject constructor(
     }
 
     fun generatePdf(context: Context) {
+        _isLoading.value = true
         viewModelScope.launch {
-            val userName = userManager.usuarioActual?.nombre ?: "Usuario"
-            val meds = medRepository.getMedicamentos()
-            val appointments = turnoRepository.getTurnos()
-            
-            // Recolectar records de forma segura directamente de los flows
-            val weight = repository.getRecordsByType("WEIGHT").first()
-            val glucose = repository.getRecordsByType("GLUCOSE").first()
-            val pressure = repository.getRecordsByType("BLOOD_PRESSURE").first()
-            val combined = weight + glucose + pressure
+            try {
+                val userName = userManager.usuarioActual?.nombre ?: "Usuario"
+                val meds = medRepository.getMedicamentos()
+                val appointments = turnoRepository.getTurnos()
+                
+                // Recolectar records de forma segura directamente de los flows
+                val weight = repository.getRecordsByType("WEIGHT").first()
+                val glucose = repository.getRecordsByType("GLUCOSE").first()
+                val pressure = repository.getRecordsByType("BLOOD_PRESSURE").first()
+                val combined = weight + glucose + pressure
 
-            val file = PdfGenerator.generateHealthReport(
-                context, userName, combined, meds, appointments
-            )
-            _pdfFile.postValue(file)
+                val file = PdfGenerator.generateHealthReport(
+                    context, userName, combined, meds, appointments
+                )
+                _pdfFile.postValue(file)
+            } catch (e: Exception) {
+                _errorMessage.postValue(e.localizedMessage ?: "Error al generar PDF")
+            } finally {
+                _isLoading.postValue(false)
+            }
         }
+    }
+    
+    fun resetErrorState() {
+        _errorMessage.value = null
     }
     
     fun clearPdfState() {

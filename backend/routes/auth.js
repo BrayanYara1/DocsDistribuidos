@@ -80,8 +80,12 @@ router.post('/login', authLimiter, async (req, res) => {
             token
         });
     } catch (error) {
-        console.error("Error en login:", error);
-        res.status(500).json({ mensaje: "Error en el servidor" });
+        console.error("❌ FATAL LOGIN ERROR:", error);
+        res.status(500).json({
+            mensaje: "Error interno del servidor",
+            error: error.message,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        });
     }
 });
 

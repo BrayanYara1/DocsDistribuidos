@@ -131,6 +131,7 @@ class TurnosListFragment : Fragment() {
         }
         binding.swipeRefresh.setOnRefreshListener { 
             binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            adapter.resetAnimationState()
             viewModel.fetchTurnos() 
         }
 
@@ -179,7 +180,7 @@ class TurnosListFragment : Fragment() {
                     }
 
                     state.errorMessage?.let {
-                        if (it.contains("401")) handleSessionExpired()
+                        if (it.contains("401") || it.contains("SESSION_EXPIRED")) handleSessionExpired()
                         else Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
                         viewModel.resetState()
                     }

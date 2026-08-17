@@ -185,7 +185,7 @@ class HomeViewModel @Inject constructor(
                 try {
                     val h = com.example.gestionturnosapp.util.DateUtils.formatTo24h(turno.hora)
                     "${turno.fecha} $h"
-                } catch (e: Exception) { "${turno.fecha} ${turno.hora}" }
+                } catch (_: Exception) { "${turno.fecha} ${turno.hora}" }
             }
         _uiState.update { it.copy(allTurnos = turnos, turnosCount = turnos.size, nextTurno = next) }
     }
@@ -230,8 +230,10 @@ class HomeViewModel @Inject constructor(
                 val calendar = Calendar.getInstance()
                 com.example.gestionturnosapp.util.DateUtils.parseTime(med.proximaToma)?.let {
                     val pCal = Calendar.getInstance().apply { time = it }
-                    calendar.set(Calendar.HOUR_OF_DAY, pCal.get(Calendar.HOUR_OF_DAY))
-                    calendar.set(Calendar.MINUTE, pCal.get(Calendar.MINUTE))
+                    calendar.apply {
+                        set(Calendar.HOUR_OF_DAY, pCal.get(Calendar.HOUR_OF_DAY))
+                        set(Calendar.MINUTE, pCal.get(Calendar.MINUTE))
+                    }
                 }
                 calendar.add(Calendar.HOUR_OF_DAY, hours)
                 val nuevaProxima = java.text.SimpleDateFormat("hh:mm a", Locale.getDefault()).format(calendar.time)

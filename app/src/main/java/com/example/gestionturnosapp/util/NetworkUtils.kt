@@ -6,23 +6,31 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class NetworkUtils @Inject constructor(private val gson: Gson) {
+class NetworkUtils @Inject constructor(
+    private val gson: Gson,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
+) {
 
     fun parseError(response: Response<*>): String {
         return try {
+            val code = response.code()
             val errorBody = response.errorBody()?.string()
+            
             if (!errorBody.isNullOrEmpty()) {
                 if (errorBody.trim().startsWith("{")) {
                     val map = gson.fromJson(errorBody, Map::class.java)
                     (map["mensaje"] as? String) 
                         ?: (map["message"] as? String) 
                         ?: (map["error"] as? String) 
-                        ?: "Error ${response.code()}"
+                        ?: "Error $code"
                 } else {
-                    response.message().ifEmpty { "Error ${response.code()}" }
+                    errorBody.take(100).ifEmpty { response.message().ifEmpty { "Error $code" } }
                 }
             } else {
-                "Error ${response.code()}: ${response.message()}"
+                if (code == 503) {
+                    return context.getString(com.example.gestionturnosapp.R.string.msg_server_unavailable)
+                }
+                "Error $code: ${response.message()}"
             }
         } catch (_: Exception) {
             "Error ${response.code()}"

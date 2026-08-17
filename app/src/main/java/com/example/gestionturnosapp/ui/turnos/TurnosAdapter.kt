@@ -46,6 +46,17 @@ class TurnosAdapter(
         }
     }
 
+    override fun onCurrentListChanged(previousList: MutableList<Turno>, currentList: MutableList<Turno>) {
+        super.onCurrentListChanged(previousList, currentList)
+        if (currentList.size != previousList.size) {
+            lastPosition = -1
+        }
+    }
+
+    fun resetAnimationState() {
+        lastPosition = -1
+    }
+
     class TurnoViewHolder(
         private val binding: ItemTurnoBinding,
         private val onTurnoClick: (Turno, ItemTurnoBinding) -> Unit,
@@ -178,12 +189,14 @@ class TurnosAdapter(
             val context = binding.root.context
             if (motivo == null) return ""
             
+            // Si el motivo es solo la especialidad, devolvemos un texto más limpio
             val prefixes = listOf("Motivo de consulta: ", "Reason for consultation: ")
             for (prefix in prefixes) {
                 if (motivo.startsWith(prefix)) {
                     val content = motivo.substring(prefix.length)
-                    val (translatedName, _) = getSpecialtyInfo(content)
-                    return context.getString(R.string.reason_consultation_for, translatedName)
+                    // Si el contenido después del prefijo es igual a la especialidad, 
+                    // devolvemos solo una descripción genérica o el contenido limpio
+                    return content.replaceFirstChar { it.uppercase() }
                 }
             }
             return motivo

@@ -171,6 +171,7 @@
     <string name="msg_error_unknown">Unknown error</string>
     <string name="msg_user_not_found">User not found</string>
     <string name="msg_server_error">Server error: %1$s</string>
+    <string name="msg_server_unavailable">Connecting to server... please wait.</string>
     <string name="msg_no_connection">Could not connect to server. Check your internet.</string>
     <string name="msg_timeout">The server took too long to respond.</string>
     <string name="msg_error_prefix">Oops! %1$s</string>

@@ -38,9 +38,9 @@
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="4dp"
                     android:src="@drawable/ic_nav_calendar"
                     app:tint="#40FFFFFF"
                     android:contentDescription="@null" />
@@ -50,7 +50,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/label_my_appointments_short"
                     android:textColor="@color/white"
-                    android:textSize="28sp"
+                    android:textSize="24sp"
                     android:fontFamily="sans-serif-black"
                     android:textAlignment="center"
                     android:letterSpacing="-0.02" />

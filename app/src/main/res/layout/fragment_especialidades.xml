@@ -59,7 +59,7 @@
                         android:letterSpacing="-0.02"
                         android:text="@string/title_our_specialists"
                         android:textColor="@color/white"
-                        android:textSize="30sp" />
+                        android:textSize="26sp" />
 
                     <TextView
                         android:layout_width="match_parent"

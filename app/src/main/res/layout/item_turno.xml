@@ -33,7 +33,7 @@
             <View
                 android:id="@+id/indicatorSpecialty"
                 android:layout_width="4dp"
-                android:layout_height="24dp"
+                android:layout_height="20dp"
                 android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_circle_soft"
                 android:backgroundTint="@color/primary" />
@@ -41,9 +41,9 @@
             <!-- Date Badge -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/dateContainer"
-                android:layout_width="56dp"
-                android:layout_height="64dp"
-                app:cardCornerRadius="18dp"
+                android:layout_width="54dp"
+                android:layout_height="66dp"
+                app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="@color/primary_container">
                 <LinearLayout
@@ -93,8 +93,8 @@
 
                 <ImageView
                     android:id="@+id/ivSpecialtyIcon"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
                     android:layout_marginEnd="6dp"
                     android:src="@drawable/ic_specialty_cardiology"
                     app:tint="@color/primary" />
@@ -104,8 +104,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-black"
-                    android:textColor="@color/text_primary"
-                    android:textSize="17sp"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp"
+                    android:letterSpacing="0.05"
+                    android:textAllCaps="true"
                     tools:text="Cardiología" />
             </LinearLayout>
 
@@ -114,10 +116,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                tools:text="Paciente: Brahiam Yara" />
+                android:fontFamily="sans-serif-black"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                tools:text="Brahiam Yara" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -127,8 +129,8 @@
                 android:orientation="horizontal">
 
                 <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
                     android:src="@drawable/ic_nav_profile"
                     app:tint="@color/text_tertiary" />
 
@@ -138,8 +140,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:fontFamily="sans-serif-medium"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
                     tools:text="Dr. Mateo Martínez" />
             </LinearLayout>
 
@@ -147,14 +149,14 @@
                 android:id="@+id/tvItemMotivo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif"
                 android:maxLines="1"
                 android:textColor="@color/text_tertiary"
                 android:textSize="12sp"
                 android:textStyle="italic"
-                tools:text="Motivo: Consulta general de control anual" />
+                tools:text="Consulta general" />
 
             <!-- Bottom Row: Time and Status -->
             <LinearLayout
@@ -171,22 +173,29 @@
                     android:background="@drawable/bg_glass_pill"
                     android:backgroundTint="@color/primary_container"
                     android:fontFamily="sans-serif-black"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
                     android:textColor="@color/primary"
                     android:textSize="12sp"
                     tools:text="10:30 AM" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
 
                 <TextView
                     android:id="@+id/tvItemStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
                     android:background="@drawable/bg_glass_pill"
                     android:fontFamily="sans-serif-black"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:textSize="11sp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:textSize="10sp"
+                    android:maxLines="1"
+                    android:ellipsize="none"
+                    android:includeFontPadding="false"
                     tools:text="PENDIENTE" />
             </LinearLayout>
         </LinearLayout>

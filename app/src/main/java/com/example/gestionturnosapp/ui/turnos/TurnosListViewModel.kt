@@ -196,17 +196,30 @@ class TurnosListViewModel @Inject constructor(
         }
     }
 
-    fun resetNavegacion() {
-        _createTurnoResource.value = Resource.Idle
-        _isSlotAvailable.value = null
+    fun resetFormData() {
         formPacienteNombre.value = ""
         formFecha.value = ""
         formHora.value = ""
         formMotivo.value = ""
-        _uiState.update { it.copy(isDeleteSuccessful = false, isCreateSuccessful = false, errorMessage = null, isSlotAvailable = null) }
+        _isSlotAvailable.value = null
+        _uiState.update { it.copy(isSlotAvailable = null) }
     }
-    
-    fun resetState() { resetNavegacion() }
+
+    fun resetState() {
+        _createTurnoResource.value = Resource.Idle
+        _uiState.update { 
+            it.copy(
+                isDeleteSuccessful = false, 
+                isCreateSuccessful = false, 
+                errorMessage = null
+            ) 
+        }
+    }
+
+    @Deprecated("Use resetFormData() or resetState() instead", ReplaceWith("resetState()"))
+    fun resetNavegacion() {
+        resetState()
+    }
 
     fun verificarDisponibilidad(fecha: String, hora: String) {
         val fLimpia = fecha.replace("/", "-").trim()
